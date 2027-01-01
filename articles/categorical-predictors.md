@@ -491,7 +491,7 @@ table_regression(
 #>  R²          │    0.35                              
 #>  Adj. R²     │    0.34                              
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression. Std. errors: classical (OLS). srh_sdif: each coefficient is a contrast of the coding set on this factor. CI = confidence interval.
 ```
 
 Each row is one step of the scale: Fair sits 14.97 points above Poor,

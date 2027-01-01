@@ -188,10 +188,12 @@ One scope note on inference: alongside the classical Wald-z default,
 (`vcov = "CR1"` with `cluster = ~id`, one cluster value per observation;
 requires sandwich ≥ 3.1-2, whose new `estfun()` method unlocked the
 cluster sandwich), and the AME columns honor the same estimator.
-`vcov = "HC0"` is the same sandwich without clusters. `"HC1"` to `"HC5"`
-are refused: HC1 scales HC0 by a factor defined for a model with one
-equation, and the others correct each residual by its leverage, which is
-not defined for a model with several linear predictors.
+`vcov = "CR0"` leaves out the factor G/(G − 1) of `"CR1"`, G the number
+of clusters, and `vcov = "HC0"` is the sandwich without clusters.
+`"HC1"` to `"HC5"` are refused: HC1 scales HC0 by a factor defined for a
+model with one equation, and the others correct each residual by its
+leverage, which is not defined for a model with several linear
+predictors.
 
 ## Odds ratios: `exponentiate = TRUE`
 
@@ -405,10 +407,10 @@ table_regression(fit, show_columns = c("b", "ame"))
 #>  (Intercept)              │   -1.43        -0.72         -1.75                  
 #>  age                      │   -0.01  0.00   0.00   0.00   0.00   0.00      0.00 
 #>  sex:                     │                                                     
-#>    Female (ref.)          │     –     –      –      –      –      –             
+#>    Female (ref.)          │     –     –      –      –      –      –         –   
 #>    Male                   │    0.12  0.01   0.23   0.02   0.14   0.01     -0.04 
 #>  education:               │                                                     
-#>    Lower secondary (ref.) │     –     –      –      –      –      –             
+#>    Lower secondary (ref.) │     –     –      –      –      –      –         –   
 #>    Upper secondary        │    0.32  0.05  -0.80  -0.12  -0.37  -0.02      0.09 
 #>    Tertiary               │    0.14  0.04  -1.23  -0.16  -0.35  -0.01      0.14 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
@@ -593,36 +595,36 @@ table_regression(fit_choice, exponentiate = TRUE,
                  show_columns = c("b", "ci", "p"))
 #> Discrete-choice multinomial logit: mode
 #> 
-#>  Variable               │   OR        95% CI       p   
-#> ────────────────────────┼──────────────────────────────
-#>  Alternative-invariant: │                              
-#>    price                │    0.98  [0.97, 0.98]  <.001 
-#>    catch                │    1.43  [1.15, 1.77]   .001 
-#>  boat:                  │                              
-#>    (Intercept)          │    1.69  [1.09, 2.62]   .018 
-#>    income_k             │    1.09  [0.99, 1.21]   .074 
-#>  charter:               │                              
-#>    (Intercept)          │    5.44  [3.51, 8.44]  <.001 
-#>    income_k             │    0.97  [0.88, 1.07]   .508 
-#>  pier:                  │                              
-#>    (Intercept)          │    2.18  [1.41, 3.35]  <.001 
-#>    income_k             │    0.88  [0.80, 0.97]   .012 
-#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  n                      │ 1182                         
-#>  AIC                    │ 2446.3                       
+#>  Variable          │   OR        95% CI       p   
+#> ───────────────────┼──────────────────────────────
+#>  All alternatives: │                              
+#>    price           │    0.98  [0.97, 0.98]  <.001 
+#>    catch           │    1.43  [1.15, 1.77]   .001 
+#>  boat:             │                              
+#>    (Intercept)     │    1.69  [1.09, 2.62]   .018 
+#>    income_k        │    1.09  [0.99, 1.21]   .074 
+#>  charter:          │                              
+#>    (Intercept)     │    5.44  [3.51, 8.44]  <.001 
+#>    income_k        │    0.97  [0.88, 1.07]   .508 
+#>  pier:             │                              
+#>    (Intercept)     │    2.18  [1.41, 3.35]  <.001 
+#>    income_k        │    0.88  [0.80, 0.97]   .012 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n                 │ 1182                         
+#>  AIC               │ 2446.3                       
 #> 
 #> Note. Discrete-choice multinomial logit. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Reference alternative: beach. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The table comes in **two segments**, the presentation Stata’s `asclogit`
-prints. The `Alternative-invariant` section holds the model’s
-centerpiece: the attribute coefficients (`price`, `catch`), one row
-each, shared across alternatives. One more dollar on a mode’s own price
-multiplies the odds of choosing that mode over any other alternative by
-0.98, other modes’ prices held fixed, *whichever mode it is*. Then one
-section per non-reference alternative (`boat`, `charter`, `pier`)
-collects that alternative’s intercept and its **case-specific**
-coefficients: `income_k` enters as it would under
+prints. The `All alternatives` section holds the model’s centerpiece:
+the attribute coefficients (`price`, `catch`), one row each, shared
+across alternatives. One more dollar on a mode’s own price multiplies
+the odds of choosing that mode over any other alternative by 0.98, other
+modes’ prices held fixed, *whichever mode it is*. Then one section per
+non-reference alternative (`boat`, `charter`, `pier`) collects that
+alternative’s intercept and its **case-specific** coefficients:
+`income_k` enters as it would under
 [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html), one
 coefficient per comparison against the reference. The footer’s
 `Reference alternative: beach.` names it, so each section reads “this
@@ -630,11 +632,59 @@ alternative versus beach”. The footer’s `n` counts **choice situations**
 (1182 anglers), not the 4728 rows of the long-format data: each angler
 contributes one choice, and that is the model’s sample size.
 
-Three guardrails: average marginal effects are refused for `mlogit`
-(`marginaleffects` has no slopes method for its one-row-per-choice
-structure); the one robust `vcov` is `CR1`, with one cluster value per
-choice situation, not per long-format row; and `HC*` is refused
-outright, because
+The average marginal effects put both kinds of covariate on the
+probability scale:
+
+``` r
+
+table_regression(fit_choice, show_columns = c("b", "ame", "ame_se", "p"))
+#> Discrete-choice multinomial logit: mode
+#> 
+#>  Variable          │    B      AME    SE     p   
+#> ───────────────────┼─────────────────────────────
+#>  All alternatives: │                             
+#>    price           │   -0.03               <.001 
+#>    catch           │    0.36                .001 
+#>  boat:             │                             
+#>    (Intercept)     │    0.53                .018 
+#>    income_k        │    0.09   0.03  0.01   .074 
+#>    price           │          -0.01  0.00        
+#>    catch           │           0.07  0.02        
+#>  charter:          │                             
+#>    (Intercept)     │    1.69               <.001 
+#>    income_k        │   -0.03  -0.02  0.01   .508 
+#>    price           │          -0.01  0.00        
+#>    catch           │           0.08  0.02        
+#>  pier:             │                             
+#>    (Intercept)     │    0.78               <.001 
+#>    income_k        │   -0.13  -0.01  0.00   .012 
+#>    price           │           0.00  0.00        
+#>    catch           │           0.04  0.01        
+#>  beach:            │                             
+#>    income_k        │           0.00  0.00        
+#>    price           │           0.00  0.00        
+#>    catch           │           0.03  0.01        
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n                 │ 1182                        
+#>  AIC               │ 2446.3                      
+#> 
+#> Note. Discrete-choice multinomial logit. Reference alternative: beach. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). AME of a predictor that varies across alternatives: effect of its value for an alternative on the probability of that alternative (own effect); cross effects are not shown. AME = average marginal effect on a response-category probability; AIC = Akaike information criterion.
+```
+
+`income_k` has one effect per mode, on the probability of choosing it,
+and the four effects sum to zero, as with
+[`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html). `price` and
+`catch` have their **own** effect: how the probability of a mode moves
+with the price of that same mode. A dearer mode also sends anglers to
+the other three. These cross effects are not shown, and the note says
+so. The reference alternative has no coefficient, but it has effects:
+its section closes the table.
+
+Three guardrails: these effects are computed for the multinomial logit
+alone, and refused with nests, random coefficients, unequal variances or
+probit errors; the robust `vcov` are `"CR0"` and `"CR1"`, with one
+cluster value per choice situation, not per long-format row; and `HC*`
+is refused outright, because
 [`sandwich::vcovHC()`](https://zeileis.codeberg.page/sandwich/reference/vcovHC.html)
 mis-scales the sandwich for mlogit’s per-choice-situation scores.
 
@@ -745,16 +795,16 @@ broom::tidy(table_regression(fit, show_columns = c("b", "ame")))
 #> # A tibble: 31 × 19
 #>    model_id outcome    outcome_level term  estimate_type estimate std.error conf.low conf.high statistic    df df.residual p.value
 #>    <chr>    <chr>      <chr>         <chr> <chr>            <dbl>     <dbl>    <dbl>     <dbl>     <dbl> <dbl>       <dbl>   <dbl>
-#>  1 M1       Student    Student       Stud… B             -1.43e+0  0.386    -2.18e+0 -0.672       -3.70    Inf          NA 2.13e-4
-#>  2 M1       Unemployed Unemployed    Unem… B             -7.23e-1  0.333    -1.38e+0 -0.0716      -2.18    Inf          NA 2.96e-2
-#>  3 M1       Inactive   Inactive      Inac… B             -1.75e+0  0.400    -2.53e+0 -0.965       -4.37    Inf          NA 1.23e-5
-#>  4 M1       Student    Student       Stud… ame           -1.06e-3  0.000641 -2.32e-3  0.000199    -1.65    Inf          NA 9.89e-2
-#>  5 M1       Student    Student       Stud… B             -1.04e-2  0.00627  -2.27e-2  0.00188     -1.66    Inf          NA 9.70e-2
-#>  6 M1       Unemployed Unemployed    Unem… ame           -2.72e-4  0.000683 -1.61e-3  0.00107     -0.398   Inf          NA 6.91e-1
-#>  7 M1       Unemployed Unemployed    Unem… B             -3.38e-3  0.00583  -1.48e-2  0.00804     -0.580   Inf          NA 5.62e-1
-#>  8 M1       Inactive   Inactive      Inac… ame            3.91e-4  0.000591 -7.67e-4  0.00155      0.661   Inf          NA 5.08e-1
-#>  9 M1       Inactive   Inactive      Inac… B              2.40e-3  0.00667  -1.07e-2  0.0155       0.360   Inf          NA 7.19e-1
-#> 10 M1       Employed   Employed      Empl… ame            9.39e-4  0.000941 -9.06e-4  0.00278      0.998   Inf          NA 3.18e-1
+#>  1 M1       employmen… Student       Stud… B             -1.43e+0  0.386    -2.18e+0 -0.672       -3.70    Inf          NA 2.13e-4
+#>  2 M1       employmen… Unemployed    Unem… B             -7.23e-1  0.333    -1.38e+0 -0.0716      -2.18    Inf          NA 2.96e-2
+#>  3 M1       employmen… Inactive      Inac… B             -1.75e+0  0.400    -2.53e+0 -0.965       -4.37    Inf          NA 1.23e-5
+#>  4 M1       employmen… Student       Stud… ame           -1.06e-3  0.000641 -2.32e-3  0.000199    -1.65    Inf          NA 9.89e-2
+#>  5 M1       employmen… Student       Stud… B             -1.04e-2  0.00627  -2.27e-2  0.00188     -1.66    Inf          NA 9.70e-2
+#>  6 M1       employmen… Unemployed    Unem… ame           -2.72e-4  0.000683 -1.61e-3  0.00107     -0.398   Inf          NA 6.91e-1
+#>  7 M1       employmen… Unemployed    Unem… B             -3.38e-3  0.00583  -1.48e-2  0.00804     -0.580   Inf          NA 5.62e-1
+#>  8 M1       employmen… Inactive      Inac… ame            3.91e-4  0.000591 -7.67e-4  0.00155      0.661   Inf          NA 5.08e-1
+#>  9 M1       employmen… Inactive      Inac… B              2.40e-3  0.00667  -1.07e-2  0.0155       0.360   Inf          NA 7.19e-1
+#> 10 M1       employmen… Employed      Empl… ame            9.39e-4  0.000941 -9.06e-4  0.00278      0.998   Inf          NA 3.18e-1
 #> # ℹ 21 more rows
 #> # ℹ 6 more variables: test_type <chr>, is_intercept <lgl>, factor_term <chr>, factor_level <chr>, partial_type <chr>,
 #> #   exponentiated <lgl>

@@ -9,11 +9,11 @@ accelerated failure time models of
 and the parametric models of
 [`flexsurv::flexsurvreg()`](https://chjackson.github.io/flexsurv/reference/flexsurvreg.html).
 The coefficients fill the rows, as hazard ratios or time ratios under
-`exponentiate = TRUE`. For `coxph` and `survreg` fits, two families of
-columns give absolute effects: the difference in restricted mean
-survival time (RMST) over `[0, tau]` and the difference in cumulative
-incidence at `at_time`, by g-computation from the fitted model. The Cox
-model of a survey design,
+`exponentiate = TRUE`. For every class, two families of columns give
+absolute effects: the difference in restricted mean survival time (RMST)
+over `[0, tau]` and the difference in cumulative incidence at `at_time`,
+by g-computation from the fitted model. The Cox model of a survey
+design,
 [`survey::svycoxph()`](https://rdrr.io/pkg/survey/man/svycoxph.html), is
 described in
 [table_regression_survey](https://amaltawfik.github.io/spicy/reference/table_regression_survey.md).
@@ -65,7 +65,7 @@ models:
 
   - `coxph`: `"classical"`, `"CR0"`.
 
-  - `survreg`: `"classical"`, `"CR1"`.
+  - `survreg`: `"classical"`, `"CR0"`, `"CR1"`.
 
   - `cph`: `"classical"`, `"CR0"`; `"classical"` only without x = TRUE,
     y = TRUE.
@@ -96,7 +96,7 @@ models:
 
   - `survreg`: `TRUE` gives TR (log-scale distributions).
 
-  - `flexsurvreg`: `TRUE` gives TR / HR (dist).
+  - `flexsurvreg`: `TRUE` gives TR / HR / OR (by distribution).
 
   An exponentiated intercept is no ratio, and the note says what it
   estimates.
@@ -130,7 +130,13 @@ models:
       `"rmst_p"`, `"risk_diff"`, `"risk_diff_se"`, `"risk_diff_ci"`,
       `"risk_diff_p"` (these 8: no strata).
 
-  - `cph`, `flexsurvreg`: *Collinearity*: `"vif"`.
+  - `cph`, `flexsurvreg`:
+
+    - *Collinearity*: `"vif"`.
+
+    - *Survival estimands*: `"rmst"`, `"rmst_se"`, `"rmst_ci"`,
+      `"rmst_p"`, `"risk_diff"`, `"risk_diff_se"`, `"risk_diff_ci"`,
+      `"risk_diff_p"` (these 8: right-censored without entry time).
 
   A `df` given as a number fills `"df"` where the tests are z tests. The
   tokens of this family:
@@ -174,24 +180,27 @@ models:
 |----|----|----|----|----|----|
 | Class | Engine | AME | Exponentiate | Blocks | vcov |
 | `coxph` | [`survival::coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) | RMST / risk diff | HR | \- | classical, CR0 |
-| `survreg` | [`survival::survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) | yes + RMST / risk diff | TR (log-scale distributions) | \- | classical, CR1 |
-| `cph` | [`rms::cph()`](https://rdrr.io/pkg/rms/man/cph.html) | no | HR | \- | classical, CR0 (classical only without x = TRUE, y = TRUE) |
-| `flexsurvreg` | [`flexsurv::flexsurvreg()`](https://chjackson.github.io/flexsurv/reference/flexsurvreg.html) | no | TR / HR (dist) | distribution parameters | classical |
+| `survreg` | [`survival::survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) | yes (median survival time) + RMST / risk diff | TR (log-scale distributions) | \- | classical, CR0, CR1 |
+| `cph` | [`rms::cph()`](https://rdrr.io/pkg/rms/man/cph.html) | RMST / risk diff | HR | \- | classical, CR0 (classical only without x = TRUE, y = TRUE) |
+| `flexsurvreg` | [`flexsurv::flexsurvreg()`](https://chjackson.github.io/flexsurv/reference/flexsurvreg.html) | RMST / risk diff | TR / HR / OR (by distribution) | \- | classical |
 
 AME: whether the average-marginal-effects columns are available; for
-`coxph`, the RMST and risk-difference columns stand in their place.
-Exponentiate: what `exponentiate = TRUE` gives. Blocks: the labeled
-blocks of rows the class adds below its coefficients. vcov: the values
-of `vcov` the class accepts. The same rows are returned by
+`coxph`, `cph` and `flexsurvreg`, the RMST and risk-difference columns
+stand in their place. Exponentiate: what `exponentiate = TRUE` gives.
+Blocks: the labeled blocks of rows the class adds below its
+coefficients. vcov: the values of `vcov` the class accepts. The same
+rows are returned by
 `subset(table_regression_models(), family == "Survival")`.
 
 The AME of a Cox model, `coxph` or `cph`, is refused: average marginal
 effects on a proportional-hazards fit are on an ambiguous survival or
 hazard scale, with unreliable standard errors. A `flexsurvreg` fit has
-no AME either: marginaleffects returns one row per time for it, not one
-effect per predictor. Neither `cph` nor `flexsurvreg` has the RMST and
-risk-difference columns, which are computed from a `coxph` or a
-`survreg` fit.
+no AME either: the mean survival time of a parametric model extrapolates
+beyond the follow-up, and can be infinite (a log-logistic with a shape
+of 1 or less). The RMST stops at `tau`.
+
+The AME of a `survreg` fit is described in [What the table
+shows](#sec-what-the-table-shows).
 
 ## What the table shows
 
@@ -199,24 +208,63 @@ risk-difference columns, which are computed from a `coxph` or a
 for a Cox model and on the scale of the survival time (its log for the
 log-scale distributions) for `survreg`. Under `exponentiate = TRUE`, Cox
 models give hazard ratios and the log-scale distributions of `survreg`
-give time ratios. Identity-scale distributions are left untouched. The
-distribution parameters of a `flexsurvreg` fit render as a block of
-their own.
+give time ratios. Identity-scale distributions are left untouched. What
+a `flexsurvreg` fit gives depends on its distribution: time ratios for
+`"weibull"`, `"lnorm"`, `"llogis"`, `"gengamma"`, `"gengamma.orig"`,
+`"genf"` and `"genf.orig"`, hazard ratios for `"exp"`, `"weibullPH"` and
+`"gompertz"`. The covariates of a `"gamma"` act on its rate: the column
+is headed `exp(B)`, by which the survival time is divided, and the note
+says so. `flexsurvspline()` gives hazard ratios under `scale = "hazard"`
+and odds ratios under `scale = "odds"`, and `scale = "normal"` is
+refused. A user-defined distribution is headed `exp(B)`. The parameters
+of the distribution are given in the note.
+
+**Average marginal effects of a `survreg` fit.** They are taken on the
+predicted median survival time, in the unit of the outcome, and the note
+says so. Stata's `margins` takes the same quantity by default after
+`streg`. The median exists for every distribution, where the mean can be
+infinite. With \\\eta\\ the linear predictor and \\\sigma\\ the scale,
+it is \\\exp(\eta)\\ for a log-normal or a log-logistic distribution and
+\\\exp(\eta) (\ln 2)^\sigma\\ for a Weibull, an exponential or a
+Rayleigh one. `predict(type = "response")` gives \\\exp(\eta)\\ for all
+of them, which for a Weibull is the 63rd percentile. A distribution of
+the outcome itself (`"gaussian"`, `"logistic"`, `"t"`, `"extreme"`) has
+its AME on the median of the latent (uncensored) outcome. The standard
+errors use the delta method on the coefficients and the logarithm of the
+scale, with the variance the table reports. With
+[`strata()`](https://rdrr.io/pkg/survival/man/strata.html), each
+observation has the scale of its stratum. The AME of a factor that is
+also the stratum (`sex + strata(sex)`) is its total effect on the
+median, through the linear predictor and the scale. A variable that only
+[`strata()`](https://rdrr.io/pkg/survival/man/strata.html) holds has no
+row. The median is not defined in a stratum the data do not have, and
+the AME cells stay empty, with a warning, for a predictor whose change
+leads there: a number in
+[`strata()`](https://rdrr.io/pkg/survival/man/strata.html), to be
+written `factor(sex)` unless it is coded 0 and 1, and a level of `sex`
+in `strata(sex, site)` when a site lacks it. An offset is counted.
 
 **Absolute effects.** The RMST difference and the risk difference are
 computed by g-computation (regression standardization): the survival
 curve of every subject is predicted under each level of the predictor,
 the other covariates kept as observed, the curves are averaged, and the
 two standardized curves are integrated up to `tau` (RMST) or read at
-`at_time` and complemented (risk). Their standard errors and intervals
-come from a nonparametric bootstrap of `boot_n` replicates, and a
-weighted fit averages the curves with its weights. What a replicate
-draws follows the inference of the table. When it is grouped (a
-`cluster` with a robust `vcov`, or the fit's own `cluster`), whole
-clusters are drawn with all their rows. Otherwise, integer weights under
-the model variance count subjects, and the subjects the rows stand for
-are drawn, as if the rows were replicated. In every other case rows are
-drawn, each with its weight: so for a
+`at_time` and complemented (risk). A variable has its rows also when
+only an interaction has it (`sex` in `age + age:sex`). For a numeric
+predictor, the difference is that of one more unit of the variable
+itself, also when the formula transforms it (`log(age)`, `poly(age, 2)`,
+`I(age - mean(age))`): it stands where the AME of such a term does. A
+term that one more unit leaves without a value past its last break
+(`cut(age, 3)`), or whose value depends on the other rows (`rank(age)`),
+has none, and the note says so. The standard errors and intervals come
+from a nonparametric bootstrap of `boot_n` replicates, and a weighted
+fit averages the curves with its weights. What a replicate draws follows
+the inference of the table. When it is grouped (a `cluster` with a
+robust `vcov`, or the fit's own `cluster`), whole clusters are drawn
+with all their rows. Otherwise, integer weights under the model variance
+count subjects, and the subjects the rows stand for are drawn, as if the
+rows were replicated. In every other case rows are drawn, each with its
+weight: so for a
 [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) fit with
 non-integer weights, the standard errors of the coefficients stay those
 of the model while the bootstrap draws rows. Weights are never estimated
@@ -225,16 +273,31 @@ scores) is not counted. For `coxph`, the columns are defined for
 right-censored single-record fits.
 [`strata()`](https://rdrr.io/pkg/survival/man/strata.html) is supported:
 standardization keeps each subject's own stratum baseline, and the note
-says so. For `survreg`, the closed-form curves of the AFT model are
-standardized directly.
+says so. A `cph` fit has the columns of the
+[`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) of the same
+call at its own coefficients, `strat()` read as
+[`strata()`](https://rdrr.io/pkg/survival/man/strata.html) and the knots
+of `rcs()` held at those of the fit; `cph()` stops its iterations
+earlier than [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html)
+(`eps = 1e-4`), so the two may differ in the last digits. For `survreg`,
+`flexsurvreg` and `flexsurvspline`, the curves of the fitted
+distribution are standardized directly, covariates on ancillary
+parameters (`anc`) included. A `flexsurvreg` fit is refitted for each
+replicate from its call, which takes minutes for 1000 replicates of a
+distribution with three parameters or more: lower `boot_n` while the
+table is being prepared.
 
 **Fit statistics.** By default, `n`, the number of events and `AIC` for
 Cox fits; see [Fit statistics](#sec-fit-statistics) below.
 
 ## Standard errors, degrees of freedom and intervals
 
-The coefficients are tested by Wald z. A robust `vcov` is the one
-cluster estimator of each class:
+The coefficients are tested by Wald z. The standard errors of a
+`flexsurvreg` fit do not depend on the units of the predictors. Those
+the fit prints do: they are wrong for a predictor that takes large
+values, such as an income in francs.
+
+A robust `vcov` is the cluster sandwich of each class:
 
 - `coxph`: `"CR0"`, the Lin-Wei grouped-dfbeta sandwich, the variance of
   `coxph(cluster = )`.
@@ -243,22 +306,30 @@ cluster estimator of each class:
   [`rms::robcov()`](https://rdrr.io/pkg/rms/man/robcov.html), which
   needs the fit's `x = TRUE, y = TRUE`. The weights, which `robcov()`
   leaves out, are counted. A weighted fit already passed through
-  `robcov()` keeps the variance without them, and a warning says so.
+  `robcov()` or `bootcov()` keeps the variance without them, and a
+  warning says so. A `cph` fit with a
+  [`cluster()`](https://rdrr.io/pkg/survival/man/cluster.html) term
+  already has this sandwich, which the default `vcov` reports and the
+  note names. Load rms for it: `cph()` does not recognize `strat()` or
+  [`cluster()`](https://rdrr.io/pkg/survival/man/cluster.html) written
+  with a prefix
+  ([`rms::strat()`](https://rdrr.io/pkg/rms/man/rms.trans.html)), and a
+  warning says so.
 
-- `survreg`: `"CR1"`, from
-  [`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html):
-  the CR0 sandwich scaled by \\G/(G-1)\\, `G` the number of clusters.
+- `survreg`: `"CR0"`, the variance of
+  `survreg(cluster = , robust = TRUE)`, and `"CR1"`, which scales it by
+  \\G/(G-1)\\, `G` the number of clusters.
 
 The Lin-Wei and `robcov()` sandwiches have no small-sample factor, hence
-`"CR0"`; the other `CR*` tokens are refused rather than mapped. For a
-censored `coxph` fit, `cluster` has one entry per subject.
+`"CR0"` alone; the other `CR*` tokens are refused rather than mapped.
+For a censored `coxph` fit, `cluster` has one entry per subject.
 
 Hierarchical comparison (`nested = TRUE`). Nested Cox fits, and nested
 `survreg` fits, are compared by likelihood-ratio test,
-`c("lrt_change", "p_change")`. Under `"CR0"` (`coxph`, `cph`) or `"CR1"`
-(`survreg`), and for `survreg(robust = TRUE)`, the change test is the
-Wald chi-square of the added coefficients on the robust matrix. A Cox
-model without a coefficient (`~ 1`, or
+`c("lrt_change", "p_change")`. Under `"CR0"` or, for `survreg`, `"CR1"`,
+and for `survreg(robust = TRUE)`, the change test is the Wald chi-square
+of the added coefficients on the robust matrix. A Cox model without a
+coefficient (`~ 1`, or
 [`strata()`](https://rdrr.io/pkg/survival/man/strata.html) alone) can be
 the first model of the hierarchy: its column shows the fit statistics,
 and the next model its likelihood-ratio test against it. Alone, it is
@@ -322,10 +393,15 @@ practice.
 - The AME columns for `coxph` and `cph` (see [Engines](#sec-engines)),
   and for `flexsurvreg`.
 
-- The RMST and risk-difference columns for `cph` and `flexsurvreg`, for
-  a `coxph` fit with time-transform `tt()` terms, for a stratified
-  `survreg` fit, whose per-stratum scale parameters are not standardized
-  (refit without
+- The RMST and risk-difference columns for a `flexsurvreg` fit with
+  background hazards (`bhazard`), whose curves are of relative survival,
+  with right truncation (`rtrunc`) or with a user-defined distribution,
+  for a `cph` fit with the variance of `robcov()`, `bootcov()` or
+  [`cluster()`](https://rdrr.io/pkg/survival/man/cluster.html), which
+  the bootstrap would not follow (give the fit without it, with
+  `vcov = "CR0"` and `cluster`), for a `coxph` fit with time-transform
+  `tt()` terms, for a stratified `survreg` fit, whose per-stratum scale
+  parameters are not standardized (refit without
   [`strata()`](https://rdrr.io/pkg/survival/man/strata.html)), and for a
   `coxph` fit with a
   [`frailty()`](https://rdrr.io/pkg/survival/man/frailty.html) term,
@@ -407,7 +483,7 @@ if (requireNamespace("survival", quietly = TRUE)) {
 #> ───────────────┼──────────────────────────────────────
 #>  age           │    0.02        -1.31  [-2.79,  0.17] 
 #>  sex:          │                                      
-#>    Male (ref.) │     –                                
+#>    Male (ref.) │     –            –          –        
 #>    Female      │   -0.51        38.44  [15.13, 61.75] 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n             │  228                                 

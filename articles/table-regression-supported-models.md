@@ -44,7 +44,7 @@ whichever defensible model you fit.
 | Count | mean roughly equal to variance | `glm(family = poisson())` | IRR via `exponentiate`; rates via an [`offset()`](https://rdrr.io/r/stats/offset.html) |
 | Count | variance well above the mean | [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) | models the overdispersion; `quasipoisson` merely widens the SEs |
 | Count | more zeros than the count part explains | [`pscl::zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html) / [`pscl::hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html) | both components render as labeled blocks |
-| Proportion in (0, 1) | rates, indices, shares | [`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html) |  |
+| Proportion, between 0 and 1 | rates, indices, shares | [`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html) | an extended-support beta regression when some values are 0 or 1 |
 | Any of the above | several parameters of the distribution depend on predictors, or a family no other engine has | [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) | one group of rows per linear predictor |
 | Time-to-event | independent observations | [`survival::coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) | HR, plus adjusted RMST and risk-difference columns |
 | Time-to-event | a parametric survival-time model | [`survival::survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) | time ratios (TR) via `exponentiate` |
@@ -52,7 +52,7 @@ whichever defensible model you fit.
 | Any of the above | many absorbed fixed effects (panel) | [`fixest::feols()`](https://lrberge.github.io/fixest/reference/feols.html) / [`feglm()`](https://lrberge.github.io/fixest/reference/feglm.html) | the absorbed factors render as a Yes/No block |
 | Continuous | a panel: fixed or random effects, first differences, between | [`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html) | the within effects render as a Yes/No block, random effects as variance components |
 | Any of the above | a complex survey design | [`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html) | design-based SEs are the inference |
-| Any of the above | smooth non-linear terms | [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) / [`bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) | smooth terms render as a labeled block (edf and test) |
+| Any of the above | smooth nonlinear terms | [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) / [`bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) | smooth terms render as a labeled block (edf and test) |
 | Any of the above | a Bayesian analysis | [`rstanarm::stan_glm()`](https://mc-stan.org/rstanarm/reference/stan_glm.html) / [`brms::brm()`](https://paulbuerkner.com/brms/reference/brm.html) | posterior median, MAD SD, credible intervals, probability of direction on request |
 | Any of the above | an endogenous predictor, an instrument | [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html) / [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) / [`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html) |  |
 
@@ -89,13 +89,15 @@ an average whose weights depend on censoring and follow-up. spicy’s
 restricted mean survival time (RMST) and in cumulative incidence, by
 g-computation. A reader can act on these absolute, time-anchored
 quantities. They are available for
-[`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) and
-[`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) fits in a
+[`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html),
+[`rms::cph()`](https://rdrr.io/pkg/rms/man/cph.html),
+[`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html),
+`flexsurvreg()` and
+[`svycoxph()`](https://rdrr.io/pkg/survey/man/svycoxph.html) fits in a
 single table, and for
 [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) in the
 univariable screen of
 [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md).
-`flexsurvreg()` fits refuse them.
 
 And when you fit something the guide does not cover: if the class is
 supported, the registry below renders it; if it is not, spicy refuses
@@ -129,14 +131,14 @@ default (`fit_stats_default`) and on request (`fit_stats`).
 |  | `negbin` | [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) | yes | IRR | \- |
 |  | `brglmFit` | `stats::glm(method = brglm2::brglmFit)` | yes | OR / IRR / RR / MR / HR (link) | \- |
 |  | `logistf` | [`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html) | yes | OR | \- |
-|  | `flic` | [`logistf::flic()`](https://rdrr.io/pkg/logistf/man/flic.html) | no | OR | \- |
+|  | `flic` | [`logistf::flic()`](https://rdrr.io/pkg/logistf/man/flic.html) | yes | OR | \- |
 |  | `flac` | [`logistf::flac()`](https://rdrr.io/pkg/logistf/man/flac.html) | yes | OR | \- |
 |  | `glmrob` | [`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html) | yes (no for the BY and WBY methods) | OR / IRR / MR (link) | \- |
 |  | `Glm` | [`rms::Glm()`](https://rdrr.io/pkg/rms/man/Glm.html) | yes | link-dependent | \- |
 |  | `lrm` | [`rms::lrm()`](https://rdrr.io/pkg/rms/man/lrm.html) | yes (per category for an ordinal outcome) | OR | Thresholds (ordinal outcome) |
 | Mixed effects | `lmerMod` | [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) | yes | \- | Random effects |
 |  | `glmerMod` | [`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) | yes | OR / IRR (link) | Random effects |
-|  | `glmmTMB` | [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html) | yes (no for the ordinal family or a REML fit) | link-dependent (IRR for count families, OR for ordinal logit) | Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family) |
+|  | `glmmTMB` | [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html) | yes (no for the ordinal family or a REML fit) | link-dependent (IRR for count families, OR for ordinal logit) | Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family); Random effects, zero-inflation (random terms of ziformula); Random effects, zero hurdle, Pr(y = 0) (random terms of ziformula); Random effects, dispersion (random terms of dispformula); Random effects, precision (random terms of dispformula) |
 |  | `lme` | [`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html) | yes | \- | Random effects |
 |  | `gls` | [`nlme::gls()`](https://rdrr.io/pkg/nlme/man/gls.html) | yes | \- | \- |
 |  | `mmrm` | [`mmrm::mmrm()`](https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html) | yes | \- | \- |
@@ -146,13 +148,13 @@ default (`fit_stats_default`) and on request (`fit_stats`).
 |  | `clmm` | [`ordinal::clmm()`](https://rdrr.io/pkg/ordinal/man/clmm.html) | no | OR (logit) | Thresholds; Random effects |
 | Multinomial | `multinom` | [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) | per outcome | OR | per-outcome blocks |
 |  | `mblogit` | [`mclogit::mblogit()`](https://melff.github.io/mclogit/reference/mblogit.html) | per outcome | OR | per-outcome blocks |
-|  | `mlogit` | [`mlogit::mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) | no | OR | per-alternative rows |
+|  | `mlogit` | [`mlogit::mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) | per alternative (no for a model other than the multinomial logit) | OR (no for a nested, a heteroscedastic or a probit model) | per-alternative rows; Error terms (nested, heteroscedastic or probit model); Random coefficients (mixed logit) |
 | Counts, two-part | `zeroinfl` | [`pscl::zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html) | yes (combined response) | IRR (count) + OR (logit zero part) | Zero-inflation |
 |  | `hurdle` | [`pscl::hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html) | yes (combined response) | IRR (count) + OR (logit zero part) | Zero hurdle |
 | Survival | `coxph` | [`survival::coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) | RMST / risk diff | HR | \- |
-|  | `survreg` | [`survival::survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) | yes + RMST / risk diff | TR (log-scale distributions) | \- |
-|  | `cph` | [`rms::cph()`](https://rdrr.io/pkg/rms/man/cph.html) | no | HR | \- |
-|  | `flexsurvreg` | [`flexsurv::flexsurvreg()`](https://chjackson.github.io/flexsurv/reference/flexsurvreg.html) | no | TR / HR (dist) | distribution parameters |
+|  | `survreg` | [`survival::survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) | yes (median survival time) + RMST / risk diff | TR (log-scale distributions) | \- |
+|  | `cph` | [`rms::cph()`](https://rdrr.io/pkg/rms/man/cph.html) | RMST / risk diff | HR | \- |
+|  | `flexsurvreg` | [`flexsurv::flexsurvreg()`](https://chjackson.github.io/flexsurv/reference/flexsurvreg.html) | RMST / risk diff | TR / HR / OR (by distribution) | \- |
 | Instrumental variables | `ivreg` | [`ivreg::ivreg()`](https://zeileis.github.io/ivreg/reference/ivreg.html), [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) | yes | \- | \- |
 |  | `rivreg` | `ivreg::ivreg(method = "M")`, `ivreg::ivreg(method = "MM")` | yes | \- | \- |
 |  | `iv_robust` | [`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html) | yes | \- | \- |
@@ -160,15 +162,15 @@ default (`fit_stats_default`) and on request (`fit_stats`).
 | Panel, fixed effects | `fixest` | [`fixest::feols()`](https://lrberge.github.io/fixest/reference/feols.html), [`fixest::feglm()`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::fepois()`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::femlm()`](https://lrberge.github.io/fixest/reference/femlm.html), [`fixest::fenegbin()`](https://lrberge.github.io/fixest/reference/femlm.html) | yes (no for a GLM with fixed effects or an IV fit without exogenous regressor) | OR / IRR (link) | \- |
 |  | `plm` | [`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html) | yes (no for an IV fit) | \- | Random effects (random-effects model) |
 | Tobit, selection | `tobit` | [`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html) | yes (latent outcome) | \- | \- |
-|  | `selection` | [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`sampleSelection::heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`sampleSelection::treatReg()`](https://rdrr.io/pkg/sampleSelection/man/selection.html) | no | \- | Error terms |
+|  | `selection` | [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`sampleSelection::heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html), [`sampleSelection::treatReg()`](https://rdrr.io/pkg/sampleSelection/man/selection.html) | yes (no for a treatment-effects model or an outcome in intervals) | \- | Error terms |
 | Additive | `gam` | [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html), [`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) | yes | OR / IRR (link) | Smooth terms |
-| Beta regression | `betareg` | [`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html) | yes | OR (mean link) | Precision (y ~ x \| z) |
+| Beta regression | `betareg` | [`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html) | yes | OR (mean link); exp(B) for an extended support | Precision (y ~ x \| z) |
 | Vector generalized linear | `vglm` | [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) | yes (no for a family without the table of its model; per category for an ordinal or multinomial one) | OR / IRR / HR (named family); exp(B) for a log or logit predictor | Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor |
-|  | `pvgam` | [`VGAM::vgam()`](https://rdrr.io/pkg/VGAM/man/vgam.html) | no | as for vglm | Smooth terms |
-| Nonlinear | `nls` | [`stats::nls()`](https://rdrr.io/r/stats/nls.html) | no | \- | \- |
+|  | `pvgam` | [`VGAM::vgam()`](https://rdrr.io/pkg/VGAM/man/vgam.html) | yes (no for a family without the table of its model; per category for an ordinal or multinomial one) | as for vglm | Smooth terms |
+| Nonlinear | `nls` | [`stats::nls()`](https://rdrr.io/r/stats/nls.html) | yes (no for the plinear algorithm) | \- | \- |
 | Survey-weighted | `svyglm` | [`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html) | yes (design-based) | OR / IRR | \- |
 |  | `svyolr` | [`survey::svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html) | per category (design-based) | OR (logit) | Thresholds |
-|  | `svycoxph` | [`survey::svycoxph()`](https://rdrr.io/pkg/survey/man/svycoxph.html) | no | HR | \- |
+|  | `svycoxph` | [`survey::svycoxph()`](https://rdrr.io/pkg/survey/man/svycoxph.html) | RMST / risk diff | HR | \- |
 | Bayesian | `stanreg` | [`rstanarm::stan_glm()`](https://mc-stan.org/rstanarm/reference/stan_glm.html), [`rstanarm::stan_glmer()`](https://mc-stan.org/rstanarm/reference/stan_glmer.html) | yes (draws) | link-dependent | Random effects (if multilevel) |
 |  | `brmsfit` | [`brms::brm()`](https://paulbuerkner.com/brms/reference/brm.html) | yes (draws) | link-dependent | Random effects (if multilevel) |
 
@@ -184,16 +186,16 @@ How to read the columns:
   [`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html)
   refuses AME, because the hazard scale has no marginal-probability
   effect. It provides covariate-adjusted `rmst` and `risk_diff` columns
-  instead, as does `survreg`.
-  [`rms::cph`](https://rdrr.io/pkg/rms/man/cph.html) and `flexsurvreg`
-  support neither AME nor these columns. `yes (draws)` means the effect
-  is computed per posterior draw and summarized as a posterior median
-  with MAD SD and credible interval. Under every entry, the AME of a
-  continuous predictor is the average slope by default;
-  `ame_type = "unit"` or `"sd"` reports the average change for one unit
-  or one standard deviation instead. A predictor that enters the model
-  only through a threshold (`cut(x, 3)`, `x > 5`) has no average slope,
-  and its AME cells stay empty.
+  instead, as do [`rms::cph`](https://rdrr.io/pkg/rms/man/cph.html),
+  [`survey::svycoxph`](https://rdrr.io/pkg/survey/man/svycoxph.html) and
+  `flexsurvreg`. `survreg` has both, with its AME on the median survival
+  time. `yes (draws)` means the effect is computed per posterior draw
+  and summarized as a posterior median with MAD SD and credible
+  interval. Under every entry, the AME of a continuous predictor is the
+  average slope by default; `ame_type = "unit"` or `"sd"` reports the
+  average change for one unit or one standard deviation instead. A
+  predictor that enters the model only through a threshold (`cut(x, 3)`,
+  `x > 5`) has no average slope, and its AME cells stay empty.
 - **Exponentiate**: the labeled ratio `exponentiate = TRUE` produces.
   The label follows the link: OR under logit, IRR for count log-links,
   RR for the binomial log link, MR (mean ratio) for Gamma log links, HR
@@ -243,16 +245,16 @@ values of `vcov` each class accepts come from the same registry:
 |  | `gls` | classical |
 |  | `mmrm` | classical (the fit’s own) |
 | Population-averaged (GEE) | `geeglm` | classical (the fit’s own) |
-| Ordinal | `polr` | classical, HC0, CR1 |
-|  | `clm` | classical, HC0, CR1 |
+| Ordinal | `polr` | classical, HC0, CR0, CR1 |
+|  | `clm` | classical, HC0, CR0, CR1 (classical only for the Aranda-Ordaz and log-gamma links) |
 |  | `clmm` | classical |
-| Multinomial | `multinom` | classical, HC0, CR1 |
-|  | `mblogit` | classical |
-|  | `mlogit` | classical, CR1 |
-| Counts, two-part | `zeroinfl` | classical, CR1 (classical only for a negative-binomial part) |
-|  | `hurdle` | classical, CR1 (classical only for a negative-binomial part) |
+| Multinomial | `multinom` | classical, HC0, CR0, CR1 |
+|  | `mblogit` | classical, HC0, CR0, CR1 |
+|  | `mlogit` | classical, CR0, CR1 |
+| Counts, two-part | `zeroinfl` | classical, CR0, CR1 (classical only for a negative-binomial part) |
+|  | `hurdle` | classical, CR0, CR1 (classical only for a negative-binomial part) |
 | Survival | `coxph` | classical, CR0 |
-|  | `survreg` | classical, CR1 |
+|  | `survreg` | classical, CR0, CR1 |
 |  | `cph` | classical, CR0 (classical only without x = TRUE, y = TRUE) |
 |  | `flexsurvreg` | classical |
 | Instrumental variables | `ivreg` | classical, HC0-HC5, CR0-CR3, CR1S (no HC2-HC5 for an AER::ivreg fit) |
@@ -261,10 +263,10 @@ values of `vcov` each class accepts come from the same registry:
 | Quantile | `rq` | classical (= nid), nid, iid, ker, rank, bootstrap |
 | Panel, fixed effects | `fixest` | classical (the fit’s own) |
 |  | `plm` | classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit) |
-| Tobit, selection | `tobit` | classical, CR1 |
+| Tobit, selection | `tobit` | classical, CR0, CR1 |
 |  | `selection` | classical |
-| Additive | `gam` | classical, CR1 (classical only for an mgcv extended family other than nb) |
-| Beta regression | `betareg` | classical, CR1 |
+| Additive | `gam` | classical, CR0, CR1 (classical only for an mgcv extended family other than nb) |
+| Beta regression | `betareg` | classical, CR0, CR1 |
 | Vector generalized linear | `vglm` | classical, HC0, CR0, CR1 |
 |  | `pvgam` | classical |
 | Nonlinear | `nls` | classical |
@@ -444,10 +446,10 @@ tables*](https://amaltawfik.github.io/spicy/articles/table-regression-ordinal.md
 [`nnet::multinom`](https://rdrr.io/pkg/nnet/man/multinom.html) renders
 outcome categories as columns with per-outcome AME, and so does
 [`mclogit::mblogit`](https://melff.github.io/mclogit/reference/mblogit.html),
-the same model, without random effects and with the classical variance
-only; [`mlogit::mlogit`](https://rdrr.io/pkg/mlogit/man/mlogit.html)
-renders per-alternative rows for discrete-choice designs. See
-[*Multinomial regression
+the same model, without random effects;
+[`mlogit::mlogit`](https://rdrr.io/pkg/mlogit/man/mlogit.html) renders
+per-alternative rows for discrete-choice designs, with one AME per
+alternative. See [*Multinomial regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression-multinomial.md).
 
 **Counts and two-part.** Poisson and negative binomial through `glm` /
@@ -466,9 +468,8 @@ tables*](https://amaltawfik.github.io/spicy/articles/table-regression-counts.md)
 (time ratios) and
 [`flexsurv::flexsurvreg`](https://chjackson.github.io/flexsurv/reference/flexsurvreg.html).
 Absolute effects come as covariate-adjusted RMST and risk differences by
-g-computation for `coxph` and `survreg` fits. `flexsurvreg` refuses
-them. The baseline hazard those estimands standardize follows the
-tie-handling convention of the fit, as
+g-computation. The baseline hazard those estimands standardize for a Cox
+fit follows its tie-handling convention, as
 [`survfit()`](https://rdrr.io/pkg/survival/man/survfit.html) and
 [`basehaz()`](https://rdrr.io/pkg/survival/man/basehaz.html) do. A
 `ties = "breslow"` fit gives a Breslow baseline, the default Efron fit
@@ -540,7 +541,11 @@ tables*](https://amaltawfik.github.io/spicy/articles/table-regression-additive.m
 [`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html):
 odds ratios on the logit mean link under `exponentiate`, a precision
 submodel as a `Precision` block, a constant precision as the `phi` row,
-shown by default. See [*Additive, beta and selection regression
+shown by default. When some values are 0 or 1,
+[`betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html) fits an
+extended-support beta regression: its coefficients act on a latent
+variable, and its exceedance is the `nu` row, shown by default too. See
+[*Additive, beta and selection regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression-additive.md).
 
 **Vector generalized linear.**
@@ -558,7 +563,8 @@ fits with `sm.os()` or `sm.ps()` terms, under the classical variance
 only.
 
 **Nonlinear.** [`stats::nls`](https://rdrr.io/r/stats/nls.html),
-nonlinear least squares.
+nonlinear least squares. The rows are the parameters of the formula, and
+the AME of its variables have rows of their own below them.
 
 **Survey-weighted.**
 [`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html),
@@ -613,6 +619,7 @@ The classes pooled are those of
 [`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html),
 [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html),
 [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html),
+[`mclogit::mblogit()`](https://melff.github.io/mclogit/reference/mblogit.html),
 [`survival::coxph()`](https://rdrr.io/pkg/survival/man/coxph.html),
 [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html),
 [`lmerTest::lmer()`](https://rdrr.io/pkg/lmerTest/man/lmer.html) and
@@ -671,8 +678,8 @@ robust variance, the AME, `standardized`, `nested = TRUE` and
 `exponentiate`.
 
 The same contract applies inside a family. A request a class cannot
-honor, such as `HC3` for `multinom`, AME for `mlogit`, `exponentiate` on
-a probit link or `p_adjust` on a Bayesian table, is refused with the
+honor, such as `HC3` for `multinom`, AME for `clmm`, `exponentiate` on a
+probit link or `p_adjust` on a Bayesian table, is refused with the
 reason and the supported alternative.
 
 ## Programmatic access
@@ -683,16 +690,16 @@ returns the registry as a plain data frame, to filter, join or cite:
 ``` r
 
 subset(table_regression_models(), family == "Survival")
-#>      family       class                  engine                    ame                 exponentiate
-#> 30 Survival       coxph       survival::coxph()       RMST / risk diff                           HR
-#> 31 Survival     survreg     survival::survreg() yes + RMST / risk diff TR (log-scale distributions)
-#> 32 Survival         cph              rms::cph()                     no                           HR
-#> 33 Survival flexsurvreg flexsurv::flexsurvreg()                     no               TR / HR (dist)
-#>                     blocks                                                       vcov
-#> 30                       -                                             classical, CR0
-#> 31                       -                                             classical, CR1
-#> 32                       - classical, CR0 (classical only without x = TRUE, y = TRUE)
-#> 33 distribution parameters                                                  classical
+#>      family       class                  engine                                           ame
+#> 30 Survival       coxph       survival::coxph()                              RMST / risk diff
+#> 31 Survival     survreg     survival::survreg() yes (median survival time) + RMST / risk diff
+#> 32 Survival         cph              rms::cph()                              RMST / risk diff
+#> 33 Survival flexsurvreg flexsurv::flexsurvreg()                              RMST / risk diff
+#>                      exponentiate blocks                                                       vcov
+#> 30                             HR      -                                             classical, CR0
+#> 31   TR (log-scale distributions)      -                                        classical, CR0, CR1
+#> 32                             HR      - classical, CR0 (classical only without x = TRUE, y = TRUE)
+#> 33 TR / HR / OR (by distribution)      -                                                  classical
 #>                                          df ame_re  vif ci_method standardized nested
 #> 30 Inf, number, clusters (vcov by clusters)      - TRUE      wald            -    yes
 #> 31 Inf, number, clusters (vcov by clusters)      - TRUE      wald            -    yes
@@ -701,8 +708,8 @@ subset(table_regression_models(), family == "Survival")
 #>                                                                                                                                                                                                                                                                                                                                                                                                                                                                        columns
 #> 30 t, p, p_adj, partial_chi2, partial_p, vif, n_events (right-censored without entry time), rmst (right-censored without entry time), rmst_se (right-censored without entry time), rmst_ci (right-censored without entry time), rmst_p (right-censored without entry time), risk_diff (right-censored without entry time), risk_diff_se (right-censored without entry time), risk_diff_ci (right-censored without entry time), risk_diff_p (right-censored without entry time)
 #> 31                                                                                                                                                                                                                   t, p, p_adj, ame, ame_se, ame_ci, ame_p, partial_chi2, partial_p, vif, rmst (no strata), rmst_se (no strata), rmst_ci (no strata), rmst_p (no strata), risk_diff (no strata), risk_diff_se (no strata), risk_diff_ci (no strata), risk_diff_p (no strata)
-#> 32                                                                                                                                                                                                                                                                                                                                                                                                                                                            t, p, p_adj, vif
-#> 33                                                                                                                                                                                                                                                                                                                                                                                                                                                            t, p, p_adj, vif
+#> 32                                                                        t, p, p_adj, vif, rmst (right-censored without entry time), rmst_se (right-censored without entry time), rmst_ci (right-censored without entry time), rmst_p (right-censored without entry time), risk_diff (right-censored without entry time), risk_diff_se (right-censored without entry time), risk_diff_ci (right-censored without entry time), risk_diff_p (right-censored without entry time)
+#> 33                                                                        t, p, p_adj, vif, rmst (right-censored without entry time), rmst_se (right-censored without entry time), rmst_ci (right-censored without entry time), rmst_p (right-censored without entry time), risk_diff (right-censored without entry time), risk_diff_se (right-censored without entry time), risk_diff_ci (right-censored without entry time), risk_diff_p (right-censored without entry time)
 #>      fit_stats_default                                            fit_stats
 #> 30 nobs, n_events, aic nobs, n_events, aic, aicc, bic, log_lik, concordance
 #> 31           nobs, aic     nobs, sigma (no strata), aic, aicc, bic, log_lik

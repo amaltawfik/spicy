@@ -685,7 +685,7 @@ table_regression(bfit)
 Coefficients are posterior medians with equal-tailed credible intervals,
 the random-effect block is built from the `sd_*` / `cor_*` draws, and
 the refusals above apply identically. What `brms` buys is model space:
-distributional regression, non-linear formulas, and families neither
+distributional regression, nonlinear formulas, and families neither
 `glm` nor `rstanarm` covers, all rendered through the same table.
 
 ## Output formats

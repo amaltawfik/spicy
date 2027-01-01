@@ -30,8 +30,10 @@ and the residual degrees of freedom.
       ...  # the arguments of every class: see ?table_regression
     )
 
-This family has no argument of its own. The other arguments are
-documented in
+`tau` and `at_time`, the horizons of the RMST and risk-difference
+columns, serve `svycoxph` fits and are described in
+[table_regression_survival](https://amaltawfik.github.io/spicy/reference/table_regression_survival.md).
+The other arguments are documented in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
 the values they take for survey-design models are listed below.
 
@@ -87,6 +89,10 @@ the values they take for survey-design models are listed below.
 
     - *Sample*: `"n_events"`.
 
+    - *Survival estimands*: `"rmst"`, `"rmst_se"`, `"rmst_ci"`,
+      `"rmst_p"`, `"risk_diff"`, `"risk_diff_se"`, `"risk_diff_ci"`,
+      `"risk_diff_p"` (these 8: right-censored without entry time).
+
 - `show_fit_stats`:
 
   The rows shown by default:
@@ -106,6 +112,12 @@ the values they take for survey-design models are listed below.
 
   Refused. See [What is refused, and why](#sec-what-is-refused-and-why).
 
+- `boot_n`:
+
+  For the RMST and risk-difference columns of `svycoxph`, the largest
+  number of refits of the jackknife; see [RMST and risk
+  differences](#sec-rmst-and-risk-differences).
+
 ## Engines
 
 |  |  |  |  |  |  |
@@ -113,9 +125,10 @@ the values they take for survey-design models are listed below.
 | Class | Engine | AME | Exponentiate | Blocks | vcov |
 | `svyglm` | [`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html) | yes (design-based) | OR / IRR | \- | classical (design-based) |
 | `svyolr` | [`survey::svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html) | per category (design-based) | OR (logit) | Thresholds | classical (design-based) |
-| `svycoxph` | [`survey::svycoxph()`](https://rdrr.io/pkg/survey/man/svycoxph.html) | no | HR | \- | classical (design-based) |
+| `svycoxph` | [`survey::svycoxph()`](https://rdrr.io/pkg/survey/man/svycoxph.html) | RMST / risk diff | HR | \- | classical (design-based) |
 
-AME: whether the average-marginal-effects columns are available.
+AME: whether the average-marginal-effects columns are available; for
+`svycoxph`, the RMST and risk-difference columns stand in their place.
 Exponentiate: what `exponentiate = TRUE` gives. Blocks: the labeled
 blocks of rows the class adds below its coefficients. vcov: the values
 of `vcov` the class accepts. The same rows are returned by
@@ -131,6 +144,14 @@ without a design: `svyglm` as `glm`, `svyolr` as
 `svycoxph` as
 [`survival::coxph()`](https://rdrr.io/pkg/survival/man/coxph.html)
 ([table_regression_survival](https://amaltawfik.github.io/spicy/reference/table_regression_survival.md)).
+On a design without replicate weights, the current `survey` fits the
+loglog link when `svyolr()` is asked for `method = "cloglog"`: a warning
+says so, the table reports the model that was fitted, and
+`exponentiate = TRUE` is refused. On replicate weights, it estimates the
+replicates under the logit link whatever the model, and takes a column
+`w` of the data for their weights: in these two cases, the table
+estimates them again from the model that was fitted, one refit per
+replicate.
 
 **AME.** The Horvitz-Thompson estimator: the mean unit-level effect
 weighted by the sampling weights of the analytic sample, with its
@@ -152,7 +173,41 @@ not re-derived here: the engines of survey do not share one expression
 (a Cox fit carries `degf(design) - p + 1` although it has no intercept
 for the `+ 1` to cancel, so it ends one above the two other classes).
 The value is read off the object, and the note prints it. The interval
-uses the same distribution, and so do the average marginal effects.
+uses the same distribution, and so do the average marginal effects. A
+fit whose design leaves no degree of freedom for its coefficients is
+refused.
+
+The linearized variance of a `svyolr` fit is computed with the second
+derivatives of its log-likelihood in closed form, and does not depend on
+the units of the predictors. That of
+[`vcov()`](https://rdrr.io/r/stats/vcov.html) does: it is wrong for a
+predictor that takes large values, such as an income in francs.
+
+## RMST and risk differences
+
+The columns of a `svycoxph` fit are those of a Cox model without a
+design
+([table_regression_survival](https://amaltawfik.github.io/spicy/reference/table_regression_survival.md)):
+the difference in restricted mean survival time over `[0, tau]` and in
+cumulative incidence at `at_time`, by g-computation, the curves averaged
+with the weights of the fit.
+
+Their variance is that of the design, by replication: the model is
+estimated and the curves are standardized again under each column of
+replicate weights. A replicate design brings its own. For the others,
+[`survey::as.svrepdesign()`](https://rdrr.io/pkg/survey/man/as.svrepdesign.html)
+builds the jackknife that drops one primary sampling unit at a time
+(`JK1`, or `JKn` with strata). It takes one refit per unit, so a design
+with more than `boot_n` units is refused: raise `boot_n`, or fit the
+model on a replicate design. The note names the scheme and the number of
+replicates. The tests are Wald t at `survey::degf(design)` degrees of
+freedom.
+
+A calibrated, post-stratified or raked design is refused unless it is a
+replicate design, since each replicate has to be calibrated in turn:
+`survey::calibrate(survey::as.svrepdesign(design), ...)`, then the fit.
+Two-phase designs and designs with `pps` are refused, and so is a
+stratum with a single primary sampling unit.
 
 ## Fit statistics
 
@@ -193,11 +248,9 @@ uses the same distribution, and so do the average marginal effects.
   a design
   ([table_regression_survival](https://amaltawfik.github.io/spicy/reference/table_regression_survival.md)).
 
-- The `"rmst"` and `"risk_diff"` columns for `svycoxph`: their
-  uncertainty comes from resampling subjects, which ignores the strata
-  and clusters the design declares. Use
-  [`survey::svykm()`](https://rdrr.io/pkg/survey/man/svykm.html) for a
-  marginal curve.
+- The `"rmst"` and `"risk_diff"` columns of a `svycoxph` fit on a design
+  whose replicate weights cannot be built; see [RMST and risk
+  differences](#sec-rmst-and-risk-differences).
 
 - `standardized`.
 

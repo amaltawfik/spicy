@@ -186,13 +186,17 @@ with fixed effects fitted with <code>lean = TRUE</code>, which marginaleffects
 cannot predict from (re-estimate it with <code>lean = FALSE</code>), and for an
 instrumental-variables <code>feols()</code> without exogenous regressor
 (<code>y ~ 1 | x ~ z</code>), whose endogenous regressors fixest's <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>
-leaves out of a prediction on new data. Other <code>feols()</code> fits and a GLM
-without fixed effects have it. The AME of a
-factor in <code>i()</code> sits on the rows of its coefficients, against the
+leaves out of a prediction on new data. So is that of a model with
+<code>l(x)</code>, <code>f(x)</code> or <code>d(x)</code> among its regressors, whose values depend on the
+other periods of the panel: compute the column in the data before the
+fit. Other <code>feols()</code> fits and a GLM without fixed effects have it. The AME
+of a factor in <code>i()</code> sits on the rows of its coefficients, against the
 reference <code>i()</code> gives them (<code>ref =</code>). A level of a factor in <code>i()</code>, or
 a numeric variable that <code>i()</code> enters as categories, with no coefficient
 row gets no AME, nor does a factor that <code>i()</code> enters only in an
-interaction.</p>
+interaction. A variable with a slope in each group of a fixed effect
+(<code>| id[x]</code>) has none either: fixest absorbs these slopes, and its
+standard error would leave out their uncertainty.</p>
     </div>
     <div class="section level2">
     <h2 id="what-the-table-shows">What the table shows<a class="anchor" aria-label="anchor" href="#what-the-table-shows"></a></h2>
@@ -326,10 +330,14 @@ individual for a within or first-difference model) is shown with a
 dash and named in the note, with a warning. A first-difference
 model on a panel with gaps in time is said to difference across
 the gaps.</p></li>
+<li><p>An offset, which <code>plm()</code> leaves out of the fit, is not in the
+note, and a warning says that it does not count.</p></li>
 <li><p>The AME uses the variance matrix of the table. Under <code>"CR0"</code>
 to <code>"CR3"</code> it is tested on the Satterthwaite df of its own
 contrast, as each coefficient is on its own. It is refused for a
-model with instruments.</p></li>
+model with instruments. A term that reads the panel, <code>lag(x)</code>,
+<code>diff(x)</code> or <code>Between(x)</code>, is held at its values in the fit: the
+other predictors have their AME, and <code>x</code> has none, with a warning.</p></li>
 <li><p>Weights (<code>weights =</code>): a pooled model is the weighted <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>,
 with its R-squared and adjusted R-squared. A within model is the
 weighted fixed-effects model when its weights do not vary within

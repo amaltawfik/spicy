@@ -129,7 +129,9 @@ models are listed below.</p>
 <dd><p>No effect, with a warning.</p></dd>
 
 <dt><code>show_columns</code></dt>
-<dd><p><code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>, and beyond them: <em>Coefficient</em>: <code>"df"</code>.</p></dd>
+<dd><p><code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>, and beyond them:</p><ul><li><p><em>Coefficient</em>: <code>"df"</code>.</p></li>
+<li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code> (these 5: not the plinear algorithm).</p></li>
+</ul></dd>
 
 <dt><code>show_fit_stats</code></dt>
 <dd><p>The rows shown by default: <code>"nobs"</code>, <code>"aic"</code>.
@@ -141,15 +143,16 @@ See <a href="#sec-fit-statistics">Fit statistics</a>.</p></dd>
 The test is the F test of the added parameters.</p></dd>
 
 <dt><code>labels</code></dt>
-<dd><p>Keyed on the parameter names alone, since the fit has
-no <code>terms</code> component.</p></dd>
+<dd><p>Keyed on the parameter names and, with the AME columns,
+on the variables of the formula.</p></dd>
 
 
 </dl></div>
     <div class="section level2">
     <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
 
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>nls</code></td><td><code><a href="https://rdrr.io/r/stats/nls.html" class="external-link">stats::nls()</a></code></td><td>no</td><td>-</td><td>-</td><td>classical</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>nls</code></td><td><code><a href="https://rdrr.io/r/stats/nls.html" class="external-link">stats::nls()</a></code></td><td>yes (no for the plinear algorithm)</td><td>-</td><td>-</td><td>classical</td></tr></table><p>AME: whether the average-marginal-effects columns are available (see
+<a href="#sec-average-marginal-effects">Average marginal effects</a>).
 Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
 blocks of rows the class adds below its coefficients. vcov: the values
 of <code>vcov</code> the class accepts. The same row is returned by
@@ -162,6 +165,35 @@ of <code>vcov</code> the class accepts. The same row is returned by
 <p>One row per parameter, tested by t on the residual degrees of freedom.
 The note names the standard errors "classical (nonlinear least
 squares)".</p>
+    </div>
+    <div class="section level2">
+    <h2 id="average-marginal-effects">Average marginal effects<a class="anchor" aria-label="anchor" href="#average-marginal-effects"></a></h2>
+
+
+<p><a id="sec-average-marginal-effects" style="scroll-margin-top: 5em"></a>
+The parameters are not the coefficients of predictors, so the AME have
+rows of their own, below them: one per variable the formula reads, or
+one per level of a factor, compared with its first level. A variable that
+selects a parameter, <code>Vm[state]</code> or <code>(state == 2) * V2</code>, is compared by
+level too, whether it is a factor or a whole number. A 0/1 number keeps one
+row, the difference between its two values. A variable whose term has no
+parameter, <code>+ log(time)</code>, has no row. Inside a function, <code>exp(a + b * x + log(time))</code>, such a variable has one, unless <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code> marks it.</p>
+<p>The slope of a nonlinear model changes along the curve, and the AME is its
+mean over the values of the rows the fit used, under the weights of the
+fit. It depends on the values the study chose, the doses of an
+experiment for instance, and the note says so. The standard error comes
+from the covariance of the parameters by the delta method, and the test
+is a t test on the residual degrees of freedom.</p>
+<p>The cells of every variable stay empty, with a warning, when:</p><ul><li><p>the formula reads a matrix by column or computes a statistic of
+the other rows (<code>x - mean(x)</code>, a cumulated sum): put the columns or
+the statistic in the data before the fit;</p></li>
+<li><p>the model no longer gives back its fitted values, because a
+function the formula calls was changed after the fit.</p></li>
+</ul><p>The cells of one variable stay empty, with a warning, when it takes a
+single value, when it is a number that both selects a parameter and is
+multiplied by one, or when the prediction jumps at a threshold of it,
+<code>(x &gt; 3) * b</code>.</p>
+<p>The AME of an <code><a href="https://rdrr.io/r/stats/nls.html" class="external-link">nls()</a></code> fit need marginaleffects 1.0.0 or later.</p>
     </div>
     <div class="section level2">
     <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
@@ -178,8 +210,17 @@ has no R-squared row.</p>
 
 
 <ul><li><p>Every <code>vcov</code> other than <code>"classical"</code>.</p></li>
-<li><p>The AME columns, <code>"vif"</code>, <code>"partial_f"</code> and <code>standardized</code>: the
-parameters are not the coefficients of predictors.</p></li>
+<li><p><code>"vif"</code>, <code>"partial_f"</code> and <code>standardized</code>: the parameters are not
+the coefficients of predictors.</p></li>
+<li><p>The AME columns of a fit with <code>algorithm = "plinear"</code>: its linear
+parameter is solved again from the others each time they move, and
+the standard error of the AME needs to move it on its own. Write it in
+the formula and refit with the default algorithm. The estimates are
+the same.</p></li>
+<li><p>The AME columns of a formula without a response,
+<code>~ y - a * x</code>: its right-hand side is a residual, not a prediction.</p></li>
+<li><p>The AME columns of a formula without a variable that has a
+parameter, <code>y ~ a + log(time)</code>.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -192,7 +233,7 @@ the other families.</p></div>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/nls.html" class="external-link">nls</a></span><span class="op">(</span><span class="va">dist</span> <span class="op">~</span> <span class="va">a</span> <span class="op">*</span> <span class="va">speed</span><span class="op">^</span><span class="va">b</span>, data <span class="op">=</span> <span class="va">cars</span>, start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">1</span>, b <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="st">"Scale"</span>, b <span class="op">=</span> <span class="st">"Exponent"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Non-linear least squares regression: dist</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Nonlinear least squares regression: dist</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Variable <span style="color: #9E9E9E;">│</span>   B      SE      95% CI        p   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">──────────┼────────────────────────────────────</span></span>
@@ -202,7 +243,33 @@ the other families.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  n        <span style="color: #9E9E9E;">│</span>  50                                </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  AIC      <span style="color: #9E9E9E;">│</span> 417.1                              </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Non-linear least squares regression. Std. errors: classical (nonlinear least squares). CI = confidence interval; AIC = Akaike information criterion.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Nonlinear least squares regression. Std. errors: classical (nonlinear least squares). CI = confidence interval; AIC = Akaike information criterion.</span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The average slope of the curve, and the difference between two groups.</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"marginaleffects"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="va">mm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/nls.html" class="external-link">nls</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="va">rate</span> <span class="op">~</span> <span class="va">Vm</span><span class="op">[</span><span class="va">state</span><span class="op">]</span> <span class="op">*</span> <span class="va">conc</span> <span class="op">/</span> <span class="op">(</span><span class="va">K</span> <span class="op">+</span> <span class="va">conc</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    data <span class="op">=</span> <span class="va">Puromycin</span>,</span></span>
+<span class="r-in"><span>    start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Vm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">160</span><span class="op">)</span>, K <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">mm</span>, show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"ame"</span>, <span class="st">"ame_ci"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Nonlinear least squares regression: rate</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Variable         <span style="color: #9E9E9E;">│</span>   B      AME         95% CI      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">──────────────────┼──────────────────────────────────</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Vm1              <span style="color: #9E9E9E;">│</span> 208.63                           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Vm2              <span style="color: #9E9E9E;">│</span> 166.60                           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  K                <span style="color: #9E9E9E;">│</span>   0.06                           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  state:           <span style="color: #9E9E9E;">│</span>                                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    treated (ref.) <span style="color: #9E9E9E;">│</span>            –           –         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    untreated      <span style="color: #9E9E9E;">│</span>         -27.99  [-36.74, -19.25] </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  conc             <span style="color: #9E9E9E;">│</span>         544.62  [525.67, 563.57] </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n                <span style="color: #9E9E9E;">│</span>  23                              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  AIC              <span style="color: #9E9E9E;">│</span> 178.6                            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Nonlinear least squares regression. Std. errors: classical (nonlinear least squares). AME of a continuous predictor: average slope (dY/dX). AME of a nonlinear model: average over the observed values of the predictors. It changes with these values. AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.</span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

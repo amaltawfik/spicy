@@ -352,15 +352,13 @@ than two categories.
 ## Robust and cluster-robust standard errors
 
 `vcov = "HC0"` is the sandwich of the scores of the observations,
-without a small-sample factor. The `polr` and `clm` fits accept one
-cluster-robust estimator, `vcov = "CR1"`, computed by
-[`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html):
-the CR0 sandwich scaled by G/(G − 1) for G clusters. The CR2 / CR3
-small-sample bias-reduction adjustments are defined for (generalized)
-linear models (`clubSandwich` has no method for an ordinal MLE), so
-`"CR0"`, `"CR2"` and `"CR3"` are refused rather than mapped onto CR1.
-Pass the cluster as a formula, a column name, or a vector (the three
-accepted forms are detailed in the main article’s [*Cluster-robust
+without a small-sample factor. `"CR0"` is the same sandwich with the
+scores summed by cluster, and `"CR1"` scales it by G/(G − 1) for G
+clusters. The CR2 / CR3 small-sample adjustments correct each residual
+by its leverage, which is not defined for a model with several linear
+predictors, and they are refused. Pass the cluster as a formula, a
+column name, or a vector (the three accepted forms are detailed in the
+main article’s [*Cluster-robust
 (CR)*](https://amaltawfik.github.io/spicy/articles/table-regression.html#cluster-robust-cr)
 section):
 
@@ -402,8 +400,8 @@ table_regression(
 
 The footer switches to name the estimator and the clustering variable.
 The clustering is applied *consistently*: the `Thresholds` rows and the
-AME columns are reweighted from the same `vcovCL` matrix as the slopes,
-so no row of the table quietly keeps model-based standard errors under a
+AME columns are reweighted from the same matrix as the slopes, so no row
+of the table quietly keeps model-based standard errors under a
 cluster-robust footer. `"HC1"` to `"HC5"` are refused: HC1 scales HC0 by
 a factor defined for a model with one equation, and the others correct
 each residual by its leverage, which is not defined for a model with
@@ -701,9 +699,9 @@ table_regression(clm_scale)
 #> Note. Cumulative logit regression (proportional odds). Rows with missing values removed: 44. Std. errors: classical (Fisher information). Thresholds: latent-scale category cut-points. Scale effects: covariate effects on the log standard deviation of the latent response. CI = confidence interval; AIC = Akaike information criterion.
 ```
 
-`vcov = "HC0"` and `"CR1"` apply to scale and nominal fits too, and the
-scale rows, the non-proportional rows and the thresholds take their
-standard errors from the same matrix:
+`vcov = "HC0"`, `"CR0"` and `"CR1"` apply to scale and nominal fits too,
+and the scale rows, the non-proportional rows and the thresholds take
+their standard errors from the same matrix:
 
 ``` r
 
@@ -885,15 +883,15 @@ broom::tidy(table_regression(fit, show_columns = c("b", "ame")))
 #> # A tibble: 23 × 19
 #>    model_id outcome         outcome_level term  estimate_type estimate std.error
 #>    <chr>    <chr>           <chr>         <chr> <chr>            <dbl>     <dbl>
-#>  1 M1       Poor            Poor          age   ame            3.91e-5 0.000183 
-#>  2 M1       Fair            Fair          age   ame            1.20e-4 0.000565 
-#>  3 M1       Good            Good          age   ame           -1.20e-5 0.0000571
-#>  4 M1       Very good       Very good     age   ame           -1.47e-4 0.000692 
+#>  1 M1       self_rated_hea… Poor          age   ame            3.91e-5 0.000183 
+#>  2 M1       self_rated_hea… Fair          age   ame            1.20e-4 0.000565 
+#>  3 M1       self_rated_hea… Good          age   ame           -1.20e-5 0.0000571
+#>  4 M1       self_rated_hea… Very good     age   ame           -1.47e-4 0.000691 
 #>  5 M1       self_rated_hea… NA            age   B             -7.94e-4 0.00372  
-#>  6 M1       Poor            Poor          sexM… ame           -8.52e-4 0.00539  
-#>  7 M1       Fair            Fair          sexM… ame           -2.62e-3 0.0166   
-#>  8 M1       Good            Good          sexM… ame            2.62e-4 0.00166  
-#>  9 M1       Very good       Very good     sexM… ame            3.21e-3 0.0204   
+#>  6 M1       self_rated_hea… Poor          sexM… ame           -8.52e-4 0.00539  
+#>  7 M1       self_rated_hea… Fair          sexM… ame           -2.62e-3 0.0166   
+#>  8 M1       self_rated_hea… Good          sexM… ame            2.62e-4 0.00166  
+#>  9 M1       self_rated_hea… Very good     sexM… ame            3.21e-3 0.0204   
 #> 10 M1       self_rated_hea… NA            sexM… B              1.73e-2 0.110    
 #> # ℹ 13 more rows
 #> # ℹ 12 more variables: conf.low <dbl>, conf.high <dbl>, statistic <dbl>,

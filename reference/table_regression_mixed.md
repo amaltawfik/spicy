@@ -80,26 +80,35 @@ on fits without random effects.
   `glmmTMB` and `clmm` the engine estimates \\\log\sigma\\ and the SE is
   \\\sigma \\ SE(\log\sigma)\\. The Wald CI of every engine is built on
   \\\log\sigma\\, \\\sigma \exp(\pm z \\ SE(\log\sigma))\\, and squared
-  for \\\sigma^2\\: by spicy for `lmer` and `glmer`, by the engine
-  otherwise
-  ([`nlme::intervals()`](https://rdrr.io/pkg/nlme/man/intervals.html),
-  `glmmTMB::confint()`). The residual row of a Gaussian `glmmTMB` fit
-  has its SE and CI too. Correlation rows (\\\rho\\) have no unit and
-  are unchanged. For `lmer` and `glmer` their SE comes from the same
-  Hessian, and the CI is the Wald interval on \\\mathrm{atanh}(\rho)\\,
-  \\\tanh(\mathrm{atanh}(\rho) \pm z \\ SE / (1 - \rho^2))\\, which
-  stays inside \\(-1, 1)\\. For the other engines the SE is a
-  delta-method one: from \\\mathrm{atanh}(\rho)\\ for `lme`, and from
-  glmmTMB's \\\rho / \sqrt{1 - \rho^2}\\ in a two-term block, with the
-  engine's CI. In a `glmmTMB` block of three terms or more it is the
-  width of glmmTMB's interval divided by \\2z\\. nlme computes the
-  covariance matrix behind the SE of an `lme` fit by finite differences.
-  With nlme's default step and a random-effect correlation close to
-  zero, the SE can be off by several percent and differ from one
-  platform to another, or the matrix is not positive definite and the
-  rows have no SE and no CI, which a note under the table says. A larger
-  step, `control = nlme::lmeControl(.relStep = 1e-4)`, gives a stable
-  matrix. spicy displays what nlme estimates.
+  for \\\sigma^2\\. It is the interval of
+  [`nlme::intervals()`](https://rdrr.io/pkg/nlme/man/intervals.html) for
+  `lme` and that of [`confint()`](https://rdrr.io/r/stats/confint.html)
+  for `glmmTMB`. The residual row of a Gaussian `glmmTMB` fit has its SE
+  and CI too. Correlation rows (\\\rho\\) have no unit and are
+  unchanged, as are the range and the smoothness of a spatial
+  covariance. The SE of a correlation comes from the same Hessian for
+  `lmer` and `glmer`, and is a delta-method one for the other engines.
+  The CI of every engine is the Wald interval on
+  \\\mathrm{atanh}(\rho)\\, \\\tanh(\mathrm{atanh}(\rho) \pm z \\ SE /
+  (1 - \rho^2))\\, which stays inside \\(-1, 1)\\. That of
+  [`confint()`](https://rdrr.io/r/stats/confint.html) for a `glmmTMB`
+  fit is another one: it is built on \\\rho / \sqrt{1 - \rho^2}\\, and
+  in a block of three terms or more, where a correlation depends on
+  several parameters, it moves them all at once. It does so for the
+  standard deviations of an `rr()` block too. In a `glmmTMB` block with
+  a structured covariance, every row has the delta-method SE and the
+  Wald CI of its parameter on the scale glmmTMB estimates it on, the
+  logarithm for a standard deviation, a range or a smoothness. nlme
+  computes the covariance matrix behind the SE and the CI of an `lme`
+  fit by finite differences, which are imprecise for a correlation near
+  0 or a standard deviation near 1, above all in large data. When their
+  predicted error exceeds 0.2 percent of an SE, when the matrix is not
+  positive definite, or when the call sets `.relStep` or
+  `minAbsParApVar`, the table fits the model again with two longer steps
+  and extrapolates to a step of zero. Without the data of the fit, it
+  shows what nlme computed, with a warning. A matrix that is still not
+  positive definite leaves the SE and the CI empty, which a note under
+  the table says.
 
 - `re_columns`:
 
@@ -128,8 +137,13 @@ on fits without random effects.
     [`lmerTest::ranova()`](https://rdrr.io/pkg/lmerTest/man/ranova.html),
     and the mixture makes the p-value asymptotically exact instead of
     conservative. The intercept of a bar is tested only when it is the
-    only term of the bar. Available for `lmer`, `glmer`, `glmmTMB`, and
-    `lme` with a simple `random = ~ terms | group` structure.
+    only term of the bar, and a slope only when no interaction of the
+    bar contains it. In a bar without covariances, `(x || g)` or
+    `diag(x | g)`, each term is tested. A `spicy_fallback` warning names
+    a term that has no test: one with several standard deviations, such
+    as a factor of three levels, or with another covariance structure,
+    such as `ar1()`. Available for `lmer`, `glmer`, `glmmTMB`, and `lme`
+    with a simple `random = ~ terms | group` structure.
 
   - `"rlrt"`: exact restricted likelihood-ratio test with a simulated
     finite-sample null
@@ -144,12 +158,13 @@ on fits without random effects.
   (`test_type` `"chibar2"` or `"rlrt"`). The test of the whole block in
   the note is unchanged. Correlation and residual rows are never tested.
   Each random term costs one refit; a refit that fails leaves its row
-  untested, with a `spicy_fallback` warning. So does a covariance
-  structure other than the unstructured one of `(x | g)`, such as
-  [`diag()`](https://rdrr.io/r/base/diag.html) or `ar1()`. For these,
+  untested, with a `spicy_fallback` warning. For a term without a test,
   [`pbkrtest::PBmodcomp()`](https://rdrr.io/pkg/pbkrtest/man/pb__modcomp.html)
-  gives a parametric-bootstrap test of the same pair of fits (Halekoh &
-  Højsgaard 2014), to report beside the table.
+  gives a parametric-bootstrap test of the
+  [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) or
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) model against the
+  model without the term (Halekoh & Højsgaard 2014), to report beside
+  the table.
 
 - `re_ci`:
 
@@ -176,19 +191,20 @@ on fits without random effects.
     `confint(fit, method = "profile")`, the route lme4 documents. They
     are asymmetric and respect the boundary at 0. No SE is shown, since
     a symmetric SE misdescribes the skewed sampling distribution of a
-    variance. It takes longer than `"wald"` (about two seconds per
-    variance parameter at n of 7,000; more for `glmer`). lme4 profiles
-    the ML deviance, also for a REML fit: the interval of a REML fit is
-    that of its ML refit, and the note says so. The note names the
-    method, and `re_scale = "variance"` shows the profile interval of
-    the variance itself. A negative-binomial `glmer`, which has no Wald
-    SE, gets its profile interval this way. lme4 does not profile a
-    `glmer` whose scale is estimated (Gamma, inverse Gaussian): its rows
-    keep no interval and a warning says so.
+    variance. It takes much longer than `"wald"`: with lme4 2.1.0, from
+    seconds for one random intercept to minutes for a term with several
+    parameters, and more for `glmer`. lme4 profiles the ML deviance,
+    also for a REML fit: the interval of a REML fit is that of its ML
+    refit, and the note says so. The note names the method, and
+    `re_scale = "variance"` shows the profile interval of the variance
+    itself. A negative-binomial `glmer` and a term with a structured
+    covariance, which have no Wald SE, get their profile intervals this
+    way. lme4 does not profile a `glmer` whose scale is estimated
+    (Gamma, inverse Gaussian): its rows keep no interval and a warning
+    says so.
 
-  `glmmTMB`, `lme` and `clmm` fits keep the intervals of their own
-  engine under `"wald"` (see [`re_scale`](#par-re_scale)) and refuse
-  `"profile"`.
+  `glmmTMB`, `lme` and `clmm` fits have Wald intervals (see
+  [`re_scale`](#par-re_scale)) and refuse `"profile"`.
 
 The arguments shared with other classes take these values for mixed
 models:
@@ -373,14 +389,17 @@ models:
     `"icc"` (binomial or Poisson family), `"r2_marginal"`,
     `"r2_conditional"`, `"aic"`, `"bic"`.
 
-  - `glmmTMB`: `"nobs"`, `"n_groups"`, `"theta"` (NB2 family, no
-    dispersion formula), `"delta"` (NB1 family, no dispersion formula),
-    `"phi"` (beta family, no dispersion formula), `"icc"` (Gaussian,
+  - `glmmTMB`: `"nobs"`, `"n_groups"` (with a random effect), `"theta"`
+    (NB2 family, no dispersion formula), `"delta"` (NB1 family, no
+    dispersion formula), `"phi"` (beta family, no dispersion formula),
+    `"icc"` (with a random effect in the conditional part, Gaussian,
     binomial or Poisson family, no zero-inflation or dispersion
-    formula), `"r2_marginal"` (no ordinal or beta family, zero-inflation
-    or dispersion formula), `"r2_conditional"` (no ordinal, beta or
-    truncated family, zero-inflation or dispersion formula), `"aic"`,
-    `"bic"`.
+    formula), `"r2_marginal"` (with a random effect in the conditional
+    part, no ordinal or beta family, no variable in the dispersion
+    formula, zero-inflation with a log link only), `"r2_conditional"`
+    (with a random effect in the conditional part, no ordinal or beta
+    family, no dispersion formula, zero-inflation with a log link only),
+    `"aic"`, `"bic"`.
 
   - `gls`: `"nobs"`, `"aic"`.
 
@@ -409,7 +428,7 @@ models:
 | Class | Engine | AME | Exponentiate | Blocks | vcov |
 | `lmerMod` | [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) | yes | \- | Random effects | classical, CR0-CR3, kenward-roger (no kenward-roger for a fit by ML, with weights or with a structured covariance) |
 | `glmerMod` | [`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) | yes | OR / IRR (link) | Random effects | classical |
-| `glmmTMB` | [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html) | yes (no for the ordinal family or a REML fit) | link-dependent (IRR for count families, OR for ordinal logit) | Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family) | classical, CR0, CR1 (classical only for REML or the ordinal family) |
+| `glmmTMB` | [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html) | yes (no for the ordinal family or a REML fit) | link-dependent (IRR for count families, OR for ordinal logit) | Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family); Random effects, zero-inflation (random terms of ziformula); Random effects, zero hurdle, Pr(y = 0) (random terms of ziformula); Random effects, dispersion (random terms of dispformula); Random effects, precision (random terms of dispformula) | classical, CR0, CR1 (classical only for REML or the ordinal family) |
 | `lme` | [`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html) | yes | \- | Random effects | classical, CR0-CR3 (classical only with contrasts other than the session's) |
 | `gls` | [`nlme::gls()`](https://rdrr.io/pkg/nlme/man/gls.html) | yes | \- | \- | classical |
 | `mmrm` | [`mmrm::mmrm()`](https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html) | yes | \- | \- | classical (the fit's own) |
@@ -434,25 +453,74 @@ random effect is zero, not the average over groups.
 correlation of each grouping factor, then the residual of a Gaussian
 model, each with its estimate, SE and CI in the coefficient columns. The
 rows of a `glmer` or `glmmTMB` fit are on the scale of the linear
-predictor (log-odds, log-rate). The rows carry no p-value: a Wald test
-of a variance is invalid at the boundary of its parameter space (Self &
-Liang 1987), and `re_test` adds a test that is valid there. The note
-gives the estimation method (REML or ML) and the likelihood-ratio test
-of the whole random part against the model without random effects, with
-its boundary-corrected chi-bar-squared p-value (Self & Liang 1987; Stram
-& Lee 1994). For an `lme` fit the null model keeps the residual variance
-and correlation structure of the fit. A `gls` or `mmrm` fit has no
-random effects and no block. The note of an `mmrm` fit gives the
-within-subject covariance instead: its structure, its number of
-parameters, the estimation method and, for a grouped structure, the
-factor it is estimated by. `glmmTMB` zero-inflation, hurdle and
-dispersion components render as further blocks, described in
+predictor (log-odds, log-rate), except that of the residual, which is on
+the scale of the outcome. The rows carry no p-value: a Wald test of a
+variance is invalid at the boundary of its parameter space (Self & Liang
+1987), and `re_test` adds a test that is valid there. The note gives the
+estimation method (REML or ML) and the likelihood-ratio test of the
+whole random part against the model without random effects, with its
+boundary-corrected chi-bar-squared p-value (Self & Liang 1987; Stram &
+Lee 1994). For an `lme` fit the null model keeps the residual variance
+and correlation structure of the fit. A `glmmTMB` fit has no such test
+when it holds a variance (`map`, `equalto()`) or has no residual
+variance (`dispformula = ~0`). A `gls` or `mmrm` fit has no random
+effects and no block. The note of an `mmrm` fit gives the within-subject
+covariance instead: its structure, its number of parameters, the
+estimation method and, for a grouped structure, the factor it is
+estimated by. `glmmTMB` zero-inflation, hurdle and dispersion components
+render as further blocks, described in
 [table_regression_counts](https://amaltawfik.github.io/spicy/reference/table_regression_counts.md)
-(`show_components`).
+(`show_components`). Their random effects have a block each, after that
+of the conditional part: `Random effects, zero-inflation`. The
+likelihood-ratio test in the note compares the model with one that has
+no random effects in any part. The ICC and the R-squared are those of
+the conditional part.
+
+**Structured covariances.** A random-effect term with a structured
+covariance (those of `glmmTMB`; `ar1()`, `cs()` and
+[`diag()`](https://rdrr.io/r/base/diag.html) in `lme4` 2.0 or later) has
+one row per parameter of that covariance, and the note names the
+structure:
+
+- one standard deviation when it is common to all the effects, as in
+  `ar1()`, one per effect otherwise;
+
+- one correlation when a single parameter gives them all: that of any
+  two effects for `cs()`, that of two successive ones for `ar1()`. A
+  `toep()` has one per lag;
+
+- the range, for a correlation that depends on a distance (`ou()`,
+  [`exp()`](https://rdrr.io/r/base/Log.html), `gau()`, `mat()`), and the
+  smoothness of `mat()`. The note gives the formula they enter.
+
+A reduced-rank term (`rr()`) has the standard deviation of each effect
+and no row for its loadings. A term whose matrix is given has the
+standard deviation it leaves to estimate (`propto()`), or no row
+(`equalto()`).
+
+**Smooths.** A smooth `s(x)` of `glmmTMB` has one row, the standard
+deviation of its penalized coefficients, named after the term. It is no
+grouping factor: it has no `Groups` row and does not enter the ICC, and
+its curve counts with the fixed effects in the R-squared. The note tests
+whether that standard deviation is zero: a likelihood-ratio test of the
+smooths against their unpenalized part, a straight line for the default
+basis. The random effects stay in both models, and their own test keeps
+the smooths in both. The two models have the same fixed effects, so the
+test takes the criterion of the fit, ML or REML. Its reference
+distribution, that of the test of a random effect, is conservative for a
+smooth: the p-value tends to be too large (Crainiceanu & Ruppert 2004).
+`re_test = "lrt"` tests each smooth on its own. A fit with a smooth has
+no cluster-robust variance.
 
 In [`broom::tidy()`](https://generics.r-lib.org/reference/tidy.html) the
 variance-component rows have `estimate_type = "vc"`, their terms are
-prefixed `re::`, and the correlations carry a `::cor` suffix.
+prefixed `re::`, and the correlations carry a `::cor` suffix. The
+parameter of a structured covariance is named after its term:
+`re::id::visit::AR(1)::cor`, `re::id::visit::lag 2::cor`,
+`re::site::position::range`. The random effects of a `glmmTMB`
+zero-inflation, hurdle or dispersion component name it first,
+`re::Zero-inflation::site::(Intercept)`, and `factor_term` has the name
+of their block.
 
 **Fit statistics.** By default, `n`, one `Groups (<group>)` row per
 grouping factor (`"n_groups"`), the `ICC`, the marginal and conditional
@@ -483,6 +551,13 @@ The fixed effects are tested as each engine tests them:
   argument), on the asymptotic, Kenward-Roger or empirical variance (its
   `vcov` argument). The note names both. The empirical variances are the
   `CR0`, `CR2` and `CR3` sandwiches by subject, and the note says so.
+
+The standard errors of a `glmer` or `glmmTMB` fit do not depend on the
+units of the predictors. Those of
+[`summary()`](https://rdrr.io/r/base/summary.html) do: they can be wrong
+for a predictor that takes large values, such as an income in francs or
+a calendar year. A `lme4` fit made with `autoscale = TRUE` is read in
+the units of the data, its REML criterion (`AIC`, `BIC`) included.
 
 `show_columns = "df"` prints the degrees of freedom of each t test in a
 column, blank for a z test. `df` of
@@ -531,14 +606,17 @@ default (`ame_re = "marginal"`) of the classes that compute it:
 [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html),
 [`glmer.nb()`](https://rdrr.io/pkg/lme4/man/glmer.nb.html),
 [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html), `lme()`, and
-`glmmTMB()` without zero-inflation, hurdle, truncated or ordered family.
-A `glmmTMB()` fit with a zero-inflation part, a hurdle, truncated or
-ordered family keeps the conditional AME, as before. For each
-observation the integral has one dimension, whatever the random slopes
-and grouping factors, and is computed by Gauss-Hermite quadrature. The
-delta-method standard errors carry the uncertainty of the variance
-parameters as well as that of the fixed effects. Under `"conditional"`
-the estimated random effects are held fixed in the standard errors.
+`glmmTMB()` without zero-inflation, hurdle, truncated or ordered family
+and without a smooth. Any other `glmmTMB()` fit keeps the conditional
+AME, as before; that of a fit with a smooth follows its curve, and its
+standard error carries the uncertainty of the coefficients of the
+smooth. For each observation the integral has one dimension, whatever
+the random slopes and grouping factors, and is computed by Gauss-Hermite
+quadrature. The delta-method standard errors carry the uncertainty of
+the variance parameters as well as that of the fixed effects. Under
+`"conditional"` the estimated random effects are held fixed in the
+standard errors. Those of the zero-inflation of a `glmmTMB()` fit follow
+the coefficients there.
 
 The marginal AME suits questions about a population, such as the
 difference between groups in the share with an outcome (Agresti 2019,
@@ -666,17 +744,20 @@ its n. `"sigma"`, the R-squared tokens and `"icc"` are refused for
   proportions with the trials as `weights`, has the ICC of the same
   model fitted to its expanded 0/1 rows. The rule is the same for
   `glmer` and `glmmTMB`. The other families, a Poisson with a
-  square-root link, a zero-inflated fit, and a dispersion formula have
-  no ICC. Under precision weights (see the R-squared below), the
-  residual variance is the weighted mean of those of the rows. A model
-  with random slopes, a lone slope `(0 + x | g)` included, has no ICC:
-  its cell is empty. With several grouping factors there is no single
-  ICC, and the note says so.
+  square-root link, a Gaussian family with another link than the
+  identity (its residual variance is not on the scale of the link), a
+  zero-inflated fit, and a dispersion formula have no ICC. Under
+  precision weights (see the R-squared below), the residual variance is
+  the weighted mean of those of the rows. A model with random slopes, a
+  lone slope `(0 + x | g)` included, has no ICC: its cell is empty. With
+  several grouping factors there is no single ICC, and the note says so.
 
 - `"r2_marginal"`, `"r2_conditional"`: the R-squared of Nakagawa &
   Schielzeth (2013), the variance explained by the fixed effects alone
-  and by the fixed and random effects together. The total is the sum of
-  three variances (Nakagawa, Johnson & Schielzeth 2017):
+  and by the fixed and random effects together. A
+  [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html)
+  fit without a random effect has neither. The total is the sum of three
+  variances (Nakagawa, Johnson & Schielzeth 2017):
 
   - that of the fixed effects, \\X\beta\\, without the offset, which has
     no coefficient.
@@ -717,7 +798,9 @@ its n. `"sigma"`, the R-squared tokens and `"icc"` are refused for
   the identity, a Gamma with another link than the log. Empty too for
   `gls`, for a dispersion that depends on covariates, and for a weighted
   [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) of a family with
-  a scale.
+  a scale. Without a residual variance (`dispformula = ~ 0`), the
+  conditional R-squared, 1 whatever the data, and `"sigma"` are left
+  empty.
 
 - `"theta"`, `"delta"`, `"phi"`: the dispersion of a negative-binomial
   family or the precision of a beta family, a row of the default table
@@ -743,6 +826,9 @@ its n. `"sigma"`, the R-squared tokens and `"icc"` are refused for
   `"CR2"` and `"CR3"` for `glmmTMB` (its sandwich has one score per
   cluster, with no residuals and no hat values). A robust `vcov` for a
   `glmmTMB` fit by REML or with the ordinal family.
+
+- A `glmmTMB` fit made with `glmmTMBControl(full_cor = FALSE)`, when
+  that leaves out the covariance matrix of a random-effect term.
 
 - For `mmrm`: a `vcov` other than `"classical"` and a `cluster`. The
   empirical variances are chosen when fitting, by

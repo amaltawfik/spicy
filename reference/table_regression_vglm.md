@@ -83,14 +83,9 @@ the values they take for these models are listed below.
 - `show_columns`:
 
   Every class of the page takes `"b"`, `"se"`, `"ci"`, `"t"`, `"p"` and
-  `"p_adj"`. Beyond them:
-
-  - `vglm`: *Marginal effects*: `"ame"`, `"ame_se"`, `"ame_ci"`,
-    `"ame_p"` (these 4: family with the table of its model).
-
-  - `pvgam`: no other token.
-
-  A `df` given as a number fills `"df"` where the tests are z tests.
+  `"p_adj"`. Beyond them: *Marginal effects*: `"ame"`, `"ame_se"`,
+  `"ame_ci"`, `"ame_p"` (these 4: family with the table of its model). A
+  `df` given as a number fills `"df"` where the tests are z tests.
 
 - `show_fit_stats`:
 
@@ -119,7 +114,7 @@ the values they take for these models are listed below.
 |----|----|----|----|----|----|
 | Class | Engine | AME | Exponentiate | Blocks | vcov |
 | `vglm` | [`VGAM::vglm()`](https://rdrr.io/pkg/VGAM/man/vglm.html) | yes (no for a family without the table of its model; per category for an ordinal or multinomial one) | OR / IRR / HR (named family); exp(B) for a log or logit predictor | Thresholds (ordinal family); Non-proportional effects (effects not parallel); one group of rows per linear predictor | classical, HC0, CR0, CR1 |
-| `pvgam` | [`VGAM::vgam()`](https://rdrr.io/pkg/VGAM/man/vgam.html) | no | as for vglm | Smooth terms | classical |
+| `pvgam` | [`VGAM::vgam()`](https://rdrr.io/pkg/VGAM/man/vgam.html) | yes (no for a family without the table of its model; per category for an ordinal or multinomial one) | as for vglm | Smooth terms | classical |
 
 AME: whether the average-marginal-effects columns are available (see
 [Average marginal effects](#sec-average-marginal-effects)).
@@ -142,6 +137,16 @@ row.
 **A linear predictor with an intercept only.** Many families model their
 second parameter by a constant. Its row, `(Intercept)`, is that constant
 on the scale of the link; `show_intercept = FALSE` leaves it in place.
+
+**Offsets.** VGAM adds an offset given as a vector to every linear
+predictor. In a `negbinomial()` fit it enters \\\log(\theta)\\ as well
+as the log of the mean: the size then varies with the offset, and the
+`theta` row gives its value for an offset of 0. The offset of an
+exposure, as in
+[`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html), is a
+matrix with one column per predictor, `offset = cbind(log(time), 0)`.
+The note names the predictors an offset enters, except for an ordinal or
+a multinomial model whose predictors all receive it.
 
 **Smooth terms.** The `sm.os()` and `sm.ps()` terms of a `vgam()` fit
 are in a block of their own, one row per term and linear predictor, with
@@ -216,7 +221,17 @@ that of the fit, from the expected information, or the robust one when
 intervals](#sec-standard-errors-degrees-of-freedom-and-intervals)).
 Refused: every other family, whose fitted values are not always a mean
 or a probability; a table grouped by linear predictor; a fit with
-several responses, `xij` or `form2`; a `vgam()` fit with smooth terms.
+several responses, `xij` or `form2`.
+
+The variable of an `sm.os()` or `sm.ps()` term has the average slope of
+its curve, on a row of its own under the name of the variable. As for
+[`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html), the standard
+error comes from the posterior covariance of the coefficients and takes
+the estimated smoothing parameters as known. The slope carries the bias
+of the smoothing, as it does for
+[`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html): its interval
+covers less than its nominal level when the curve bends sharply for the
+sample size.
 
 ## Standard errors, degrees of freedom and intervals
 
@@ -267,11 +282,16 @@ McFadden's and Nagelkerke's pseudo-R-squared compare the fit with the
 model of its intercepts, and are given for the families of [Families
 with the table of their
 model](#sec-families-with-the-table-of-their-model) except `tobit()`,
-whose likelihood depends on the unit of the outcome. A `vgam()` fit with
-smooth terms has neither AIC nor BIC: VGAM counts every coefficient of
-the basis as a parameter, not the effective degrees of freedom. A
-`dirichlet()` fit has no log-likelihood, AIC, BIC or likelihood-ratio
-test: the log-likelihood VGAM returns for this family is wrong. See
+whose likelihood depends on the unit of the outcome. A grouped outcome
+is read as its trials or its cases, so that both are those of the same
+data with one row each, as for a
+[`glm()`](https://rdrr.io/r/stats/glm.html). A fit made with
+`y.arg = FALSE` takes the outcome in its data, and has neither when they
+are gone or have changed. A `vgam()` fit with smooth terms has neither
+AIC nor BIC: VGAM counts every coefficient of the basis as a parameter,
+not the effective degrees of freedom. A `dirichlet()` fit has no
+log-likelihood, AIC, BIC or likelihood-ratio test: the log-likelihood
+VGAM returns for this family is wrong. See
 [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
 
 ## What is refused, and why
@@ -285,7 +305,8 @@ test: the log-likelihood VGAM returns for this family is wrong. See
 
 - Every robust `vcov` of a `vgam()` fit with smooth terms: its scores
   are penalized and do not sum to 0.
-  [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) has `"CR1"`.
+  [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) has `"CR0"` and
+  `"CR1"`.
 
 - The AME columns for some fits (see [Average marginal
   effects](#sec-average-marginal-effects)).
@@ -298,11 +319,12 @@ test: the log-likelihood VGAM returns for this family is wrong. See
 
 - Fits on multiply imputed data.
 
-- `vgam()` with `s()` terms, whose
-  [`summary()`](https://rdrr.io/r/base/summary.html) gives no standard
-  error for the parametric coefficients. Use `sm.os()` or `sm.ps()`. A
-  `vgam()` fit without a smooth term is the fit `vglm()` gives, and a
-  smooth written with the `VGAM::` prefix is not read as one.
+- `vgam()` with `s()` terms: VGAM gives the covariance of the linear
+  part only, not that of the smooths, and
+  [`summary()`](https://rdrr.io/r/base/summary.html) has no standard
+  error for the coefficients. Use `sm.os()` or `sm.ps()`. A `vgam()` fit
+  without a smooth term is the fit `vglm()` gives, and a smooth written
+  with the `VGAM::` prefix is not read as one.
 
 - `rrvglm()`: its coefficients are products of two estimated matrices,
   and [`summary()`](https://rdrr.io/r/base/summary.html) gives no

@@ -693,7 +693,7 @@ reports the change for one more year instead. The `(Intercept)` row is
 not an odds ratio: the note names it the baseline odds. Note the two `p`
 columns: the first tests the coefficient (the log odds ratio), `ame_p`
 tests the average marginal effect itself. The two can differ under
-non-linear links or interactions, which is why
+nonlinear links or interactions, which is why
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
 warns if you request `ame` alongside `p` without also requesting
 `ame_p`.
@@ -1045,7 +1045,7 @@ tab |>
 
 [TABLE]
 
-Categorical table by education {#tinytable_y644v9v2ty4tatn3vr7d .table
+Categorical table by education {#tinytable_xwit28aid71qq14cvn1h .table
 .tinytable style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 

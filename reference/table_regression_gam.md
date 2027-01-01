@@ -33,9 +33,9 @@ the values they take for additive models are listed below.
 
 - `vcov`, `cluster`:
 
-  `"classical"`, `"CR1"`; `"classical"` only for an mgcv extended family
-  other than nb. `"classical"` is the Bayesian posterior covariance mgcv
-  reports. See [Standard errors, degrees of freedom and
+  `"classical"`, `"CR0"`, `"CR1"`; `"classical"` only for an mgcv
+  extended family other than nb. `"classical"` is the Bayesian posterior
+  covariance mgcv reports. See [Standard errors, degrees of freedom and
   intervals](#sec-standard-errors-degrees-of-freedom-and-intervals).
 
 - `ci_method`:
@@ -80,8 +80,8 @@ the values they take for additive models are listed below.
 - `nested`:
 
   `TRUE` accepted (change rows empty when the effective df grow by less
-  than 1). The test is the likelihood-ratio test, or a Wald test under
-  `vcov = "CR1"`. The note says that the likelihood-ratio test is
+  than 1). The test is the likelihood-ratio test, or a Wald test under a
+  robust `vcov`. The note says that the likelihood-ratio test is
   approximate, on the difference in effective degrees of freedom.
 
 - `keep`, `drop`:
@@ -99,7 +99,7 @@ the values they take for additive models are listed below.
 |  |  |  |  |  |  |
 |----|----|----|----|----|----|
 | Class | Engine | AME | Exponentiate | Blocks | vcov |
-| `gam` | [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html), [`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) | yes | OR / IRR (link) | Smooth terms | classical, CR1 (classical only for an mgcv extended family other than nb) |
+| `gam` | [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html), [`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) | yes | OR / IRR (link) | Smooth terms | classical, CR0, CR1 (classical only for an mgcv extended family other than nb) |
 
 AME: whether the average-marginal-effects columns are available.
 Exponentiate: what `exponentiate = TRUE` gives, by link. Blocks: the
@@ -125,7 +125,10 @@ mgcv's test rests on its own covariance matrix, and the note says so.
 `statistic` and `p.value`.
 
 **AME.** The AME columns give one effect for a variable that enters
-through a smooth term, on a row of its own.
+through a smooth term, on a row of its own: the average slope of its
+curve. That slope carries the bias of the smoothing, and its interval
+covers less than its nominal level when the curve bends sharply for the
+sample size.
 
 **Fit statistics.** See [Fit statistics](#sec-fit-statistics) below.
 
@@ -135,13 +138,19 @@ The coefficients are tested by t on the residual df when the dispersion
 is estimated (gaussian, Gamma) and by z when it is fixed (binomial,
 Poisson).
 
-`"CR1"` is the one robust estimator. spicy forms the sandwich itself,
-from the GLM score and the penalized covariance of the fit, and lets
+`"CR0"` is the cluster sandwich, and `"CR1"` scales it by \\G/(G-1)\\,
+`G` the number of clusters. spicy forms the sandwich itself, from the
+GLM score and the penalized covariance of the fit, and lets
 [`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html)
 do only the clustering arithmetic: the sandwich methods for these fits
 are wrong for a free dispersion, a non-canonical link and a non-Gaussian
 `bam()`. The coefficients and the AME are then tested by z, and a nested
-hierarchy by the Wald chi-square of the added coefficients.
+hierarchy by the Wald chi-square of the added coefficients. The place of
+theta in the robust variance of an `nb()` GAM is described in [Standard
+errors, degrees of freedom and
+intervals](https://amaltawfik.github.io/spicy/reference/table_regression_glm.html#sec-standard-errors-degrees-of-freedom-and-intervals)
+in
+[table_regression_glm](https://amaltawfik.github.io/spicy/reference/table_regression_glm.md).
 
 ## Fit statistics
 
@@ -181,11 +190,11 @@ in
 
 ## What is refused, and why
 
-- `HC*`, and the `CR*` tokens other than `"CR1"`, rather than mapped to
-  it.
+- `HC*`, and the `CR*` tokens other than `"CR0"` and `"CR1"`, rather
+  than mapped to them.
 
-- `"CR1"` for an extended family other than `nb()` (`betar`, `ocat`,
-  `scat`, `tw`, ...), which has another score.
+- `"CR0"` and `"CR1"` for an extended family other than `nb()` (`betar`,
+  `ocat`, `scat`, `tw`, ...), which has another score.
 
 - A smooth term added under a robust `vcov` with `nested = TRUE`. A Wald
   test on penalized spline coefficients is not a test of the smooth

@@ -140,7 +140,8 @@ they take for count models are listed below.</p>
 <dl><dt><code>show_components</code></dt>
 <dd><p>Logical. <code>TRUE</code> (default) displays the
 zero-inflation, zero-hurdle and dispersion components as labeled
-blocks of rows below the count coefficients. <code>FALSE</code> omits the
+blocks of rows below the count coefficients, with a block for the
+random effects of each component of a <code>glmmTMB</code> fit. <code>FALSE</code> omits the
 blocks; the title still names the model type. The argument also
 governs the <code>Scale effects</code> block of an <code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code> fit
 (<a href="table_regression_ordinal.html">table_regression_ordinal</a>).</p></dd>
@@ -148,7 +149,7 @@ governs the <code>Scale effects</code> block of an <code><a href="https://rdrr.i
 
 </dl><p>The arguments shared with other classes take these values for count
 models:</p><dl><dt><code>vcov</code>, <code>cluster</code></dt>
-<dd><p><code>"classical"</code>, <code>"CR1"</code>; <code>"classical"</code> only for a negative-binomial part.
+<dd><p><code>"classical"</code>, <code>"CR0"</code>, <code>"CR1"</code>; <code>"classical"</code> only for a negative-binomial part.
 See
 <a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>.</p></dd>
 
@@ -184,7 +185,7 @@ The dispersion rows are described under
 <dt><code>nested</code></dt>
 <dd><p><code>TRUE</code> accepted.
 The test is the likelihood-ratio test, or a Wald test under
-<code>vcov = "CR1"</code>.</p></dd>
+a robust <code>vcov</code>.</p></dd>
 
 
 </dl><p>The values for <code>glmmTMB</code> fits are on <a href="table_regression_mixed.html">table_regression_mixed</a>.</p>
@@ -192,7 +193,7 @@ The test is the likelihood-ratio test, or a Wald test under
     <div class="section level2">
     <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
 
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>zeroinfl</code></td><td><code><a href="https://rdrr.io/pkg/pscl/man/zeroinfl.html" class="external-link">pscl::zeroinfl()</a></code></td><td>yes (combined response)</td><td>IRR (count) + OR (logit zero part)</td><td>Zero-inflation</td><td>classical, CR1 (classical only for a negative-binomial part)</td></tr><tr><td><code>hurdle</code></td><td><code><a href="https://rdrr.io/pkg/pscl/man/hurdle.html" class="external-link">pscl::hurdle()</a></code></td><td>yes (combined response)</td><td>IRR (count) + OR (logit zero part)</td><td>Zero hurdle</td><td>classical, CR1 (classical only for a negative-binomial part)</td></tr></table><p>AME: whether the average-marginal-effects columns are available; the
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>zeroinfl</code></td><td><code><a href="https://rdrr.io/pkg/pscl/man/zeroinfl.html" class="external-link">pscl::zeroinfl()</a></code></td><td>yes (combined response)</td><td>IRR (count) + OR (logit zero part)</td><td>Zero-inflation</td><td>classical, CR0, CR1 (classical only for a negative-binomial part)</td></tr><tr><td><code>hurdle</code></td><td><code><a href="https://rdrr.io/pkg/pscl/man/hurdle.html" class="external-link">pscl::hurdle()</a></code></td><td>yes (combined response)</td><td>IRR (count) + OR (logit zero part)</td><td>Zero hurdle</td><td>classical, CR0, CR1 (classical only for a negative-binomial part)</td></tr></table><p>AME: whether the average-marginal-effects columns are available; the
 AME of a two-part model is the effect on the overall expected count
 E(Y). That of a zero-truncated model without a zero component
 (<code>glmmTMB</code> with a <code>truncated_*</code> family, <code>pospoisson()</code> and
@@ -221,7 +222,7 @@ distinct label.</p></li>
 <li><p>A <code>glmmTMB</code> hurdle model (a zero-truncated family, <code>ziGamma()</code>,
 <code>lognormal()</code> or <code>beta_family()</code> with <code>ziformula</code>): a
 <code>Zero hurdle, Pr(y = 0)</code> block, the probability of a zero.</p></li>
-<li><p><code>glmmTMB</code> with covariates in <code>dispformula</code>: a <code>Dispersion</code>
+<li><p><code>glmmTMB</code> with covariates or an offset in <code>dispformula</code>: a <code>Dispersion</code>
 block, on the log scale, never exponentiated. Under <code>beta_family()</code>
 the dispersion parameter is the precision phi, and the block is a
 <code>Precision</code> block, as for a <code>betareg</code> <code>y ~ x | z</code>.</p></li>
@@ -237,22 +238,27 @@ since the combined effect includes them.</p>
 
 
 <p><a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>
-The coefficients of both components are tested by Wald z.</p>
-<p><code>"CR1"</code> for Poisson and geometric <code>pscl</code> fits comes from
-<code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code>, which covers both components at once: the CR0
-sandwich scaled by \(G/(G-1)\), <code>G</code> the number of clusters,
-the one cluster estimator of these classes. A negative-binomial
-<code>zeroinfl</code> or <code>hurdle</code> keeps its model-based standard errors: the
-sandwich of these fits leaves out the score of theta. When the count
-part is negative binomial, fit the model with <code>glmmTMB</code> instead (family
-<code>nbinom2</code> with <code>ziformula</code>, or <code>truncated_nbinom2</code> for a hurdle), whose
-sandwich includes it; glmmTMB's zero hurdle is binomial, as with
+The coefficients of both components are tested by Wald z. The standard
+errors of a <code>zeroinfl</code> or <code>hurdle</code> fit do not depend on the units of the
+predictors. Those of <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> do: they are wrong for a predictor that
+takes large values, such as an income in francs.</p>
+<p><code>"CR0"</code> for Poisson and geometric <code>pscl</code> fits is the cluster sandwich of
+<code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code>, which covers both components at once. <code>"CR1"</code>
+scales it by \(G/(G-1)\), <code>G</code> the number of clusters. A
+negative-binomial <code>zeroinfl</code> or <code>hurdle</code> keeps its model-based standard
+errors: the sandwich of these fits leaves out the score of theta. When
+the count part is negative binomial, fit the model with <code>glmmTMB</code> instead
+(family <code>nbinom2</code> with <code>ziformula</code>, or <code>truncated_nbinom2</code> for a hurdle),
+whose sandwich includes it; glmmTMB's zero hurdle is binomial, as with
 <code>zero.dist = "binomial"</code>. A <code>hurdle</code> whose zero part alone is negative
 binomial (<code>zero.dist = "negbin"</code>) is refused too; refit it with the
-default <code>zero.dist = "binomial"</code>, which keeps <code>"CR1"</code>.</p>
+default <code>zero.dist = "binomial"</code>, which keeps <code>"CR0"</code> and <code>"CR1"</code>.</p>
 <p><code>"CR0"</code> and <code>"CR1"</code> for <code>glmmTMB</code> fits come from glmmTMB's own sandwich
 and cover the zero-inflation and dispersion blocks; see
-<a href="table_regression_mixed.html">table_regression_mixed</a>.</p>
+<a href="table_regression_mixed.html">table_regression_mixed</a>. How the robust variance of a negative binomial
+<code>glmmTMB</code> fit differs from that of <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code> is described in
+<a href="table_regression_glm.html#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>
+in <a href="table_regression_glm.html">table_regression_glm</a>.</p>
     </div>
     <div class="section level2">
     <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
@@ -276,8 +282,8 @@ machinery of <span class="pkg">sandwich</span> fails on them.</p></li>
 <li><p>A robust <code>vcov</code> for a <code>pscl</code> fit with a negative-binomial part
 (see
 <a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>).</p></li>
-<li><p><code>"CR0"</code>, <code>"CR2"</code>, <code>"CR3"</code>, <code>"bootstrap"</code> and <code>"jackknife"</code> for
-the <code>pscl</code> fits: <code>"CR1"</code> is their one robust estimator.</p></li>
+<li><p><code>"CR2"</code>, <code>"CR3"</code>, <code>"CR1S"</code>, <code>"bootstrap"</code> and <code>"jackknife"</code> for
+the <code>pscl</code> fits.</p></li>
 <li><p><code>standardized</code>, for <code>zeroinfl</code> and <code>hurdle</code>.</p></li>
 </ul></div>
     <div class="section level2">

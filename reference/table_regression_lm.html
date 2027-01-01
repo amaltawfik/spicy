@@ -373,8 +373,8 @@ has no small-sample factor, so it is requested as <code>"CR0"</code>, and the ot
 <code>CR*</code> tokens are refused rather than mapped. The tests stay t on the
 residual df. A fit already passed through <code>robcov()</code> or <code>bootcov()</code> keeps
 its variance, which the note names. If the fit is weighted, the variance
-<code>robcov()</code> gave leaves the weights out, and a warning says so. After <code>robcov()</code> without clusters it
-says "sandwich" rather than "Huber", because an <code>ols</code> fit does not
+that either gave leaves the weights out, and a warning says so. After
+<code>robcov()</code> without clusters the note says "sandwich" rather than "Huber", because an <code>ols</code> fit does not
 record whether <code>robcov()</code> used Huber's or Efron's method.</p>
 <p>A sequence that holds a fit estimated with <code>penalty =</code> is rendered side
 by side, without change statistics and with a warning: the partial F is

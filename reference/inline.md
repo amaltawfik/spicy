@@ -207,6 +207,13 @@ prints them:
 `inline(tbl, sex, column = "F({partial_f_df_num}, {partial_f_df_den}) = {partial_f}")`
 quotes the whole test.
 
+The AME of a variable that enters a model through a function of it,
+`log(age)` or `splines::bs(age)`, is on the row or the header of the
+term. It is cited under both names:
+`inline(tbl, "log(age)", column = "ame")` or
+`inline(tbl, age, column = "ame")`. So are the RMST and risk differences
+of a survival model.
+
 ## Patterns
 
 A `column` containing `{` is a pattern: each `{token}` is replaced by

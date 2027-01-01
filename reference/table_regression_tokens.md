@@ -244,12 +244,13 @@ Each token = one displayed column.
   [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md).
   Other models raise `spicy_invalid_input`.
 
-- Survival estimands (`coxph` and `survreg`): `"rmst"`, `"rmst_se"`,
-  `"rmst_ci"`, `"rmst_p"` (restricted-mean- survival-time difference
-  over `[0, tau]`) and `"risk_diff"`, `"risk_diff_se"`,
-  `"risk_diff_ci"`, `"risk_diff_p"` (cumulative-incidence difference at
-  `at_time`), by g-computation from the fitted model with bootstrap
-  inference. The horizon arguments are required; see
+- Survival estimands (`coxph`, `cph`, `svycoxph`, `survreg` and
+  `flexsurvreg`): `"rmst"`, `"rmst_se"`, `"rmst_ci"`, `"rmst_p"`
+  (restricted-mean- survival-time difference over `[0, tau]`) and
+  `"risk_diff"`, `"risk_diff_se"`, `"risk_diff_ci"`, `"risk_diff_p"`
+  (cumulative-incidence difference at `at_time`), by g-computation from
+  the fitted model with bootstrap inference. The horizon arguments are
+  required; see
   [`tau`](https://amaltawfik.github.io/spicy/reference/table_regression.html#par-tau)
   /
   [`at_time`](https://amaltawfik.github.io/spicy/reference/table_regression.html#par-at_time)
@@ -471,11 +472,20 @@ refuses the token.
   so they differ from the maximum-likelihood values of `glm.nb()`,
   betareg or `glmmTMB`. `method = "ML"` gives those. A token is refused
   only when no model in the table has the parameter, or when a model of
-  that family has dispersion covariates (a `glmmTMB` `dispformula`, or a
-  betareg `y ~ x | z`), so the parameter is not a single number. Those
-  covariates are shown as a block of rows instead (`show_components`):
-  `Precision` for a betareg `y ~ x | z` and a `beta_family()`
-  `dispformula`, `Dispersion` for the other `glmmTMB` families.
+  that family has covariates or an offset on the dispersion (a `glmmTMB`
+  `dispformula`, or a betareg `y ~ x | z`), so the parameter is not a
+  single number. Its coefficients are a block of rows instead
+  (`show_components`): `Precision` for a betareg `y ~ x | z` and a
+  `beta_family()` `dispformula`, `Dispersion` for the other `glmmTMB`
+  families.
+
+- Exceedance: `"nu"`, the \\\nu\\ of an extended-support beta regression
+  ([`betareg::betareg`](https://rdrr.io/pkg/betareg/man/betareg.html) on
+  an outcome that takes the value 0 or 1; Kosmidis & Zeileis 2026), the
+  mean length by which its latent variable extends beyond 0 and
+  beyond 1. It is a row of the default table when the model estimates
+  it. A \\\nu\\ fixed in the call has no row. See
+  [table_regression_betareg](https://amaltawfik.github.io/spicy/reference/table_regression_betareg.md).
 
 - GEE ([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html)
   only): `"qic"` and `"qicu"`, the quasi-likelihood information criteria
@@ -601,7 +611,8 @@ no AIC; GEE fits get `c("nobs", "n_groups", "max_cluster_size")` (the
 cluster structure, Stata `xtgee`-header style). A model that estimates a
 dispersion or precision parameter adds its row after the counts:
 `"theta"` for an NB2 fit, `"delta"` for an NB1 fit, `"phi"` for a beta
-fit with a constant precision, and `"sigma"` for a Gaussian
+fit with a constant precision, `"nu"` for an extended-support beta fit
+that estimates it, and `"sigma"` for a Gaussian
 [`AER::tobit`](https://rdrr.io/pkg/AER/man/tobit.html) and for the
 `tobit()` family of
 [`VGAM::vglm`](https://rdrr.io/pkg/VGAM/man/vglm.html). The row leaves
@@ -711,23 +722,30 @@ lists are the columns `fit_stats_default` and `fit_stats` of
   family), `"sigma"` (not negative binomial), `"aic"`, `"aicc"`,
   `"bic"`, `"deviance"`, `"log_lik"`.
 
-- `glmmTMB`. Default: `"nobs"`, `"n_groups"`, `"theta"` (NB2 family, no
-  dispersion formula), `"delta"` (NB1 family, no dispersion formula),
-  `"phi"` (beta family, no dispersion formula), `"icc"` (Gaussian,
-  binomial or Poisson family, no zero-inflation or dispersion formula),
-  `"r2_marginal"` (no ordinal or beta family, zero-inflation or
-  dispersion formula), `"r2_conditional"` (no ordinal, beta or truncated
-  family, zero-inflation or dispersion formula), `"aic"`, `"bic"`.
-  Available: `"nobs"`, `"theta"` (NB2 family, no dispersion formula),
-  `"alpha"` (NB2 family, no dispersion formula), `"delta"` (NB1 family,
+- `glmmTMB`. Default: `"nobs"`, `"n_groups"` (with a random effect),
+  `"theta"` (NB2 family, no dispersion formula), `"delta"` (NB1 family,
   no dispersion formula), `"phi"` (beta family, no dispersion formula),
-  `"r2_marginal"` (no ordinal or beta family, zero-inflation or
-  dispersion formula), `"r2_conditional"` (no ordinal, beta or truncated
-  family, zero-inflation or dispersion formula), `"n_groups"`, `"icc"`
-  (Gaussian, binomial or Poisson family, no zero-inflation or dispersion
-  formula), `"sigma"` (Gaussian, Gamma, Poisson, binomial or Tweedie
-  family, no dispersion formula), `"aic"`, `"aicc"`, `"bic"`,
-  `"deviance"` (no ordinal, truncated or beta family), `"log_lik"`.
+  `"icc"` (with a random effect in the conditional part, Gaussian,
+  binomial or Poisson family, no zero-inflation or dispersion formula),
+  `"r2_marginal"` (with a random effect in the conditional part, no
+  ordinal or beta family, no variable in the dispersion formula,
+  zero-inflation with a log link only), `"r2_conditional"` (with a
+  random effect in the conditional part, no ordinal or beta family, no
+  dispersion formula, zero-inflation with a log link only), `"aic"`,
+  `"bic"`. Available: `"nobs"`, `"theta"` (NB2 family, no dispersion
+  formula), `"alpha"` (NB2 family, no dispersion formula), `"delta"`
+  (NB1 family, no dispersion formula), `"phi"` (beta family, no
+  dispersion formula), `"r2_marginal"` (with a random effect in the
+  conditional part, no ordinal or beta family, no variable in the
+  dispersion formula, zero-inflation with a log link only),
+  `"r2_conditional"` (with a random effect in the conditional part, no
+  ordinal or beta family, no dispersion formula, zero-inflation with a
+  log link only), `"n_groups"` (with a random effect), `"icc"` (with a
+  random effect in the conditional part, Gaussian, binomial or Poisson
+  family, no zero-inflation or dispersion formula), `"sigma"` (Gaussian,
+  Gamma, Poisson, binomial or Tweedie family, no dispersion formula),
+  `"aic"`, `"aicc"`, `"bic"`, `"deviance"` (no ordinal, truncated or
+  beta family), `"log_lik"`.
 
 - `lme`. Default: `"nobs"`, `"n_groups"`, `"icc"`, `"r2_marginal"`,
   `"r2_conditional"`, `"aic"`, `"bic"`. Available: `"nobs"`,
@@ -866,9 +884,10 @@ lists are the columns `fit_stats_default` and `fit_stats` of
 
 **Beta regression**
 
-- `betareg`. Default: `"nobs"`, `"phi"` (constant precision), `"aic"`.
-  Available: `"nobs"`, `"pseudo_r2_ferrari"`, `"phi"`, `"aic"`,
-  `"aicc"`, `"bic"`, `"log_lik"`.
+- `betareg`. Default: `"nobs"`, `"phi"` (constant precision), `"nu"`
+  (extended support, estimated), `"aic"`. Available: `"nobs"`,
+  `"pseudo_r2_ferrari"` (no extended support), `"phi"`, `"nu"` (extended
+  support, estimated), `"aic"`, `"aicc"`, `"bic"`, `"log_lik"`.
 
 **Vector generalized linear**
 
@@ -940,6 +959,11 @@ Fox, J. & Weisberg, S. (2019). *An R companion to applied regression*
 
 Gelman, A., Goodrich, B., Gabry, J. & Vehtari, A. (2019). R-squared for
 Bayesian regression models. *The American Statistician*, 73(3), 307-309.
+
+Kosmidis, I. & Zeileis, A. (2026). Extended-support beta regression for
+\[0, 1\] responses. *Journal of the Royal Statistical Society Series C:
+Applied Statistics*, 75(1), 139-157.
+[doi:10.1093/jrsssc/qlaf039](https://doi.org/10.1093/jrsssc/qlaf039)
 
 Long, J.S. & Freese, J. (2014). *Regression models for categorical
 dependent variables using Stata* (3rd ed.). Stata Press.

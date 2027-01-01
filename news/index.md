@@ -127,13 +127,27 @@ averaged over its random effects.
   conditional on the estimated random effects: the new
   `ame_re = "conditional"` gives that AME.
 
+- The AME of a
+  [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) model is
+  computed on the predicted median survival time. It was computed on
+  `predict(type = "response")`, which is another quantity in a Weibull,
+  exponential, or Rayleigh model. The AME of a Weibull or exponential
+  [`tobit()`](https://rdrr.io/pkg/AER/man/tobit.html) model is that of
+  the median of its latent outcome.
+
 - The confidence intervals of a sample-selection model use t on the
   residual degrees of freedom, as its p-values did, not z.
 
 - The same model fitted with
-  [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html),
-  [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html), or `glmmTMB()` shows
-  the same standard errors and intervals in its random-effect rows.
+  [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) or `glmmTMB()`
+  shows the same standard errors and intervals in its random-effect
+  rows. Those of an [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html) fit
+  no longer rest on an imprecise matrix: nlme computes it by finite
+  differences, which fail for a correlation near 0 or a standard
+  deviation near 1 in large data. On 10,000 rows, the standard error of
+  a correlation read 0.028 for 0.144. The table fits the model again
+  when the matrix is imprecise or not positive definite, and warns when
+  it cannot.
 
 - The random-effect standard errors of
   [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) were wrong and
@@ -141,6 +155,69 @@ averaged over its random effects.
   [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) and
   [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html), and the option
   `spicy.re_se_max_n` is gone.
+
+- The standard errors of
+  [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html),
+  [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html),
+  [`zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html),
+  [`hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html),
+  `flexsurvreg()`,
+  [`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
+  [`svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html), `glmmTMB()`,
+  and [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) models no
+  longer depend on the unit of a predictor. With an income in the
+  thousands or a calendar year they were wrong or missing. For an
+  income, a [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html) showed
+  half the right one and a
+  [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) under a
+  third. For a calendar year, a
+  [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html) showed one hundreds
+  of times too small. Those of a
+  [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) model were
+  also several times too small when its predictors separate a category
+  from the others, and too small for a fit made with `censored = TRUE`.
+  The p-values, intervals, and AME follow.
+
+- In a `glmmTMB()` model, the standard error and interval of the
+  correlations of a term with three random effects or more, such as
+  `(x1 + x2 | g)`, were wrong: an interval could leave out 0 where the
+  right one holds it. The standard error is that of the same model
+  fitted with [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html).
+
+- The standard errors of a
+  [`svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html) model on
+  replicate weights are those of its own link. They were those of a
+  logit for a probit, complementary log-log, or cauchit model, and 0
+  when the data had a column named `w`.
+
+- A [`svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html) model
+  fitted with `method = "cloglog"` on a linearized design is titled a
+  log-log regression, the model survey fits, and a warning says so. The
+  table named another link, computed the AME under it, and gave a hazard
+  ratio with `exponentiate = TRUE`, now refused.
+
+- The test of the random effects in the note of a `glmmTMB()` model
+  compares it with the model without random effects in any of its parts.
+  The model without them kept those of the zero-inflation and dispersion
+  formulas.
+
+- `re_test = "lrt"` counts the covariance of a random slope with every
+  other effect of its bar. Beside a factor of three levels or more, or a
+  polynomial, the test had too few degrees of freedom and too small a
+  p-value (3 df for 4 with `(x + f | g)`). With `diag(x | g)` in lme4,
+  it counted a covariance that the model does not have (2 df for 1). A
+  slope that an interaction of the bar contains is no longer tested, as
+  in
+  [`lmerTest::ranova()`](https://rdrr.io/pkg/lmerTest/man/ranova.html).
+
+- A smooth term of a `glmmTMB()` model, `s(z)`, is tested against its
+  unpenalized part, apart from the random effects. It was in both models
+  of the test, which read a chi-squared of 0 with p = 1.
+
+- The AME of a `glmmTMB()` model with a smooth term has a standard error
+  that counts the uncertainty of the curve. It was up to seven times too
+  large, for the smooth variable and, outside a linear model, for the
+  others.
 
 #### Regression tables: fit statistics
 
@@ -349,6 +426,10 @@ averaged over its random effects.
     `contrasts` argument. They were wrong without a message, twice too
     large for a sum-coded factor of two levels. A model fitted with
     `Hess = TRUE` keeps its own.
+  - A [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) model
+    with two outcome categories of the same name, such as two columns of
+    a matrix of counts named alike. The second block repeated the
+    coefficients of the first.
   - An [`lm()`](https://rdrr.io/r/stats/lm.html) model whose response is
     a factor: [`lm()`](https://rdrr.io/r/stats/lm.html) fits it on the
     integer codes of the levels, and the table showed coefficients
@@ -360,6 +441,11 @@ averaged over its random effects.
     too.
   - brms models with an ordinal, categorical, multinomial, or
     compositional family.
+  - `exponentiate = TRUE` for a nested, paired combinatorial,
+    heteroscedastic, or probit
+    [`mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) model, and
+    for a mixed logit with a log-normal or censored coefficient: exp(B)
+    is no odds ratio there.
   - The AME of a REML `glmmTMB()` model, of an IV
     [`feols()`](https://lrberge.github.io/fixest/reference/feols.html)
     model without an exogenous regressor, of a fixest GLM with fixed
@@ -368,9 +454,8 @@ averaged over its random effects.
     with fixed effects and `lean = TRUE`.
   - The default AME of a
     [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) model fitted
-    with `nAGQ = 0`, and of a `glmmTMB()` model with mapped parameters
-    or a `mat()` or `propto()` covariance: ask for
-    `ame_re = "conditional"` or `"zero"`.
+    with `nAGQ = 0`, and of a `glmmTMB()` model with a `mat()`
+    covariance: ask for `ame_re = "conditional"` or `"zero"`.
   - The RMST and risk difference of a
     [`tobit()`](https://rdrr.io/pkg/AER/man/tobit.html) model and of a
     [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) model with
@@ -419,6 +504,10 @@ averaged over its random effects.
     [`rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html) model whose
     `wt.method` is abbreviated or passed by a variable: write it in full
     in the call.
+  - A
+    [`heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
+    model fitted with instruments (`inst`): its standard errors leave
+    out the instruments and are too small.
   - A token that no model can fill: `show_fit_stats = "icc"` without a
     mixed model, `"r2_change"` without `nested = TRUE`, a
     pseudo-R-squared for a survey-design model, `show_columns = "n"`,
@@ -454,6 +543,16 @@ averaged over its random effects.
   `season()`, or `harmon()` has none either.
 
 #### Regression tables: rows and machine outputs
+
+- A random-effect term with a structured covariance has one row per
+  parameter, and the note names the structure: `ar1()`, `cs()`,
+  [`diag()`](https://rdrr.io/r/base/diag.html), `toep()`, `ou()`, and
+  the others of `glmmTMB()`, and those of
+  [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) and
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html). An `ar1()` term
+  over ten times had ten rows with the same standard deviation, a
+  standard error on two of them, and no correlation. In a `glmmTMB()`
+  model each row has its standard error and interval.
 
 - The `family` column of
   [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md)
@@ -495,6 +594,19 @@ averaged over its random effects.
   of the term and the AME of the variable.
   [`inline()`](https://amaltawfik.github.io/spicy/reference/inline.md)
   reaches a column as a level: `inline(x, "poly(hp, 2)", "1")`.
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html) names that
+  AME after the variable, `hp`, and `keep` and `drop` find it under that
+  name or the name of the term. The AME of `bs(hp)` was named `bs(hp)`.
+
+- Under [`contr.sum()`](https://rdrr.io/r/stats/contrast.html), the rows
+  of a factor are named after its levels, and the coefficient and the
+  AME of a level share a row. The coefficients sat on rows named `1` and
+  `2`. The note says that each coefficient compares its level with the
+  mean of the levels, and names the level that has none.
+
+- Under Helmert, polynomial, or other contrasts, the AME of a factor
+  come after its coefficients, with their reference row. That row was
+  missing, or came before the trends of an ordered factor.
 
 - An interaction row is named from its parts, joined by “×”: “hp ×
   manual”, or “Horsepower × manual” under `labels = TRUE`, where both
@@ -596,6 +708,28 @@ averaged over its random effects.
   answered for the whole table. Filter the output of
   [`tidy()`](https://generics.r-lib.org/reference/tidy.html) instead.
 
+- The random effects of the zero-inflation, hurdle, and dispersion parts
+  of a `glmmTMB()` model have a block each, “Random effects,
+  zero-inflation”, with their standard errors, their tests, and their
+  numbers of groups. The table left them out without a message. In
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html) their terms
+  are keyed by the part: `"re::Zero-inflation::site::(Intercept)"`.
+
+- A smooth term of a `glmmTMB()` model has one row, the standard
+  deviation of its penalized part, `σ s(z)`. The table showed a row for
+  each of its columns, `σ dummy dummy1` to `σ dummy dummy8`, and a row
+  “N (dummy)”.
+
+- A nested, paired combinatorial, heteroscedastic, or mixed
+  [`mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) model, and a
+  multinomial probit, are titled as what they are. Their other
+  parameters (`iv`, `sp.*`, `sd.*`, `chol.*`, the covariance of a
+  probit) have a block of their own, “Error terms” or “Random
+  coefficients”, without a test, and the note defines them. They sat
+  among the coefficients under the title of a multinomial logit, with a
+  p-value against 0 and, under `exponentiate = TRUE`, an odds ratio:
+  3.70e+07 for the `iv` of a nested logit.
+
 #### Titles, notes, and headers
 
 - Titles and notes name the statistical method, never the package that
@@ -608,10 +742,11 @@ averaged over its random effects.
 - The note names a standard-error estimator the same way for every
   class: “classical (Fisher information)”, “classical (OLS)”,
   “cluster-robust”. “Wald asymptotic (z)” is gone, and a
-  [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) or
-  [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) model
-  fitted with `cluster` or `robust = TRUE` names its robust variance:
-  “cluster-robust (Lin-Wei)”, “robust (Huber)”.
+  [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html),
+  [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html), or
+  [`cph()`](https://rdrr.io/pkg/rms/man/cph.html) model fitted with
+  clusters or `robust = TRUE` names its robust variance: “cluster-robust
+  (Lin-Wei)”, “robust (Huber)”.
 
 - The note of a [`gls()`](https://rdrr.io/pkg/nlme/man/gls.html) model
   names its correlation structure in words, “compound symmetry
@@ -624,15 +759,29 @@ averaged over its random effects.
 - The note of `standardized = "basic"` no longer names SPSS and Stata,
   nor that of `vcov = "CR1S"` Stata.
 
+- The title of an [`nls()`](https://rdrr.io/r/stats/nls.html) model
+  reads “Nonlinear least squares regression”, where it read “Non-linear
+  least squares regression”.
+
+- The coefficients that an
+  [`mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) model shares
+  among its alternatives are headed “All alternatives”, in the table,
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html),
+  `output = "data.frame"`, and
+  [`as_structured()`](https://amaltawfik.github.io/spicy/reference/as_structured.md),
+  where they read “Alternative-invariant”.
+
 - In French, the titles and the note of
   [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
   say “univariée” and “univarié”, where they said “univariable”.
 
 - The note names the weights and the offset of a model as its call wrote
-  them (“Weights: w. Offset: log(t).”). It says what the intercept
-  estimates under `exponentiate = TRUE` (the baseline odds, risk, rate,
-  or mean), and what the AME of a mixed model does with its random
-  effects.
+  them (“Weights: w. Offset: log(t).”), and the part of the model an
+  offset enters when it is another one than the mean: the
+  zero-inflation, dispersion, or precision part, or the scale of a
+  `clm()` model. It says what the intercept estimates under
+  `exponentiate = TRUE` (the baseline odds, risk, rate, or mean), and
+  what the AME of a mixed model does with its random effects.
 
 - The note names the distribution behind the columns shown: “P-values
   and CIs: t distribution with Satterthwaite df.” The `note_pvalues_*`
@@ -828,7 +977,7 @@ output may still change.
   [`glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html),
   [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html), `clm()`,
   [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html),
-  [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html),
+  `mblogit()`, [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html),
   [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html), and
   [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) models, a `clm()`
   with its `nominal` and `scale` effects. The note says how many data
@@ -890,6 +1039,22 @@ output may still change.
   (`"slope"`, default), or the average change in the prediction for one
   more unit (`"unit"`) or SD (`"sd"`).
 
+- Three more classes of models have an AME:
+
+  - [`nls()`](https://rdrr.io/r/stats/nls.html): that of the variables
+    its formula reads, averaged over the rows of the fit. It needs
+    marginaleffects 1.0.0 or later.
+  - [`mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html): one per
+    alternative, on the probability of choosing it. For a variable that
+    takes a value for each alternative, it is the effect of that value
+    on the probability of its own alternative.
+  - [`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
+    and
+    [`heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html):
+    in the selection equation, on the probability of being observed. In
+    the outcome equation, on the expected outcome of the whole
+    population, observed or not.
+
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   gains `ame_re`, what the AME of a mixed model does with its random
   effects: averaged over their distribution (`"marginal"`), held at
@@ -930,10 +1095,12 @@ output may still change.
   `flic()`, or `flac()`. P-values and intervals are those of the fit, by
   profile penalized likelihood unless `pl = FALSE`, and the
   `"partial_chi2"` of a `logistf()` fit is the penalized
-  likelihood-ratio test of each term. `logistf()` and `flac()` fits have
-  an AME. A `subset` in the call, which logistf ignores, raises a
-  warning. `flic()` with an offset and `logistf(flic = TRUE)` with
-  weights are refused, since logistf computes their intercept wrongly.
+  likelihood-ratio test of each term. All three have an AME. A `subset`
+  in the call, which logistf ignores, and an offset given to `flac()`,
+  which leaves it out of the fit, raise a warning. `flic()` with an
+  offset, `logistf(flic = TRUE)` with weights, and a `flic()` or
+  `flac()` model without an intercept are refused, since logistf
+  computes their intercept wrongly.
 
 - The title and note of a [`glm()`](https://rdrr.io/r/stats/glm.html)
   fitted with `method = brglm2::brglmFit` name its bias reduction, and
@@ -991,6 +1158,7 @@ output may still change.
   [`mclogit::mblogit()`](https://melff.github.io/mclogit/reference/mblogit.html)
   without random effects, with the table of
   [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html).
+  `vcov` accepts `"HC0"` and `"CR1"`.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   supports the vector generalized linear models of
@@ -1008,8 +1176,8 @@ output may still change.
   [`VGAM::vgam()`](https://rdrr.io/pkg/VGAM/man/vgam.html) model with
   `sm.os()` or `sm.ps()` terms is supported as well. The families with
   the table of their model have the AME, one per category for an ordinal
-  or multinomial one. `vcov` accepts `"HC0"`, `"CR0"`, and `"CR1"`.
-  Standardized coefficients are refused.
+  or multinomial one, with or without smooth terms. `vcov` accepts
+  `"HC0"`, `"CR0"`, and `"CR1"`. Standardized coefficients are refused.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   gains `partial_type`: `"III"` tests each term with every other term in
@@ -1050,6 +1218,18 @@ output may still change.
   likelihood-ratio test of each term, or its Wald test under a robust
   variance or `partial_type = "III"`.
 
+- The `"rmst"` and `"risk_diff"` columns cover
+  [`cph()`](https://rdrr.io/pkg/rms/man/cph.html), `flexsurvreg()`,
+  `flexsurvspline()`, and
+  [`svycoxph()`](https://rdrr.io/pkg/survey/man/svycoxph.html) models. A
+  survey Cox model takes their standard errors from the replicate
+  weights of its design.
+
+- The `"rmst"` and `"risk_diff"` columns have a row for a transformed
+  predictor, such as `log(x)`, `poly(x, 2)`, or `ns(x, 3)`: the
+  difference for one more unit of the variable itself, on the row of its
+  AME. `factor(x)` and a logical predictor get their rows too.
+
 - Under a robust `vcov`, `"partial_f"` is the Wald F of that variance,
   on the degrees of freedom of the coefficient tests. Under `"CR0"` to
   `"CR3"` without `df`, it is the approximate Hotelling T² test (HTZ)
@@ -1080,8 +1260,23 @@ output may still change.
   [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html), `clm()`, and
   [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) models,
   weights and offset counted. A `clm()` model with `scale` or `nominal`
-  terms takes `"HC0"` and `"CR1"`. The refusal of `"HC1"` to `"HC5"`
-  gives the reason.
+  terms, with `"symmetric"` or `"equidistant"` thresholds, or with the
+  log-log link takes `"HC0"` and `"CR1"`, as does a log-log
+  [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html) model. The refusal
+  of `"HC1"` to `"HC5"` gives the reason.
+
+- `vcov` accepts `"CR0"`, the cluster-robust variance without the
+  small-sample factor of `"CR1"`, for
+  [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html), `clm()`,
+  [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html),
+  `mblogit()`, [`mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html),
+  [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html),
+  [`tobit()`](https://rdrr.io/pkg/AER/man/tobit.html),
+  [`gam()`](https://rdrr.io/pkg/mgcv/man/gam.html),
+  [`bam()`](https://rdrr.io/pkg/mgcv/man/bam.html),
+  [`betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html),
+  [`zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html), and
+  [`hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html) models.
 
 - A [`gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) or
   [`bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) model shows its
@@ -1090,6 +1285,14 @@ output may still change.
   precision submodel (`y ~ x | z`) in a “Precision” block, and a
   sample-selection model its error terms (σ, ρ, the inverse Mills ratio)
   in an “Error terms” block.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+  takes the extended-support beta regression that
+  [`betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html) fits when
+  the outcome holds a 0 or a 1. The coefficients act on a latent
+  outcome, as the note says, and the AME are on the observed one. The
+  fit statistic `"nu"`, shown by default, is the exceedance parameter.
+  `vcov` takes `"CR0"` and `"CR1"`.
 
 - `keep` and `drop` take the exact name of a term, parentheses included
   (`keep = "log(bili)"`), besides regular expressions. `labels` renames
@@ -1450,6 +1653,13 @@ output may still change.
   [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
   stopped when given vectors.
 
+- [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md)
+  and
+  [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
+  show the group of missing values of a `by` made with
+  [`addNA()`](https://rdrr.io/r/base/factor.html). Its cells were empty,
+  and the test left the group out.
+
 #### Codebook
 
 - [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md)
@@ -1466,6 +1676,22 @@ output may still change.
 - The random-effect LR test of a log-binomial or inverse-link
   `glmmTMB()` model is computed, where its row was dropped with a
   warning.
+
+- A `glmmTMB()`, [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html), or
+  `clmm()` model whose random term has many effects, as
+  `ar1(time + 0 | id)` over 20 times, or a random slope on a predictor
+  in large units, as an income, is no longer called a singular fit when
+  its variances are not near 0. The table gave the warning and, for
+  `glmmTMB()` and [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html), left
+  out the standard errors of its variances.
+
+- The coefficients of a `glmmTMB()` model keep their standard errors
+  beside a variance estimated at 0. All were empty when a predictor was
+  in large units.
+
+- A beta regression fitted with `betareg.control(hessian = TRUE)` has
+  its standard errors when a predictor is in large units, as an income.
+  They were empty.
 
 - [`mclogit::mclogit()`](https://melff.github.io/mclogit/reference/mclogit.html)
   models, and `mblogit()` models with random effects, are refused by
@@ -1514,6 +1740,20 @@ output may still change.
   9 and 10 as “function evaluation limit reached” and “iteration limit
   reached”.
 
+- [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html),
+  [`svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html),
+  [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html),
+  [`mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html),
+  [`zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html),
+  [`hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html), and
+  `flexsurvreg()` can stop before the maximum of the likelihood and
+  record that they converged, as with a calendar year among the
+  predictors. The note and the warning then say how far from it the
+  estimates may be, from 10% of a standard error, and the warning says
+  to center the year. Nothing told of it: a Gompertz `flexsurvreg()`
+  model gave -0.0015 (p = .98) for a year whose coefficient is -0.206 (p
+  \< .001) once centered.
+
 - The note gives the rows each model removed for a missing value: “Rows
   with missing values removed: 12.”
 
@@ -1537,11 +1777,97 @@ output may still change.
   [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) model no longer
   takes a predictor named `w` for the weights of its null model.
 
+- The likelihood-ratio test of the random effects is reported for a
+  mixed model fitted with an offset, where the note left it out.
+
+- For a [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) model
+  fitted with `offset =`, the null model of this test keeps the offset.
+  The test compared the model with one fitted without the offset.
+
 - Average marginal effects:
 
+  - The AME of a predictor transformed in the formula, as `log(x)`,
+    `sqrt(x)`, or `I(1 / x)`, is averaged over every observation of the
+    model. The observations next to the edge of the domain were left out
+    without a warning, and the AME of `log(x)` was wrong when the values
+    of `x` span several orders of magnitude.
+  - When the average slope of such a predictor does not exist, as for
+    `sqrt(x)` with zeros among the values of `x`, its AME cells are
+    empty, with a warning and a note. The table showed an average over
+    the other observations.
+  - A number that enters through `factor(k)` and through another term,
+    as in `y ~ factor(k) + k:x`: the AME sit on the rows of its levels.
+    They had two rows of their own, both named `k`.
   - The AME cells stay empty, with a warning, when the data changed
     after the fit (rows dropped, values recoded). The AME were averaged
     over the new data.
+  - A factor of the data put in another order after the fit, with
+    [`relevel()`](https://rdrr.io/r/stats/relevel.html) or
+    `factor(levels = )`: the table reads the levels of the fit. The AME
+    took the new first level for their reference without a word, as did
+    the RMST and risk-difference columns, and a
+    [`gls()`](https://rdrr.io/pkg/nlme/man/gls.html) or fixest model
+    lost its reference row.
+  - A factor put in another order in the formula, `relevel(g, "b")`,
+    `factor(g, levels = )`, or `fct_rev(g)`: the AME sit on the rows of
+    the term, against its reference. They sat on rows of their own,
+    against the first level of the data, and those of
+    `relevel(factor(g), "b")` took the wrong reference.
+  - A factor whose coding has another reference than its first level
+    ([`contr.SAS()`](https://rdrr.io/r/stats/contrast.html),
+    `contr.treatment(base = 2)`): the AME are against the reference of
+    the coefficients. They were against the first level.
+  - A [`gls()`](https://rdrr.io/pkg/nlme/man/gls.html) or
+    [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html) model fitted
+    without `data` gets its AME. The cells were empty.
+  - A fixest model fitted with `lean = TRUE` on data named like a
+    function, `d` for one, gets its AME. The cells were empty, with a
+    warning.
+  - The AME of a weighted fixest model fitted with `lean = TRUE` take
+    its weights. They were averaged without them.
+  - An instrumental-variables
+    [`feols()`](https://lrberge.github.io/fixest/reference/feols.html)
+    model has the AME of a regressor that an instrument reads too, `z`
+    in `y ~ z | x ~ v + v:z`. It was missing without a word. The
+    response had a row of its own, at 0, when an instrument was computed
+    (`rank(v)`).
+  - With an endogenous regressor computed from the other rows,
+    `I(x - mean(x)) ~ v`, the AME cells of
+    [`feols()`](https://lrberge.github.io/fixest/reference/feols.html)
+    are empty, with a warning. The AME of `x` was halved.
+  - A [`feols()`](https://lrberge.github.io/fixest/reference/feols.html)
+    model with
+    [`i()`](https://lrberge.github.io/fixest/reference/i.html) among its
+    instruments, another period in the response or in an instrument
+    (`d(y) ~ x + z`), or fixed effects such as `l(id)` or
+    `cut(z, quantile(z))` has its AME. The column was empty. With
+    `l(x)`, `f(x)`, or `d(x)` among the regressors the cells are empty,
+    and the warning gives the reason.
+  - The variable of a varying slope of
+    [`feols()`](https://lrberge.github.io/fixest/reference/feols.html)
+    (`| id[x]`) has no AME, nor do the variables of the fixed effects in
+    `y ~ i(g, year) | g + year`: the standard errors left out the
+    uncertainty of the fixed effects.
+  - A fixest model fitted on a factor that carries its own contrasts:
+    the AME cells are empty, with a warning that gives the reason. The
+    AME of the factor read 0. One fitted under another `contrasts`
+    option has the AME of its levels, which read 0 too.
+  - A term computed on the data, such as `I(x - mean(x))`,
+    `I(x / sd(x))`, or `log(x / mean(x))`: the AME are those of the
+    model fitted on the column computed beforehand. The AME of `x` was
+    halved and those of the other predictors were shifted, without a
+    word.
+  - `rank(x)` or `ave(x, g)` in the formula: the AME cells are empty,
+    with a warning that names the term. With `cut(x, 3)` or
+    `x > median(x)`, only the AME of `x` is empty. The table showed
+    numbers that measured nothing, a 0 among them.
+  - A predictor whose name is not syntactic, `` `my age` ``, has its AME
+    on the row of its coefficient. The AME column of an
+    [`lm()`](https://rdrr.io/r/stats/lm.html),
+    [`glm()`](https://rdrr.io/r/stats/glm.html), or
+    [`glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) model was
+    empty, with a warning. Other models put the AME on rows of their
+    own.
   - They also stay empty when the data of the model are no longer found
     and a predictor enters it only through a term such as `I(abs(x))` or
     `I(x == 1)`. The AME were computed on the values of the term. So was
@@ -1569,6 +1895,7 @@ output may still change.
     of the fit. Those of an
     [`ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html),
     [`iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html),
+    [`gam()`](https://rdrr.io/pkg/mgcv/man/gam.html),
     [`zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html), or
     [`hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html) model were
     averaged over a data frame of the same name found in the workspace,
@@ -1600,8 +1927,10 @@ output may still change.
     [`svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html) models.
   - A [`gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) or
     [`bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) model with an
-    `offset` argument and a link other than the identity: the AME count
-    the offset. They left it out and were wrong.
+    `offset` argument and a link other than the identity, or a
+    [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) model
+    with an offset: the AME count the offset. They left it out and were
+    wrong.
   - An [`rms::Glm()`](https://rdrr.io/pkg/rms/man/Glm.html) model with
     an `offset` argument has no AME, with a warning:
     [`Glm()`](https://rdrr.io/pkg/rms/man/Glm.html) leaves that argument
@@ -1609,39 +1938,77 @@ output may still change.
   - A [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) model
     with an offset has no AME, and the warning gives the reason. Asking
     for them could stop R.
-  - A `glmmTMB()` or fixest model whose offset is not a column of its
-    data has no AME, and the warning says how to refit.
+  - A `glmmTMB()` or fixest model whose `offset` argument is a vector
+    kept outside its data has no AME, and the warning says how to refit.
   - An [`lm()`](https://rdrr.io/r/stats/lm.html) or
     [`glm()`](https://rdrr.io/r/stats/glm.html) model with an aliased
-    coefficient keeps the standard errors of its AME. They were empty.
+    coefficient keeps the standard errors of its AME, as does a
+    `glmmTMB()` model with random effects. They were empty.
   - An aliased predictor of a
     [`svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html),
     [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html), or
     [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) model has empty
     AME cells. It showed an AME of 0.
-  - A [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) or
-    `glmmTMB()` model with an aliased predictor keeps the AME of its
-    other predictors. They were empty.
+  - A [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html),
+    [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html), or
+    [`svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html) model with
+    an aliased predictor keeps the AME of its other predictors, as does
+    a `glmmTMB()` model without random effects. They were empty.
   - [`svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html): the
     standard errors were several times too large or too small, and are
     corrected.
   - The AME use the fitted spline basis and offset of
     [`svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html), the fitted
     knots of [`Glm()`](https://rdrr.io/pkg/rms/man/Glm.html), and the
-    offset of [`lrm()`](https://rdrr.io/pkg/rms/man/lrm.html) and
-    [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html).
+    offset of [`lrm()`](https://rdrr.io/pkg/rms/man/lrm.html),
+    [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html), and
+    [`svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html).
   - [`rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html) shows its AME, as
     does an [`lm()`](https://rdrr.io/r/stats/lm.html),
-    [`glm()`](https://rdrr.io/r/stats/glm.html), or
+    [`glm()`](https://rdrr.io/r/stats/glm.html),
+    [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html), or
     [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) model whose
     factor has a level without observations, and `clm(nominal = )` those
     of its nominal predictors.
+  - A factor with a level that no observation holds, under sum-to-zero
+    or SAS contrasts, as an ordered factor, or in a model without
+    intercept (`y ~ 0 + g`): the AME of its levels are measured against
+    the first level with observations. In
+    [`lm()`](https://rdrr.io/r/stats/lm.html),
+    [`glm()`](https://rdrr.io/r/stats/glm.html), and
+    [`lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html)
+    models they were measured against the empty level and were wrong,
+    and that level had an AME of its own. A
+    [`feols()`](https://lrberge.github.io/fixest/reference/feols.html)
+    model showed one AME row too many.
+  - A [`svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html) model
+    fitted on a domain of a calibrated design has its AME, as does a
+    [`svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html) model
+    fitted on a domain that holds no observation of a level of a factor.
+    The column was empty.
+  - A predictor made by [`scale()`](https://rdrr.io/r/base/scale.html)
+    in the data (`d$x <- scale(d$x)`) is a matrix of one column. A
+    [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html), `clm()`,
+    [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html),
+    [`svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html),
+    [`gam()`](https://rdrr.io/pkg/mgcv/man/gam.html),
+    [`bam()`](https://rdrr.io/pkg/mgcv/man/bam.html), or
+    [`lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html)
+    model with such a predictor has its AME. The whole column was empty.
+  - A model with a matrix among its predictors (`d$M <- cbind(a, b)`,
+    then `y ~ M + g`) has the AME of each column of the matrix and of
+    `g`. The whole column was empty. A matrix read by a function, as in
+    `log(M)`, has no AME, with a warning and a note.
   - [`lm()`](https://rdrr.io/r/stats/lm.html) under a cluster-robust
     `vcov`: the Satterthwaite degrees of freedom hold whatever the
     formula ([`I()`](https://rdrr.io/r/base/AsIs.html),
     [`poly()`](https://rdrr.io/r/stats/poly.html), splines, a constant
     kept outside the data), and for `"ame_p"` or `"ame_ci"` shown
     without `"ame"`.
+  - [`lm()`](https://rdrr.io/r/stats/lm.html) under `vcov = "CR2"` or
+    `"CR3"`: a predictor found only in an interaction (`y ~ x:g`), a
+    logical predictor, and a character predictor have their AME rows.
+    They were missing.
   - [`lrm()`](https://rdrr.io/pkg/rms/man/lrm.html),
     [`ols()`](https://rdrr.io/pkg/rms/man/ols.html), and
     [`Glm()`](https://rdrr.io/pkg/rms/man/Glm.html) under
@@ -1661,6 +2028,56 @@ output may still change.
     [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) or
     [`mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) model left
     them empty without a message.
+  - A model without a predictor, such as `y ~ 1`, has no AME, and the
+    warning says so. It quoted an error of marginaleffects on an
+    argument the table does not have, and for an
+    [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) model spoke of
+    robust variances.
+  - A date, a date-time, or a `difftime` predictor has its AME: per day,
+    per second, and per unit of the `difftime`. The AME column was
+    empty, and the row was missing under `vcov = "CR2"`.
+  - A predictor that holds its number under another class, such as a
+    `table`, a `yearmon`, a `yearqtr`, or a `units` column, has its AME.
+    One such predictor emptied the whole AME column, with a warning, and
+    a [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) model
+    lost its RMST and risk-difference rows for it without a message.
+  - The AME of two variables that share a term, as in
+    `I(log(x) - log(z))`, have a row each. The table showed the AME of
+    one of them on the row of the term, and could leave out that of the
+    other. The RMST column of a
+    [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) or
+    [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) model had
+    no row for either.
+  - A number whose values the formula names, as in
+    `factor(k, labels = c("a", "b", "c"))`, has its AME on the rows of
+    these levels. The AME column was empty, or had one row `k`, with the
+    AME of the second level alone.
+  - A number that the formula reads as classes, as in
+    `haven::as_factor(q)`, `ordered(k)`, or `cut(k, 3)`, has the AME of
+    each class against the reference. The AME column was empty, or
+    showed 0 without a standard error.
+  - A level whose name holds ” - “, such as”Yes - daily”, has its AME on
+    its row. The cell was empty.
+  - A `clm()` model whose formula computes the outcome, as in
+    `clm(cut(y, 3) ~ x)`, has its AME. The cells were empty.
+  - A [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) model
+    whose response is a `Surv` column of the data has its AME. A `Surv`,
+    data frame, or `POSIXlt` column that the model does not read no
+    longer empties the AME column.
+  - A column of the data named `group`, `term`, `contrast`, `by`,
+    `estimate`, `std.error`, `statistic`, `p.value`, or `conf.low` no
+    longer empties the AME column, as did `group` in
+    `lm(weight ~ group, PlantGrowth)`. Beside a column named
+    `contrast_a`, each AME row came once per value of that column.
+  - A predictor that names no column of the data, as `get("x")`, has no
+    AME, and a warning says so. The cell was empty without a message.
+  - An [`lm()`](https://rdrr.io/r/stats/lm.html) or
+    [`glm()`](https://rdrr.io/r/stats/glm.html) model fitted on data of
+    more than 100 columns has its AME without a warning about the number
+    of columns.
+  - The AME rows of variables without a coefficient of their own, such
+    as `a` and `b` in `y ~ b:g + a:g`, follow the order of the formula.
+    They were in alphabetical order.
 
 - fixest models:
 
@@ -1755,7 +2172,17 @@ output may still change.
 - `standardized = "refit"` keeps the random terms of a mixed model as
   they were fitted: in `(0 + x | g)` or `(x || g)`, the covariate is
   divided by its standard deviation without being centered. Centering it
-  changed the model and its coefficients.
+  changed the model and its coefficients. The same goes for a function
+  of a covariate, `(log(x) || g)`, and for the `ziformula` of a
+  `glmmTMB()` model. With a `dispformula` without a constant, `~ 0 + x`,
+  there are no standardized coefficients, and the warning says why.
+
+- `standardized = "refit"` no longer refits a model with `x` beside
+  `log(x)`, `sqrt(x)`, or `1 / x`. The function was computed on the
+  z-scores, a logarithm on the rows above the mean alone. An
+  [`lm()`](https://rdrr.io/r/stats/lm.html) or
+  [`glm()`](https://rdrr.io/r/stats/glm.html) falls back to `"posthoc"`,
+  and a mixed model has no standardized coefficients, with a warning.
 
 - `standardized = "refit"` keeps the variance and correlation structure
   of an [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html) model. The
@@ -1879,12 +2306,65 @@ output may still change.
   estimated dispersion the standard errors of the same
   [`glm()`](https://rdrr.io/r/stats/glm.html). Both were wrong.
 
+- A `clm()` model fitted with `sign.location = "positive"` has the
+  standard errors of its fit under `vcov = "CR1"`. They were wrong.
+
 - A weighted [`ols()`](https://rdrr.io/pkg/rms/man/ols.html),
   [`lrm()`](https://rdrr.io/pkg/rms/man/lrm.html), or
   [`cph()`](https://rdrr.io/pkg/rms/man/cph.html) model that went
   through [`robcov()`](https://rdrr.io/pkg/rms/man/robcov.html) gets a
   warning: the variance it carries leaves the weights out, and
-  `vcov = "CR0"` with `cluster` counts them.
+  `vcov = "CR0"` with `cluster` counts them. So does a weighted model
+  that went through
+  [`bootcov()`](https://rdrr.io/pkg/rms/man/bootcov.html).
+
+- A [`Glm()`](https://rdrr.io/pkg/rms/man/Glm.html) model with an
+  estimated dispersion that went through
+  [`robcov()`](https://rdrr.io/pkg/rms/man/robcov.html) gets a warning:
+  `vcov = "CR0"` with `cluster` gives the standard errors of the same
+  [`glm()`](https://rdrr.io/r/stats/glm.html).
+
+- An [`rms::Glm()`](https://rdrr.io/pkg/rms/man/Glm.html) model with an
+  `offset` argument gets a warning:
+  [`Glm()`](https://rdrr.io/pkg/rms/man/Glm.html) leaves that argument
+  out of its fit.
+
+- A [`cph()`](https://rdrr.io/pkg/rms/man/cph.html) model written with
+  [`rms::strat()`](https://rdrr.io/pkg/rms/man/rms.trans.html) gets a
+  warning: [`cph()`](https://rdrr.io/pkg/rms/man/cph.html) leaves the
+  prefixed term out of its fit, and the model is not stratified.
+
+- A [`cph()`](https://rdrr.io/pkg/rms/man/cph.html) model with a
+  [`cluster()`](https://rdrr.io/pkg/survival/man/cluster.html) term
+  keeps the standard errors of its fit under `vcov = "CR0"`, and its
+  `nested = TRUE` comparison is a Wald test on that variance, as for
+  [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html). The standard
+  errors were wrong and the comparison was a likelihood-ratio test.
+
+- A [`cph()`](https://rdrr.io/pkg/rms/man/cph.html) model with a
+  [`cluster()`](https://rdrr.io/pkg/survival/man/cluster.html) term that
+  went through [`robcov()`](https://rdrr.io/pkg/rms/man/robcov.html)
+  gets a warning: [`robcov()`](https://rdrr.io/pkg/rms/man/robcov.html)
+  builds its sandwich on the robust variance of that term.
+
+- A [`cph()`](https://rdrr.io/pkg/rms/man/cph.html),
+  [`ols()`](https://rdrr.io/pkg/rms/man/ols.html), or
+  [`lrm()`](https://rdrr.io/pkg/rms/man/lrm.html) model whose
+  [`cluster()`](https://rdrr.io/pkg/survival/man/cluster.html) term rms
+  does not read as clusters gets a warning:
+  [`cph()`](https://rdrr.io/pkg/rms/man/cph.html) takes
+  [`rms::cluster()`](https://rdrr.io/pkg/rms/man/cluster.html) for a
+  covariate, and [`ols()`](https://rdrr.io/pkg/rms/man/ols.html) and
+  [`lrm()`](https://rdrr.io/pkg/rms/man/lrm.html) leave the term out.
+
+- An [`ols()`](https://rdrr.io/pkg/rms/man/ols.html),
+  [`gls()`](https://rdrr.io/pkg/nlme/man/gls.html), or
+  [`rq()`](https://rdrr.io/pkg/quantreg/man/rq.html) model whose
+  response is a factor gets a warning: it was fitted on the integer
+  codes of the levels. So do the `lmrob()` and `mmrm()` models, and a
+  Gaussian `glmmTMB()` model for a factor of three levels or more. The
+  table of such an [`rq()`](https://rdrr.io/pkg/quantreg/man/rq.html)
+  model stopped with an error under `vcov = "iid"` and `"ker"`.
 
 - `"sigma"` of a [`glm()`](https://rdrr.io/r/stats/glm.html) or a fixest
   GLM is the square root of the dispersion, not the dispersion. It is
@@ -1902,8 +2382,10 @@ output may still change.
 - The random-effects test was missing from the note of an lme4, glmmTMB,
   or `clmm()` model with a transformed term (`log(x)`, `factor(x)`,
   `poly(x, 2)`) or an [`offset()`](https://rdrr.io/r/stats/offset.html)
-  term. With an `offset =` argument, the test ignored the offset and was
-  wrong.
+  term, and from that of an
+  [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) model fitted by
+  REML with an aliased predictor. With an `offset =` argument, the test
+  ignored the offset and was wrong.
 
 - The random-effects test in the note counts the parameters of the
   covariance structure: 2 degrees of freedom for `diag(x | g)`,
@@ -1918,12 +2400,42 @@ output may still change.
   `g.1`, the note spoke of several grouping factors, and
   `re_test = "lrt"` left its p-value blank.
 
+- `re_ci = "profile"` gives its interval to the second term of
+  `(x || g)`, whose cells were empty. In a table of several mixed
+  models, the rows of a grouping factor stay together.
+
+- In an [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html),
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html), or
+  [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html) model, the
+  correlation of two random effects keeps its standard error and
+  interval when a name holds a comma: a slope written `poly(x, 2)` or
+  `ns(x, 3)`, a level such as `"Bern, city"`. They were empty.
+
+- A mixed model without a fixed coefficient, such as
+  `lmer(y ~ 0 + (1 | g))`, shows its random effects. The table stopped
+  with an error.
+
+- An [`ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) model with a
+  constant alone, `ivreg(y ~ 1 | 1)`, has its table. It stopped with an
+  error.
+
+- In a `glmmTMB()` model, the standard error and interval of a random
+  effect are no longer left empty beside a term with a structured
+  covariance, or when the name of the effect holds `^` or `+` (`I(x^2)`,
+  a level `65+`) or, for a correlation, a comma. A correlation without a
+  standard error, as in a fit made with `se = FALSE`, has its row.
+
+- A `glmmTMB()` model fitted with `glmmTMBControl(full_cor = FALSE)` is
+  refused with the reason. The table stopped on an R error or, for
+  `ar1()`, showed a wrong standard deviation.
+
+- A `glmmTMB()` model without a residual variance (`dispformula = ~0`)
+  has no residual row, which read 0.00.
+
 - An lme4 [`diag()`](https://rdrr.io/r/base/diag.html) structure no
   longer has a correlation row, which read
 
-  0.  With this or another covariance structure, `re_test = "lrt"`
-      leaves the p-values blank with a warning: it compared the model
-      with one of another structure.
+  0.  
 
 - When the model without random effects cannot be fitted, the note
   leaves the random-effects test out and a warning says why.
@@ -1932,12 +2444,64 @@ output may still change.
   `(0 + x | g)`, when it is the only random term of the model. Its row
   was left empty, with a warning.
 
+- `re_test = "lrt"` tests the random slope of a factor of two levels,
+  and the only slope of `lme(random = ~ 0 + x | g)`. The first was left
+  empty without a message. A factor of three levels or more has several
+  standard deviations and no test: a warning says so.
+
+- `re_test = "lrt"` tests each term of a bar without covariances,
+  `(x || g)` or `diag(x | g)`, and the terms beside another covariance
+  structure, such as `(1 | h) + ar1(t + 0 | g)`. Only the structured
+  term is left without a test, with a warning. With `(f || g)`, `f` a
+  factor, or with `ar1()` in a `glmmTMB()` model, the call could end the
+  R session.
+
+- `re_test = "lrt"` drops a conditional random term of a `glmmTMB()`
+  model with `ziformula = ~ .` from the conditional part alone. The term
+  also left the zero-inflation, and its statistic was that of the two
+  terms.
+
+- The test of random effects that explain nothing has a p-value of 1. A
+  rounding difference between the two log-likelihoods could make it 0.5.
+
+- A Gaussian `glmmTMB()` model with another link than the identity has
+  its residual row, `σ (Residual)`, as the same
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) model.
+
+- `glmmTMB()` leaves two formulas out of the fit without a message: a
+  `ziformula` with an offset and no coefficient, `~ 0 + offset(v)`, and
+  the `dispformula` of a family without dispersion parameter, such as
+  [`poisson()`](https://rdrr.io/r/stats/family.html). The table gives a
+  warning.
+
+- The verdict “singular fit” of a `glmmTMB()` model no longer depends on
+  the unit of the response under a log or an inverse link, a dispersion
+  formula, a `t_family()`, or a `skewnormal()`. With a response in
+  thousands, a `gaussian("log")` model was called singular and lost the
+  standard errors of its random effects.
+
+- The note and the warning of a singular fit say that a correlation is
+  at its limit. They said +1 or -1, which is not the limit of every
+  structure.
+
+- The random effects of `(poly(x, 2) | g)` in `glmmTMB()` are named
+  `poly(x, 2)1` and `poly(x, 2)2`. They were named `1` and `2`.
+
+- The table says why the note of a `glmmTMB()` model has no test of its
+  random effects when the Hessian matrix of the model without them is
+  not positive definite. The test was left out without a message.
+
 - An lme4 model whose nested grouping, `(1 | school/class)`, is given by
   numeric columns no longer shows the warning “numerical expression has
   … elements”.
 
 - The table of an lme4 model no longer shows warnings that come from
   merDeriv when that package is loaded in the session.
+
+- An lme4 model fitted under `autoscale = TRUE` is read in the units of
+  its data. With one predictor, its coefficient and its AME were on the
+  scale of the centered and scaled predictor. With several, the standard
+  errors of the AME were wrong.
 
 - A Poisson or negative-binomial mixed model with an offset:
 
@@ -2040,6 +2604,17 @@ output may still change.
   [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) model
   with the extreme-value distribution as they are.
 
+- `exponentiate = TRUE` heads the column of a `flexsurvreg()` model by
+  what exp(B) is under its distribution: a time ratio (TR), a hazard
+  ratio (HR), or an odds ratio (OR). The header was exp(B). A gamma
+  model had MR, a mean ratio, where exp(B) divides the survival time:
+  its header is exp(B), and the note says what it is.
+
+- `exponentiate = TRUE` is accepted for a
+  [`glm()`](https://rdrr.io/r/stats/glm.html) fitted with
+  `statmod::tweedie(link.power = 0)`, which is a log link. It was
+  refused.
+
 - A coefficient the model could not estimate has no standard error,
   p-value, or interval, where a
   [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) model showed
@@ -2048,6 +2623,11 @@ output may still change.
 - A non-syntactic name (`revenu mensuel (CHF)`) is shown without
   backticks, and such a factor gets its header and reference row, in the
   main block and in the components of a model.
+
+- A variable whose name reads as code, such as `Age: years` or
+  `Weight (kg)`, has its AME, and `keep` and `drop` find it. The AME
+  column was empty, and `standardized = "posthoc"` warned of an
+  interaction that the model does not have.
 
 - A factor written in the formula of a model component (`factor(g)`,
   `cut(x, 3)`), a logical or a character variable there gets its header
@@ -2059,24 +2639,91 @@ output may still change.
   adds a variable.
 
 - The scale effects of a `clm()` model get the reference row of their
-  factors.
+  factors. An interaction in the scale or the non-proportional effects
+  is written with “×” and takes `labels`, and so does a
+  [`poly()`](https://rdrr.io/r/stats/poly.html) term of the
+  non-proportional effects.
 
 - Beside another model, a
   [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) model names
   a factor alone in its header, and `labels` reach the rows of every
-  outcome category.
+  outcome category. With `factor_layout = "flat"` they reach its
+  interactions too.
+
+- A [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) model
+  with two outcome categories shows its factors with their header and
+  reference row. The table showed the names of the coefficients, as
+  `raceblack`.
+
+- The AME of a
+  [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) model whose
+  outcome is computed in the formula sit on the right category, with the
+  right sign. With `relevel(f, "yes")` on two categories, the table
+  showed the AME of `"no"` as that of `"yes"`. With `z > 0`, or a
+  category renamed by `factor(labels = )`, the AME column was empty.
+
+- A [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) model
+  fitted on a matrix of counts without column names has the AME of each
+  category. The table showed one AME of 0 per predictor.
+
+- A column without a name in the matrix of counts of a
+  [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) model, as
+  in `cbind(n - s, s)`, takes its rank as category name. The table
+  stopped when the AME were asked for, and in every case when that
+  column was not the first.
+
+- A level of a factor that no observation of a
+  [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) model
+  holds, and an empty cell of an interaction, have a dash, and the note
+  says that the model is rank-deficient. The table showed a coefficient,
+  a standard error, and an AME of 0. The test and the changes of AIC and
+  BIC between nested
+  [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) models
+  leave out the rows of zero weight.
+
+- The AME of a [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html) or
+  `clm()` model whose formula renames the categories of its outcome, as
+  `factor(k, labels = c("lo", "mid", "H"))` does, are computed. A
+  [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html) model lost the
+  column of the renamed category without a message. It had no AME when
+  every category was renamed, and a `clm()` model had none in either
+  case.
 
 - With `y ~ . - w`, the AME of a `clm()`,
   [`betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html), or
   [`zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html) model are
   those of its predictors. They came for `w` alone, at 0. An
-  [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) model with a `.`
-  keeps its factor headers, reference rows, and labels.
+  [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) or
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) model with a `.`
+  keeps its factor headers, reference rows, and labels, and has its AME,
+  with a function of a variable beside the `.` too (`. + log(x)`). The
+  AME column was empty.
 
 - Models with different reference levels of one factor share one row per
   level, and the note names each reference. A factor coded with
   [`contr.SAS()`](https://rdrr.io/r/stats/contrast.html) or
   `contr.treatment(base = )` gets its reference row.
+
+- The `(ref.)` mark sits on the level the coefficients are measured
+  against. When no observation holds the first level of a factor, the
+  mark stayed on that level.
+
+- A weighted [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html)
+  model whose factor has a reference level held only by rows of zero
+  weight: the coefficients measured from that level have no standard
+  error, interval, or p-value, and the factor has no AME, with a warning
+  and a note. The table showed them without a message. The AIC counts
+  the parameters estimated on the rows of positive weight.
+
+- A factor that holds its missing values as a level, as `addNA(g)` makes
+  it, shows that level in its block, with its AME. The level was shown
+  twice, in the block and on a row `gNA`, or had no AME. A factor with
+  both that level and a level named `"NA"` is refused.
+
+- A [`gls()`](https://rdrr.io/pkg/nlme/man/gls.html) or
+  [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html) model whose data are
+  gone keeps the reference rows of its factors. A fixest model does not
+  keep their levels: a warning says that these rows are left out.
 
 - `labels` names the reference level of a factor by the name its
   coefficient would have (`sexMale = "Men"`) and an interaction by its
@@ -2182,6 +2829,47 @@ output may still change.
   one value per choice situation, and for a model whose `subset` repeats
   rows. Both were refused for the length of the column.
 
+- An [`mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) model with
+  an interaction shows it on a row of its own, “x × z”. An interaction
+  between individual-specific variables was missing from the table,
+  `output = "long"` gave it the standard error and p-value of the main
+  effect, and its cluster-robust standard errors were wrong. An
+  interaction such as `price:income` opened a section named after one of
+  its variables.
+
+- The coefficients that an
+  [`mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) model shares
+  among its alternatives have their name in the `level` column of
+  `output = "data.frame"` and
+  [`as_structured()`](https://amaltawfik.github.io/spicy/reference/as_structured.md),
+  and
+  [`inline()`](https://amaltawfik.github.io/spicy/reference/inline.md)
+  reaches them. The column was empty for them.
+
+- In the table of an
+  [`mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) model, a
+  variable whose name has a space, such as `my income`, is shown without
+  backticks.
+
+- A
+  [`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
+  model fitted by maximum likelihood on a factor outcome whose levels
+  are not 0 and 1 is refused: sampleSelection compares the levels with 0
+  and 1, and the table showed that fit without a word. A two-step fit of
+  a factor outcome gets a warning.
+
+- The note on polynomial trends is kept for the suffixes of
+  [`contr.poly()`](https://rdrr.io/r/stats/contrast.html). An
+  [`nls()`](https://rdrr.io/r/stats/nls.html) model fitted with
+  `algorithm = "plinear"`, whose linear parameter is named `.lin`, got
+  the note.
+
+- The variable labels of a
+  [`gls()`](https://rdrr.io/pkg/nlme/man/gls.html) or
+  [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html) model fitted inside a
+  function come from its own data. A data frame of the same name in the
+  workspace gave its labels.
+
 - A cluster-robust `vcov` for a
   [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) model with
   `tt()` terms is refused with its cause and its remedy. It stopped on
@@ -2236,6 +2924,16 @@ output may still change.
 - Under `re_ci = "profile"`, the note no longer announces profile
   intervals for the random effects when none could be computed.
 
+- `re_ci = "profile"` leaves a
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) model as it was.
+  After the table,
+  [`ranef()`](https://rdrr.io/pkg/nlme/man/random.effects.html) and the
+  predictions of the model on new data had changed.
+
+- A Poisson [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) model
+  whose outcome is an expression, such as `I(y + 1)`, is tabulated. The
+  table stopped with an error.
+
 - A [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html), `clm()`, or
   `clmm()` model whose weights sum to its number of rows shows that
   number as its n. When the sum fell short by a rounding error, n was
@@ -2247,6 +2945,44 @@ output may still change.
   fitted with `subset =`, or that dropped rows for a missing
   [`cluster()`](https://rdrr.io/pkg/survival/man/cluster.html) variable.
   They were refused.
+
+- The RMST and risk-difference columns of a
+  [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) model with an
+  interaction no longer warn that “the model contains interactions”.
+
+- A `flexsurvreg()` model fitted inside a function, with its formula
+  held in a variable, gets its table. It stopped with “object not
+  found”.
+
+- The RMST and risk-difference columns have their own reference row. An
+  ordered factor, or a factor under
+  [`contr.sum()`](https://rdrr.io/r/stats/contrast.html), had none, and
+  the reference row of the other factors was blank under these columns.
+
+- The RMST and risk-difference columns work for a
+  [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) model with an
+  interaction whose main effect is absent (`y ~ age + age:sex`). They
+  stopped with an error of survival. A
+  [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) model
+  gets the row of the variable found only in the interaction.
+
+- A [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) model with
+  a [`strata()`](https://rdrr.io/pkg/survival/man/strata.html) or
+  [`cluster()`](https://rdrr.io/pkg/survival/man/cluster.html) term
+  whose factors are not in treatment coding, by
+  [`contrasts()`](https://rdrr.io/r/stats/contrasts.html) or by the
+  `contrasts` option at the fit, gets the RMST and risk-difference
+  columns and the cluster-robust standard errors of its own coding. They
+  were computed under another coding, with a “contrasts dropped from
+  factor” warning at each replicate.
+
+- The note of an estimatr model names its clusters, “clusters by g”, and
+  a clustered fit with `se_type = "stata"` is named cluster-robust. It
+  was named “Robust (Stata HC1)”.
+
+- A [`svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html) model whose
+  design leaves no residual degrees of freedom is refused with the
+  reason. It stopped with an internal error.
 
 - A [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html) model with
   frequency weights gets the cluster-robust variance of the expanded
@@ -2266,6 +3002,11 @@ output may still change.
   `clmm()` model fitted with `model = FALSE` is refused: its data would
   be read again, and the AME rows of a factor did not name their level.
 
+- An [`lm()`](https://rdrr.io/r/stats/lm.html) or
+  [`glm()`](https://rdrr.io/r/stats/glm.html) model fitted with
+  `model = FALSE` is refused when its data changed since the fit. Its
+  AME were averaged over the new data.
+
 - `vcov = "HC0"` and `"HC1"` warn in spicy’s words when an observation
   has a leverage of 1: the standard error of a term that only it defines
   is too small.
@@ -2281,6 +3022,13 @@ output may still change.
   such as a [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html)
   model, are computed. The column was empty.
 
+- The AME of an [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html),
+  [`gls()`](https://rdrr.io/pkg/nlme/man/gls.html),
+  [`tobit()`](https://rdrr.io/pkg/AER/man/tobit.html) or
+  [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) model
+  with a predictor kept outside the data are computed. The table left
+  out the AME of that predictor, or every AME of the model.
+
 - The AME of a predictor that enters the model through one transformed
   term, such as `log(x + 1)` or `I(x^2)`, sit on the row of that term,
   as for `log(x)`. The note says that they are per unit of the variable
@@ -2290,7 +3038,7 @@ output may still change.
 - A warning raised while the data of the model are read, such as
   “Invalid status value” for a
   [`Surv()`](https://rdrr.io/pkg/survival/man/Surv.html) outcome, comes
-  once per table. It came four times.
+  once per table. It came several times.
 
 - [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
   names the column of a
@@ -2316,9 +3064,130 @@ output may still change.
 - A model that converged with a negative variance gives one warning that
   names its coefficients, where R’s “NaNs produced” came alone.
 
+- A [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html),
+  [`svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html), `clmm()`,
+  [`svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html),
+  [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html), or
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) model that drops
+  an aliased coefficient shows it with a dash, and the note says that
+  the model is rank-deficient, as for
+  [`lm()`](https://rdrr.io/r/stats/lm.html). The table left it out.
+
+- The note of a
+  [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html),
+  [`gam()`](https://rdrr.io/pkg/mgcv/man/gam.html), or
+  [`bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) model on collinear
+  predictors says that their estimates are one solution among others.
+  These functions drop no coefficient, and the table did not say so.
+
+- `"partial_chi2"` of a `glmmTMB()` model with an aliased coefficient is
+  that of the model without it. The column was empty.
+
+- `standardized = "refit"` scales a predictor that is only centered
+  (`d$x <- scale(d$x, scale = FALSE)`) and each column of a matrix. They
+  kept their own unit: the coefficient of an
+  [`lm()`](https://rdrr.io/r/stats/lm.html) read 0.05 where it is 0.38.
+
+- The differences in RMST and in risk of a
+  [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) or
+  [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) model
+  move one column of a matrix at a time. A single row moved them all.
+
+- An [`ols()`](https://rdrr.io/pkg/rms/man/ols.html),
+  [`lrm()`](https://rdrr.io/pkg/rms/man/lrm.html),
+  [`Glm()`](https://rdrr.io/pkg/rms/man/Glm.html), or
+  [`cph()`](https://rdrr.io/pkg/rms/man/cph.html) model shows a matrix
+  as [`lm()`](https://rdrr.io/r/stats/lm.html) does: the row of
+  `d$xs <- scale(d$x)` is `xs`, and the columns of `M` are under `M`.
+  The rows were `xs[1]`, `a`, and `b`, and the AME of `xs` stood on a
+  row of its own.
+
+- An [`ols()`](https://rdrr.io/pkg/rms/man/ols.html),
+  [`lrm()`](https://rdrr.io/pkg/rms/man/lrm.html), or
+  [`cph()`](https://rdrr.io/pkg/rms/man/cph.html) model on collinear
+  predictors, or on a constant one, is refused with the reason.
+  [`ols()`](https://rdrr.io/pkg/rms/man/ols.html) showed standard errors
+  of 1e9 to 1e13, and most of the others stopped on an R error.
+
+- A [`Glm()`](https://rdrr.io/pkg/rms/man/Glm.html) model with an
+  aliased coefficient has its standard errors under `vcov = "CR0"`. They
+  were empty.
+
+- The note of a `clm()` model with an Aranda-Ordaz or log-gamma link
+  gives the parameter that the model estimates for the link. With
+  `ci_method = "profile"`, the note and a warning say that the intervals
+  are Wald ones, since
+  [`confint()`](https://rdrr.io/r/stats/confint.html) does not profile
+  these links. The note called them profile intervals.
+
+- The note of a `clm()` or `clmm()` model with structured thresholds
+  (`threshold = "equidistant"`) says that a threshold row can be a
+  distance between cut-points. It called them all cut-points.
+
+- A threshold row keeps the name of a category that holds a bar:
+  `0 - 9 | 10|19`. The bar of the name was spaced like the separator
+  (`0 - 9 | 10 | 19`) for
+  [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html), `clm()`, `clmm()`,
+  [`svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html), and ordinal
+  `glmmTMB()` models.
+
 - An [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) model with
   an aliased coefficient shows it as dropped. The table stopped with an
   error.
+
+- A `glmmTMB()` model with an aliased coefficient takes `vcov = "CR0"`.
+  The table stopped with an error.
+
+- A `glmmTMB()` model whose `map` holds a coefficient, or makes two of
+  them equal:
+
+  - The standard errors are those of their coefficients whatever the
+    order of the labels of `map`. With `factor(c("c", "a", "b"))` they
+    were exchanged between the coefficients, as they are in
+    [`summary()`](https://rdrr.io/r/base/summary.html) of glmmTMB
+    1.1.15.2.
+  - Its AME are computed, and `vcov` takes `"CR0"` and `"CR1"`. The AME
+    could be empty. An AME that depends on held coefficients alone has
+    no standard error.
+  - A held coefficient counts as an offset in the R-squared. The
+    conditional R-squared could read 1.
+  - The null model of the test of the random effects keeps what `map`
+    holds. It freed these parameters, and the statistic was wrong.
+
+- The test of the random effects of a `glmmTMB()` model that holds one
+  of their variances, by `map` or `equalto()`, is left out: the model
+  without random effects is not nested in it. So is the test of a
+  Gaussian model with `dispformula = ~0`, whose chi-squared was above
+  1e9.
+
+- A Gaussian `glmmTMB()` model whose dispersion formula holds an offset
+  has no residual SD, ICC, or R-squared. The table showed those of an
+  offset of 0, and stopped with an error under
+  `dispformula = ~ 0 + offset(z)`.
+
+- The standardized coefficients of a mixed model that holds values in
+  the units of its data, by `map`, `priors`, or `equalto()` in
+  `glmmTMB()` or by `sigma` in
+  [`lmeControl()`](https://rdrr.io/pkg/nlme/man/lmeControl.html), are
+  those of the model fitted. The same values were held on the
+  standardized data, which is another model: with `sigma = 1`, a z of
+  22.8 read 5.4.
+
+- A dispersion or precision part that holds an offset alone, as
+  `dispformula = ~ offset(z)` in `glmmTMB()` or `y ~ x | offset(z)` in
+  [`betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html), shows its
+  block, with the intercept. The table showed nothing of it.
+
+- A [`gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) model without a
+  parametric term, as `gam(y ~ s(x) - 1)`, has the table of its smooth
+  terms. It was refused.
+
+- A model in which no coefficient is found is refused for that reason,
+  and a refusal for hidden rows names the argument that hides them. The
+  message said in every case that the rows had been switched off.
+
+- The table of a `glmmTMB()` model with an aliased coefficient no longer
+  repeats the message of `glmmTMB()` on the column it dropped.
 
 - An [`ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) model without
   instruments is titled a linear regression and has its AME. It was
@@ -2342,6 +3211,11 @@ output may still change.
   [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) model
   counts its weights. It ignored them: a standard error read 0.028 where
   the expanded data give 0.067.
+
+- The cluster-robust variance (`vcov = "CR1"`) of a weighted
+  [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) model
+  counts the weights in the score of its scale. Its standard errors were
+  off by a few percent, and changed when every weight was doubled.
 
 - A `cluster` column that is not in the model is read in the data of the
   call for an [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) model.
@@ -2371,6 +3245,30 @@ output may still change.
   model fitted with a `start` that names only some of its values keeps a
   row for each coefficient. The rows of sigma and rho were merged into
   one, or the call stopped on an R error.
+
+- A
+  [`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
+  model whose information matrix is singular has no standard error,
+  interval or p-value, and a warning says so. The table printed `Inf`
+  and a p-value of 1.000.
+
+- A coefficient that a
+  [`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
+  model holds with `fixed` has no standard error or p-value. The table
+  printed a standard error of 0.00 and p \< .001.
+
+- A
+  [`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
+  model called with an [`offset()`](https://rdrr.io/r/stats/offset.html)
+  raises a warning: sampleSelection fits it without the offset. The
+  table gave no sign of it.
+
+- The note of a table that holds AME on response categories beside the
+  AME of another model, as a
+  [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html) beside an
+  [`lm()`](https://rdrr.io/r/stats/lm.html), defines AME as an average
+  marginal effect. It called each of them an effect on a
+  response-category probability.
 
 - The note of a weighted
   [`mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) model says

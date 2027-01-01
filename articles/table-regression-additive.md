@@ -240,8 +240,9 @@ is left, the block and its sentence in the note are left out.
 ### Cluster-robust variance
 
 `vcov = "CR1"` with a `cluster` gives the parametric rows a sandwich
-variance. These data have no cluster, and the number of pregnancies
-stands in for one here, only to show what the table does.
+variance, and `"CR0"` the same without the factor G/(G − 1), G the
+number of clusters. These data have no cluster, and the number of
+pregnancies stands in for one here, only to show what the table does.
 
 ``` r
 
@@ -577,11 +578,10 @@ c(logit = fit_beta$pseudo.r.squared, probit = fit_probit$pseudo.r.squared)
 ```
 
 Two fit statistics are specific to these models. `"phi"` is the constant
-precision. `"pseudo_r2_ferrari"` is the pseudo-R² that
-[`summary()`](https://rdrr.io/r/base/summary.html) prints, the squared
-correlation between the linear predictor and the outcome on the scale of
-the link. Neither is in the default rows, which are the number of
-observations and the AIC.
+precision, a row of the default table. `"pseudo_r2_ferrari"` is the
+pseudo-R² that [`summary()`](https://rdrr.io/r/base/summary.html)
+prints, the squared correlation between the linear predictor and the
+outcome on the scale of the link. It is shown on request.
 
 ### Does the precision vary?
 
@@ -661,6 +661,57 @@ table_regression(fit_beta2, show_columns = c("b", "p", "ame", "ame_p"),
 One more person goes with an expected food share higher by 1.9
 percentage points on average. The precision block has no AME: the
 effects are those of the mean submodel.
+
+### A share of 0 or 1
+
+When the outcome takes the value 0 or 1,
+[`betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html) fits an
+extended-support beta regression (Kosmidis and Zeileis 2026). A latent
+variable extends beyond 0 and beyond 1, and the outcome is this variable
+censored at both.
+
+In the experiment of
+[`betareg::LossAversion`](https://rdrr.io/pkg/betareg/man/LossAversion.html),
+high-school students had tokens to invest in a lottery over nine rounds,
+alone or in a team of two. The outcome is the share they invested. In
+the upper grades, 8 of the 229 players invested nothing and 25
+everything.
+
+``` r
+
+data("LossAversion", package = "betareg")
+upper <- subset(LossAversion, grade == "10-12")
+fit_share <- betareg(invest ~ arrangement + age + male, data = upper)
+table_regression(fit_share, show_columns = c("b", "p", "ame", "ame_p"),
+                 digits = 3)
+#> Extended-support beta regression: invest
+#> 
+#>  Variable        │    B       p     AME     p   
+#> ─────────────────┼──────────────────────────────
+#>  (Intercept)     │  -3.178  <.001               
+#>  arrangement:    │                              
+#>    single (ref.) │    –      –      –      –    
+#>    team          │   0.633  <.001  0.217  <.001 
+#>  age             │   0.173  <.001  0.058  <.001 
+#>  male:           │                              
+#>    no (ref.)     │    –      –      –      –    
+#>    yes           │   0.288   .016  0.098   .013 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n               │ 229                          
+#>  φ (precision)   │   6.97                       
+#>  ν (exceedance)  │   0.33                       
+#>  AIC             │ 161.3                        
+#> 
+#> Note. Extended-support beta regression. The coefficients act on the location parameter of the latent (uncensored) outcome. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). AME of an extended-support beta regression: computed on the mean of the observed outcome, 0 and 1 included. AME = average marginal effect; AIC = Akaike information criterion.
+```
+
+The coefficients act on the location of the latent variable, and the
+note says so. The AME are on the observed share, its values of 0 and 1
+included: a team invests a share higher by 22 percentage points on
+average than a single player. The exceedance, the mean length of the
+extension, is the `nu` row of the default table. The [help
+page](https://amaltawfik.github.io/spicy/reference/table_regression_betareg.md)
+has the details.
 
 ## Sample-selection models
 
@@ -1098,3 +1149,7 @@ pkgdown_dark_gt(table_regression(list(Linear = fit_glm, GAM = fit_gam),
 - Ferrari, S., & Cribari-Neto, F. (2004). Beta regression for modelling
   rates and proportions. *Journal of Applied Statistics*, 31(7),
   799–815. <https://doi.org/10.1080/0266476042000214501>
+- Kosmidis, I., & Zeileis, A. (2026). Extended-support beta regression
+  for \[0, 1\] responses. *Journal of the Royal Statistical Society
+  Series C: Applied Statistics*, 75(1), 139–157.
+  <https://doi.org/10.1093/jrsssc/qlaf039>

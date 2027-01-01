@@ -215,7 +215,7 @@ table_regression(cx,
 #> ───────────────┼─────────────────────────────────────────────────────
 #>  age           │    1.01        -0.84  [ -2.27,   0.60]         0.00 
 #>  sex:          │                                                     
-#>    Male (ref.) │     –                                               
+#>    Male (ref.) │     –            –           –                  –   
 #>    Female      │    0.57        40.50  [ 16.65,  64.35]        -0.19 
 #>  ph.ecog       │    1.60       -38.21  [-58.73, -17.70]         0.15 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
@@ -227,7 +227,7 @@ table_regression(cx,
 #> ───────────────┼──────────────────────
 #>  age           │       [-0.00,  0.01] 
 #>  sex:          │                      
-#>    Male (ref.) │                      
+#>    Male (ref.) │             –        
 #>    Female      │       [-0.30, -0.08] 
 #>  ph.ecog       │       [ 0.08,  0.22] 
 #> 
@@ -520,6 +520,34 @@ distributions (Weibull, exponential, lognormal, loglogistic); for an
 identity-scale distribution (`dist = "gaussian"`) the request is skipped
 with a warning, since the coefficients already act on the time scale.
 
+A time ratio says by how much time is multiplied. The average marginal
+effect says how many days that makes, on the **median survival time**
+predicted for each patient:
+
+``` r
+
+table_regression(sr, show_columns = c("b", "ame", "ame_ci", "ame_p"))
+#> Weibull AFT regression: Surv(time, status)
+#> 
+#>  Variable      │    B       AME         95% CI          p   
+#> ───────────────┼────────────────────────────────────────────
+#>  (Intercept)   │    6.69                                    
+#>  age           │   -0.01    -2.61  [  -7.22,   2.00]   .267 
+#>  sex:          │                                            
+#>    Male (ref.) │     –        –            –           –    
+#>    Female      │    0.41   142.36  [  48.22, 236.51]   .003 
+#>  ph.ecog       │   -0.35  -117.90  [-181.02, -54.78]  <.001 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n             │  226                                       
+#>  AIC           │ 2261.7                                     
+#> 
+#> Note. Weibull AFT regression. Distribution: Weibull; scale = 0.73. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). AME of a parametric survival model: computed on the median survival time. AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.
+```
+
+The note names the quantity. The median depends on the scale parameter
+of the Weibull as well as on the coefficients, and the standard errors
+count the uncertainty of both.
+
 The RMST and risk-difference columns work here exactly as for the Cox
 model (same tokens, same `tau` / `at_time`, same bootstrap), with one
 advantage: the AFT curves are closed-form, so the standardized survival
@@ -566,11 +594,11 @@ table_regression(cph_fit, vcov = "CR0", cluster = ~inst,
 
 [`flexsurv::flexsurvreg()`](https://chjackson.github.io/flexsurv/reference/flexsurvreg.html)
 (Jackson 2016) fits parametric survival models over a wide family of
-distributions (and the Royston–Parmar 2002 spline models). The location
-coefficients are exponentiated under a generic `exp(B)` header. The
-substantive reading (time ratio, hazard ratio) depends on the
-distribution, which the footer names together with its ancillary
-parameters:
+distributions (and the Royston–Parmar 2002 spline models). What the
+exponentiated coefficients are depends on the distribution, and the
+header says it: time ratios (`TR`) for the Weibull below, hazard ratios
+(`HR`) for `dist = "exp"` or `"gompertz"`. The footer names the
+distribution together with its ancillary parameters:
 
 ``` r
 
@@ -579,7 +607,7 @@ fs <- flexsurv::flexsurvreg(Surv(time, status) ~ age + sex,
 table_regression(fs, exponentiate = TRUE)
 #> Weibull parametric survival regression: Surv(time, status)
 #> 
-#>  Variable      │ exp(B)    SE      95% CI       p   
+#>  Variable      │   TR      SE      95% CI       p   
 #> ───────────────┼────────────────────────────────────
 #>  age           │    0.99  0.01  [0.97, 1.00]   .075 
 #>  sex:          │                                    
@@ -589,7 +617,32 @@ table_regression(fs, exponentiate = TRUE)
 #>  n             │  226                               
 #>  AIC           │ 2276.5                             
 #> 
-#> Note. Weibull parametric survival regression. Distribution: Weibull; shape = 1.33, scale = 792.70. Coefficients exponentiated and displayed as exp(B); SE on the exp(B) scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). exp(B) = exponentiated coefficient; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Weibull parametric survival regression. Distribution: Weibull; shape = 1.33, scale = 792.70. Coefficients exponentiated and displayed as TR; SE on the TR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). TR = time ratio; CI = confidence interval; AIC = Akaike information criterion.
+```
+
+The RMST and risk-difference columns read the curves of the fitted
+distribution, covariates on ancillary parameters included. The model is
+refitted for each bootstrap replicate, which takes longer than for a Cox
+model:
+
+``` r
+
+set.seed(1)
+table_regression(fs, show_columns = c("b", "rmst", "rmst_ci"),
+                 tau = 365, boot_n = 100)
+#> Weibull parametric survival regression: Surv(time, status)
+#> 
+#>  Variable      │    B     dRMST (365)      95% CI     
+#> ───────────────┼──────────────────────────────────────
+#>  age           │   -0.01        -1.29  [-2.77,  0.20] 
+#>  sex:          │                                      
+#>    Male (ref.) │     –            –          –        
+#>    Female      │    0.38        37.75  [12.31, 63.19] 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n             │  226                                 
+#>  AIC           │ 2276.5                               
+#> 
+#> Note. Weibull parametric survival regression. Distribution: Weibull; shape = 1.33, scale = 792.70. Std. errors: classical (Fisher information). dRMST = difference in restricted mean survival time over [0, 365]; adjusted by g-computation from the fitted model, SEs by nonparametric bootstrap (100 replicates). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 Two guardrails apply. A spline model on the `"normal"` scale places its

@@ -275,10 +275,10 @@ the SEs</td>
 <td>both components render as labeled blocks</td>
 </tr>
 <tr class="even">
-<td>Proportion in (0, 1)</td>
+<td>Proportion, between 0 and 1</td>
 <td>rates, indices, shares</td>
 <td><code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg()</a></code></td>
-<td></td>
+<td>an extended-support beta regression when some values are 0 or 1</td>
 </tr>
 <tr class="odd">
 <td>Any of the above</td>
@@ -332,7 +332,7 @@ variance components</td>
 </tr>
 <tr class="even">
 <td>Any of the above</td>
-<td>smooth non-linear terms</td>
+<td>smooth nonlinear terms</td>
 <td>
 <code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam()</a></code> / <code><a href="https://rdrr.io/pkg/mgcv/man/bam.html" class="external-link">bam()</a></code>
 </td>
@@ -390,10 +390,10 @@ spicy’s <code>rmst</code> and <code>risk_diff</code> columns give
 covariate-adjusted differences in restricted mean survival time (RMST)
 and in cumulative incidence, by g-computation. A reader can act on these
 absolute, time-anchored quantities. They are available for
-<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph()</a></code> and <code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survreg()</a></code> fits in a single table,
-and for <code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph()</a></code> in the univariable screen of
-<code><a href="../reference/table_regression_uv.html">table_regression_uv()</a></code>. <code>flexsurvreg()</code> fits
-refuse them.</p>
+<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph()</a></code>, <code><a href="https://rdrr.io/pkg/rms/man/cph.html" class="external-link">rms::cph()</a></code>, <code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survreg()</a></code>,
+<code>flexsurvreg()</code> and <code><a href="https://rdrr.io/pkg/survey/man/svycoxph.html" class="external-link">svycoxph()</a></code> fits in a single
+table, and for <code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph()</a></code> in the univariable screen of
+<code><a href="../reference/table_regression_uv.html">table_regression_uv()</a></code>.</p>
 <p>And when you fit something the guide does not cover: if the class is
 supported, the registry below renders it; if it is not, spicy refuses
 with a classed error that lists the supported classes and points to
@@ -419,12 +419,12 @@ shown by default (<code>fit_stats_default</code>) and on request
 (<code>fit_stats</code>).</p>
 <table class="table">
 <colgroup>
-<col width="4%">
-<col width="2%">
-<col width="18%">
-<col width="19%">
+<col width="3%">
+<col width="1%">
 <col width="12%">
-<col width="42%">
+<col width="13%">
+<col width="8%">
+<col width="60%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Family</th>
@@ -511,7 +511,7 @@ shown by default (<code>fit_stats_default</code>) and on request
 <td align="left"></td>
 <td align="left"><code>flic</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/logistf/man/flic.html" class="external-link">logistf::flic()</a></code></td>
-<td align="left">no</td>
+<td align="left">yes</td>
 <td align="left">OR</td>
 <td align="left">-</td>
 </tr>
@@ -573,7 +573,11 @@ logit)</td>
 <td align="left">Random effects; Zero-inflation (ziformula); Zero
 hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or
 beta_family; Dispersion (dispformula); Precision (dispformula of
-beta_family); Thresholds (ordinal family)</td>
+beta_family); Thresholds (ordinal family); Random effects,
+zero-inflation (random terms of ziformula); Random effects, zero hurdle,
+Pr(y = 0) (random terms of ziformula); Random effects, dispersion
+(random terms of dispformula); Random effects, precision (random terms
+of dispformula)</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
@@ -652,9 +656,12 @@ effects (scale =)</td>
 <td align="left"></td>
 <td align="left"><code>mlogit</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/mlogit/man/mlogit.html" class="external-link">mlogit::mlogit()</a></code></td>
-<td align="left">no</td>
-<td align="left">OR</td>
-<td align="left">per-alternative rows</td>
+<td align="left">per alternative (no for a model other than the
+multinomial logit)</td>
+<td align="left">OR (no for a nested, a heteroscedastic or a probit
+model)</td>
+<td align="left">per-alternative rows; Error terms (nested,
+heteroscedastic or probit model); Random coefficients (mixed logit)</td>
 </tr>
 <tr class="even">
 <td align="left">Counts, two-part</td>
@@ -684,7 +691,7 @@ effects (scale =)</td>
 <td align="left"></td>
 <td align="left"><code>survreg</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survival::survreg()</a></code></td>
-<td align="left">yes + RMST / risk diff</td>
+<td align="left">yes (median survival time) + RMST / risk diff</td>
 <td align="left">TR (log-scale distributions)</td>
 <td align="left">-</td>
 </tr>
@@ -692,7 +699,7 @@ effects (scale =)</td>
 <td align="left"></td>
 <td align="left"><code>cph</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/rms/man/cph.html" class="external-link">rms::cph()</a></code></td>
-<td align="left">no</td>
+<td align="left">RMST / risk diff</td>
 <td align="left">HR</td>
 <td align="left">-</td>
 </tr>
@@ -700,9 +707,9 @@ effects (scale =)</td>
 <td align="left"></td>
 <td align="left"><code>flexsurvreg</code></td>
 <td align="left"><code><a href="https://chjackson.github.io/flexsurv/reference/flexsurvreg.html" class="external-link">flexsurv::flexsurvreg()</a></code></td>
-<td align="left">no</td>
-<td align="left">TR / HR (dist)</td>
-<td align="left">distribution parameters</td>
+<td align="left">RMST / risk diff</td>
+<td align="left">TR / HR / OR (by distribution)</td>
+<td align="left">-</td>
 </tr>
 <tr class="even">
 <td align="left">Instrumental variables</td>
@@ -779,7 +786,8 @@ without exogenous regressor)</td>
 <code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::heckit()</a></code>,
 <code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::treatReg()</a></code>
 </td>
-<td align="left">no</td>
+<td align="left">yes (no for a treatment-effects model or an outcome in
+intervals)</td>
 <td align="left">-</td>
 <td align="left">Error terms</td>
 </tr>
@@ -798,7 +806,7 @@ without exogenous regressor)</td>
 <td align="left"><code>betareg</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg()</a></code></td>
 <td align="left">yes</td>
-<td align="left">OR (mean link)</td>
+<td align="left">OR (mean link); exp(B) for an extended support</td>
 <td align="left">Precision (y ~ x | z)</td>
 </tr>
 <tr class="even">
@@ -816,7 +824,8 @@ predictor</td>
 <td align="left"></td>
 <td align="left"><code>pvgam</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/VGAM/man/vgam.html" class="external-link">VGAM::vgam()</a></code></td>
-<td align="left">no</td>
+<td align="left">yes (no for a family without the table of its model;
+per category for an ordinal or multinomial one)</td>
 <td align="left">as for vglm</td>
 <td align="left">Smooth terms</td>
 </tr>
@@ -824,7 +833,7 @@ predictor</td>
 <td align="left">Nonlinear</td>
 <td align="left"><code>nls</code></td>
 <td align="left"><code><a href="https://rdrr.io/r/stats/nls.html" class="external-link">stats::nls()</a></code></td>
-<td align="left">no</td>
+<td align="left">yes (no for the plinear algorithm)</td>
 <td align="left">-</td>
 <td align="left">-</td>
 </tr>
@@ -848,7 +857,7 @@ predictor</td>
 <td align="left"></td>
 <td align="left"><code>svycoxph</code></td>
 <td align="left"><code><a href="https://rdrr.io/pkg/survey/man/svycoxph.html" class="external-link">survey::svycoxph()</a></code></td>
-<td align="left">no</td>
+<td align="left">RMST / risk diff</td>
 <td align="left">HR</td>
 <td align="left">-</td>
 </tr>
@@ -885,16 +894,17 @@ P(Y = k); <code>per outcome</code> (multinomial) is one effect per
 non-reference outcome. <code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph</a></code> refuses AME, because
 the hazard scale has no marginal-probability effect. It provides
 covariate-adjusted <code>rmst</code> and <code>risk_diff</code> columns
-instead, as does <code>survreg</code>. <code><a href="https://rdrr.io/pkg/rms/man/cph.html" class="external-link">rms::cph</a></code> and
-<code>flexsurvreg</code> support neither AME nor these columns.
-<code>yes (draws)</code> means the effect is computed per posterior draw
-and summarized as a posterior median with MAD SD and credible interval.
-Under every entry, the AME of a continuous predictor is the average
-slope by default; <code>ame_type = "unit"</code> or <code>"sd"</code>
-reports the average change for one unit or one standard deviation
-instead. A predictor that enters the model only through a threshold
-(<code>cut(x, 3)</code>, <code>x &gt; 5</code>) has no average slope,
-and its AME cells stay empty.</li>
+instead, as do <code><a href="https://rdrr.io/pkg/rms/man/cph.html" class="external-link">rms::cph</a></code>, <code><a href="https://rdrr.io/pkg/survey/man/svycoxph.html" class="external-link">survey::svycoxph</a></code> and
+<code>flexsurvreg</code>. <code>survreg</code> has both, with its AME on
+the median survival time. <code>yes (draws)</code> means the effect is
+computed per posterior draw and summarized as a posterior median with
+MAD SD and credible interval. Under every entry, the AME of a continuous
+predictor is the average slope by default;
+<code>ame_type = "unit"</code> or <code>"sd"</code> reports the average
+change for one unit or one standard deviation instead. A predictor that
+enters the model only through a threshold (<code>cut(x, 3)</code>,
+<code>x &gt; 5</code>) has no average slope, and its AME cells stay
+empty.</li>
 <li>
 <strong>Exponentiate</strong>: the labeled ratio
 <code>exponentiate = TRUE</code> produces. The label follows the link:
@@ -1052,12 +1062,13 @@ than the session’s)</td>
 <tr class="even">
 <td align="left">Ordinal</td>
 <td align="left"><code>polr</code></td>
-<td align="left">classical, HC0, CR1</td>
+<td align="left">classical, HC0, CR0, CR1</td>
 </tr>
 <tr class="odd">
 <td align="left"></td>
 <td align="left"><code>clm</code></td>
-<td align="left">classical, HC0, CR1</td>
+<td align="left">classical, HC0, CR0, CR1 (classical only for the
+Aranda-Ordaz and log-gamma links)</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
@@ -1067,29 +1078,29 @@ than the session’s)</td>
 <tr class="odd">
 <td align="left">Multinomial</td>
 <td align="left"><code>multinom</code></td>
-<td align="left">classical, HC0, CR1</td>
+<td align="left">classical, HC0, CR0, CR1</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
 <td align="left"><code>mblogit</code></td>
-<td align="left">classical</td>
+<td align="left">classical, HC0, CR0, CR1</td>
 </tr>
 <tr class="odd">
 <td align="left"></td>
 <td align="left"><code>mlogit</code></td>
-<td align="left">classical, CR1</td>
+<td align="left">classical, CR0, CR1</td>
 </tr>
 <tr class="even">
 <td align="left">Counts, two-part</td>
 <td align="left"><code>zeroinfl</code></td>
-<td align="left">classical, CR1 (classical only for a negative-binomial
-part)</td>
+<td align="left">classical, CR0, CR1 (classical only for a
+negative-binomial part)</td>
 </tr>
 <tr class="odd">
 <td align="left"></td>
 <td align="left"><code>hurdle</code></td>
-<td align="left">classical, CR1 (classical only for a negative-binomial
-part)</td>
+<td align="left">classical, CR0, CR1 (classical only for a
+negative-binomial part)</td>
 </tr>
 <tr class="even">
 <td align="left">Survival</td>
@@ -1099,7 +1110,7 @@ part)</td>
 <tr class="odd">
 <td align="left"></td>
 <td align="left"><code>survreg</code></td>
-<td align="left">classical, CR1</td>
+<td align="left">classical, CR0, CR1</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
@@ -1148,7 +1159,7 @@ for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit)</td>
 <tr class="even">
 <td align="left">Tobit, selection</td>
 <td align="left"><code>tobit</code></td>
-<td align="left">classical, CR1</td>
+<td align="left">classical, CR0, CR1</td>
 </tr>
 <tr class="odd">
 <td align="left"></td>
@@ -1158,13 +1169,13 @@ for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit)</td>
 <tr class="even">
 <td align="left">Additive</td>
 <td align="left"><code>gam</code></td>
-<td align="left">classical, CR1 (classical only for an mgcv extended
-family other than nb)</td>
+<td align="left">classical, CR0, CR1 (classical only for an mgcv
+extended family other than nb)</td>
 </tr>
 <tr class="odd">
 <td align="left">Beta regression</td>
 <td align="left"><code>betareg</code></td>
-<td align="left">classical, CR1</td>
+<td align="left">classical, CR0, CR1</td>
 </tr>
 <tr class="even">
 <td align="left">Vector generalized linear</td>
@@ -1344,9 +1355,9 @@ block; they are Wald only, without AME. See <a href="table-regression-ordinal.ht
 tables</em></a>.</p>
 <p><strong>Multinomial.</strong> <code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom</a></code> renders
 outcome categories as columns with per-outcome AME, and so does
-<code><a href="https://melff.github.io/mclogit/reference/mblogit.html" class="external-link">mclogit::mblogit</a></code>, the same model, without random effects
-and with the classical variance only; <code><a href="https://rdrr.io/pkg/mlogit/man/mlogit.html" class="external-link">mlogit::mlogit</a></code>
-renders per-alternative rows for discrete-choice designs. See <a href="table-regression-multinomial.html"><em>Multinomial regression
+<code><a href="https://melff.github.io/mclogit/reference/mblogit.html" class="external-link">mclogit::mblogit</a></code>, the same model, without random effects;
+<code><a href="https://rdrr.io/pkg/mlogit/man/mlogit.html" class="external-link">mlogit::mlogit</a></code> renders per-alternative rows for
+discrete-choice designs, with one AME per alternative. See <a href="table-regression-multinomial.html"><em>Multinomial regression
 tables</em></a>.</p>
 <p><strong>Counts and two-part.</strong> Poisson and negative binomial
 through <code>glm</code> / <code>glm.nb</code> / <code>glmmTMB</code>,
@@ -1358,15 +1369,14 @@ tables</em></a>.</p>
 <code><a href="https://rdrr.io/pkg/rms/man/cph.html" class="external-link">rms::cph</a></code> (hazard ratios, <code><a href="https://rdrr.io/pkg/survival/man/strata.html" class="external-link">strata()</a></code> supported),
 <code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survival::survreg</a></code> (time ratios) and
 <code><a href="https://chjackson.github.io/flexsurv/reference/flexsurvreg.html" class="external-link">flexsurv::flexsurvreg</a></code>. Absolute effects come as
-covariate-adjusted RMST and risk differences by g-computation for
-<code>coxph</code> and <code>survreg</code> fits.
-<code>flexsurvreg</code> refuses them. The baseline hazard those
-estimands standardize follows the tie-handling convention of the fit, as
-<code><a href="https://rdrr.io/pkg/survival/man/survfit.html" class="external-link">survfit()</a></code> and <code><a href="https://rdrr.io/pkg/survival/man/basehaz.html" class="external-link">basehaz()</a></code> do. A
-<code>ties = "breslow"</code> fit gives a Breslow baseline, the default
-Efron fit an Efron one. The hazard-ratio column and the
-<code>rmst</code> column thus come from the same likelihood. See <a href="table-regression-survival.html"><em>Survival regression
-tables</em></a>.</p>
+covariate-adjusted RMST and risk differences by g-computation. The
+baseline hazard those estimands standardize for a Cox fit follows its
+tie-handling convention, as <code><a href="https://rdrr.io/pkg/survival/man/survfit.html" class="external-link">survfit()</a></code> and
+<code><a href="https://rdrr.io/pkg/survival/man/basehaz.html" class="external-link">basehaz()</a></code> do. A <code>ties = "breslow"</code> fit gives a
+Breslow baseline, the default Efron fit an Efron one. The hazard-ratio
+column and the <code>rmst</code> column thus come from the same
+likelihood. See <a href="table-regression-survival.html"><em>Survival
+regression tables</em></a>.</p>
 <p><strong>Instrumental variables.</strong> <code><a href="https://zeileis.github.io/ivreg/reference/ivreg.html" class="external-link">ivreg::ivreg()</a></code>,
 <code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg()</a></code> and <code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">estimatr::iv_robust()</a></code>.
 <code>"sigma"</code> adds the residual standard error. An
@@ -1415,7 +1425,10 @@ selection regression tables</em></a>.</p>
 <p><strong>Beta regression.</strong> <code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg()</a></code>:
 odds ratios on the logit mean link under <code>exponentiate</code>, a
 precision submodel as a <code>Precision</code> block, a constant
-precision as the <code>phi</code> row, shown by default. See <a href="table-regression-additive.html"><em>Additive, beta and selection
+precision as the <code>phi</code> row, shown by default. When some
+values are 0 or 1, <code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg()</a></code> fits an extended-support beta
+regression: its coefficients act on a latent variable, and its
+exceedance is the <code>nu</code> row, shown by default too. See <a href="table-regression-additive.html"><em>Additive, beta and selection
 regression tables</em></a>.</p>
 <p><strong>Vector generalized linear.</strong>
 <code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm()</a></code>, every family, one group of rows per linear
@@ -1430,7 +1443,8 @@ the observed information of the family. Of <code><a href="https://rdrr.io/pkg/VG
 the fits with <code>sm.os()</code> or <code>sm.ps()</code> terms, under
 the classical variance only.</p>
 <p><strong>Nonlinear.</strong> <code><a href="https://rdrr.io/r/stats/nls.html" class="external-link">stats::nls</a></code>, nonlinear least
-squares.</p>
+squares. The rows are the parameters of the formula, and the AME of its
+variables have rows of their own below them.</p>
 <p><strong>Survey-weighted.</strong> <code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm()</a></code>,
 <code><a href="https://rdrr.io/pkg/survey/man/svyolr.html" class="external-link">svyolr()</a></code> and <code><a href="https://rdrr.io/pkg/survey/man/svycoxph.html" class="external-link">svycoxph()</a></code>: design-based
 inference, with the unweighted n and the sum of the design weights
@@ -1474,11 +1488,12 @@ returns, from mice or mitml:</p>
 <p>The classes pooled are those of <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>,
 <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>, <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code>,
 <code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr()</a></code>, <code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code>,
-<code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom()</a></code>, <code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code>,
-<code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code>, <code><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmerTest::lmer()</a></code> and
-<code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">lme4::glmer()</a></code>. <em>Models fitted on imputed data</em> in
-<code><a href="../reference/table_regression.html">?table_regression</a></code> gives the rules: the degrees of freedom,
-the test of a term, the R², and what is refused.</p>
+<code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom()</a></code>, <code><a href="https://melff.github.io/mclogit/reference/mblogit.html" class="external-link">mclogit::mblogit()</a></code>,
+<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code>, <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code>,
+<code><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmerTest::lmer()</a></code> and <code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">lme4::glmer()</a></code>. <em>Models
+fitted on imputed data</em> in <code><a href="../reference/table_regression.html">?table_regression</a></code> gives the
+rules: the degrees of freedom, the test of a term, the R², and what is
+refused.</p>
 </div>
 <div class="section level2">
 <h2 id="when-a-class-is-not-supported">When a class is not supported<a class="anchor" aria-label="anchor" href="#when-a-class-is-not-supported"></a>
@@ -1520,7 +1535,7 @@ robust variance, the AME, <code>standardized</code>,
 <code>nested = TRUE</code> and <code>exponentiate</code>.</p>
 <p>The same contract applies inside a family. A request a class cannot
 honor, such as <code>HC3</code> for <code>multinom</code>, AME for
-<code>mlogit</code>, <code>exponentiate</code> on a probit link or
+<code>clmm</code>, <code>exponentiate</code> on a probit link or
 <code>p_adjust</code> on a Bayesian table, is refused with the reason
 and the supported alternative.</p>
 </div>
@@ -1531,16 +1546,16 @@ and the supported alternative.</p>
 plain data frame, to filter, join or cite:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="fu"><a href="../reference/table_regression_models.html">table_regression_models</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">family</span> <span class="op">==</span> <span class="st">"Survival"</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      family       class                  engine                    ame                 exponentiate</span></span>
-<span><span class="co">#&gt; 30 Survival       coxph       survival::coxph()       RMST / risk diff                           HR</span></span>
-<span><span class="co">#&gt; 31 Survival     survreg     survival::survreg() yes + RMST / risk diff TR (log-scale distributions)</span></span>
-<span><span class="co">#&gt; 32 Survival         cph              rms::cph()                     no                           HR</span></span>
-<span><span class="co">#&gt; 33 Survival flexsurvreg flexsurv::flexsurvreg()                     no               TR / HR (dist)</span></span>
-<span><span class="co">#&gt;                     blocks                                                       vcov</span></span>
-<span><span class="co">#&gt; 30                       -                                             classical, CR0</span></span>
-<span><span class="co">#&gt; 31                       -                                             classical, CR1</span></span>
-<span><span class="co">#&gt; 32                       - classical, CR0 (classical only without x = TRUE, y = TRUE)</span></span>
-<span><span class="co">#&gt; 33 distribution parameters                                                  classical</span></span>
+<span><span class="co">#&gt;      family       class                  engine                                           ame</span></span>
+<span><span class="co">#&gt; 30 Survival       coxph       survival::coxph()                              RMST / risk diff</span></span>
+<span><span class="co">#&gt; 31 Survival     survreg     survival::survreg() yes (median survival time) + RMST / risk diff</span></span>
+<span><span class="co">#&gt; 32 Survival         cph              rms::cph()                              RMST / risk diff</span></span>
+<span><span class="co">#&gt; 33 Survival flexsurvreg flexsurv::flexsurvreg()                              RMST / risk diff</span></span>
+<span><span class="co">#&gt;                      exponentiate blocks                                                       vcov</span></span>
+<span><span class="co">#&gt; 30                             HR      -                                             classical, CR0</span></span>
+<span><span class="co">#&gt; 31   TR (log-scale distributions)      -                                        classical, CR0, CR1</span></span>
+<span><span class="co">#&gt; 32                             HR      - classical, CR0 (classical only without x = TRUE, y = TRUE)</span></span>
+<span><span class="co">#&gt; 33 TR / HR / OR (by distribution)      -                                                  classical</span></span>
 <span><span class="co">#&gt;                                          df ame_re  vif ci_method standardized nested</span></span>
 <span><span class="co">#&gt; 30 Inf, number, clusters (vcov by clusters)      - TRUE      wald            -    yes</span></span>
 <span><span class="co">#&gt; 31 Inf, number, clusters (vcov by clusters)      - TRUE      wald            -    yes</span></span>
@@ -1549,8 +1564,8 @@ plain data frame, to filter, join or cite:</p>
 <span><span class="co">#&gt;                                                                                                                                                                                                                                                                                                                                                                                                                                                                        columns</span></span>
 <span><span class="co">#&gt; 30 t, p, p_adj, partial_chi2, partial_p, vif, n_events (right-censored without entry time), rmst (right-censored without entry time), rmst_se (right-censored without entry time), rmst_ci (right-censored without entry time), rmst_p (right-censored without entry time), risk_diff (right-censored without entry time), risk_diff_se (right-censored without entry time), risk_diff_ci (right-censored without entry time), risk_diff_p (right-censored without entry time)</span></span>
 <span><span class="co">#&gt; 31                                                                                                                                                                                                                   t, p, p_adj, ame, ame_se, ame_ci, ame_p, partial_chi2, partial_p, vif, rmst (no strata), rmst_se (no strata), rmst_ci (no strata), rmst_p (no strata), risk_diff (no strata), risk_diff_se (no strata), risk_diff_ci (no strata), risk_diff_p (no strata)</span></span>
-<span><span class="co">#&gt; 32                                                                                                                                                                                                                                                                                                                                                                                                                                                            t, p, p_adj, vif</span></span>
-<span><span class="co">#&gt; 33                                                                                                                                                                                                                                                                                                                                                                                                                                                            t, p, p_adj, vif</span></span>
+<span><span class="co">#&gt; 32                                                                        t, p, p_adj, vif, rmst (right-censored without entry time), rmst_se (right-censored without entry time), rmst_ci (right-censored without entry time), rmst_p (right-censored without entry time), risk_diff (right-censored without entry time), risk_diff_se (right-censored without entry time), risk_diff_ci (right-censored without entry time), risk_diff_p (right-censored without entry time)</span></span>
+<span><span class="co">#&gt; 33                                                                        t, p, p_adj, vif, rmst (right-censored without entry time), rmst_se (right-censored without entry time), rmst_ci (right-censored without entry time), rmst_p (right-censored without entry time), risk_diff (right-censored without entry time), risk_diff_se (right-censored without entry time), risk_diff_ci (right-censored without entry time), risk_diff_p (right-censored without entry time)</span></span>
 <span><span class="co">#&gt;      fit_stats_default                                            fit_stats</span></span>
 <span><span class="co">#&gt; 30 nobs, n_events, aic nobs, n_events, aic, aicc, bic, log_lik, concordance</span></span>
 <span><span class="co">#&gt; 31           nobs, aic     nobs, sigma (no strata), aic, aicc, bic, log_lik</span></span>

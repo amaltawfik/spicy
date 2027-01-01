@@ -12,10 +12,12 @@ the model of multinom(), and its table has the same layout. A single
 multinom or mblogit fit sets predictors as rows and one column group
 per non-reference outcome category, so the effect of a predictor can be
 compared across equations along its row. An mlogit fit renders
-per-alternative rows in two segments: the alternative-invariant
-coefficients, then one section per non-reference alternative. Under
+per-alternative rows in two segments: the coefficients shared by all the
+alternatives, then one section per non-reference alternative. Under
 exponentiate = TRUE the three classes give odds ratios against the
-reference outcome or alternative. The multinomial() family of
+reference outcome or alternative, but for the models of mlogit() that
+have no single one (see
+The other models of mlogit). The multinomial() family of
 VGAM::vglm() has the table of multinom(); its rules are on
 table_regression_vglm."><meta property="og:description" content="table_regression() reads the baseline-category logit models of
 nnet::multinom() and mclogit::mblogit() and the discrete-choice
@@ -24,10 +26,12 @@ the model of multinom(), and its table has the same layout. A single
 multinom or mblogit fit sets predictors as rows and one column group
 per non-reference outcome category, so the effect of a predictor can be
 compared across equations along its row. An mlogit fit renders
-per-alternative rows in two segments: the alternative-invariant
-coefficients, then one section per non-reference alternative. Under
+per-alternative rows in two segments: the coefficients shared by all the
+alternatives, then one section per non-reference alternative. Under
 exponentiate = TRUE the three classes give odds ratios against the
-reference outcome or alternative. The multinomial() family of
+reference outcome or alternative, but for the models of mlogit() that
+have no single one (see
+The other models of mlogit). The multinomial() family of
 VGAM::vglm() has the table of multinom(); its rules are on
 table_regression_vglm."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -108,10 +112,12 @@ the model of <code>multinom()</code>, and its table has the same layout. A singl
 <code>multinom</code> or <code>mblogit</code> fit sets predictors as rows and one column group
 per non-reference outcome category, so the effect of a predictor can be
 compared across equations along its row. An <code>mlogit</code> fit renders
-per-alternative rows in two segments: the alternative-invariant
-coefficients, then one section per non-reference alternative. Under
+per-alternative rows in two segments: the coefficients shared by all the
+alternatives, then one section per non-reference alternative. Under
 <code>exponentiate = TRUE</code> the three classes give odds ratios against the
-reference outcome or alternative. The <code>multinomial()</code> family of
+reference outcome or alternative, but for the models of <code>mlogit()</code> that
+have no single one (see
+<a href="#sec-the-other-models-of-mlogit">The other models of mlogit</a>). The <code>multinomial()</code> family of
 <code><a href="https://rdrr.io/pkg/VGAM/man/vglm.html" class="external-link">VGAM::vglm()</a></code> has the table of <code>multinom()</code>; its rules are on
 <a href="table_regression_vglm.html">table_regression_vglm</a>.</p>
     </div>
@@ -144,9 +150,8 @@ multinomial models are listed below.</p>
 
 
 <dl><dt><code>vcov</code>, <code>cluster</code></dt>
-<dd><ul><li><p><code>multinom</code>: <code>"classical"</code>, <code>"HC0"</code>, <code>"CR1"</code>.</p></li>
-<li><p><code>mblogit</code>: <code>"classical"</code> only.</p></li>
-<li><p><code>mlogit</code>: <code>"classical"</code>, <code>"CR1"</code>.</p></li>
+<dd><ul><li><p><code>multinom</code>, <code>mblogit</code>: <code>"classical"</code>, <code>"HC0"</code>, <code>"CR0"</code>, <code>"CR1"</code>.</p></li>
+<li><p><code>mlogit</code>: <code>"classical"</code>, <code>"CR0"</code>, <code>"CR1"</code>.</p></li>
 </ul><p><code>cluster</code> has one entry per observation for <code>multinom</code> and one per
 choice situation for <code>mlogit</code>. See
 <a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>.</p></dd>
@@ -156,16 +161,16 @@ choice situation for <code>mlogit</code>. See
 
 <dt><code>df</code></dt>
 <dd><ul><li><p><code>multinom</code>: <code>Inf</code>, a number, <code>"residual"</code>, <code>"clusters"</code> (vcov by clusters).</p></li>
-<li><p><code>mblogit</code>: <code>Inf</code>, a number.</p></li>
-<li><p><code>mlogit</code>: <code>Inf</code>, a number, <code>"clusters"</code> (vcov by clusters).</p></li>
+<li><p><code>mblogit</code>, <code>mlogit</code>: <code>Inf</code>, a number, <code>"clusters"</code> (vcov by clusters).</p></li>
 </ul></dd>
 
 <dt><code>standardized</code></dt>
 <dd><p>Refused.</p></dd>
 
 <dt><code>exponentiate</code></dt>
-<dd><p><code>TRUE</code> gives OR.
-These are the odds ratios of each outcome against the reference
+<dd><ul><li><p><code>multinom</code>, <code>mblogit</code>: <code>TRUE</code> gives OR.</p></li>
+<li><p><code>mlogit</code>: <code>TRUE</code> gives OR (no for a nested, a heteroscedastic or a probit model).</p></li>
+</ul><p>These are the odds ratios of each outcome against the reference
 outcome: the baseline-category logits are log-odds (Agresti 2002; SAS
 prints "Odds Ratio Estimates" under its generalized-logit link;
 Stata's <code>mlogit, rrr</code> labels the same quantity a relative-risk
@@ -174,11 +179,11 @@ ratio).</p></dd>
 <dt><code>show_columns</code></dt>
 <dd><p><a id="par-show_columns" style="scroll-margin-top: 5em"></a>
 Every class of the page takes <code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code> and <code>"p_adj"</code>. Beyond them:</p><ul><li><p><code>multinom</code>, <code>mblogit</code>: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>.</p></li>
-<li><p><code>mlogit</code>: no other token.</p></li>
+<li><p><code>mlogit</code>: <em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code> (these 4: multinomial logit alone).</p></li>
 </ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.
-The AME tokens give one effect per outcome category. They are refused
-for <code>mlogit</code>: marginaleffects computes predictions but not slopes for
-its one-row-per-choice data structure.</p></dd>
+The AME tokens give one effect per outcome category, or per
+alternative (see
+<a href="#sec-average-marginal-effects-of-an-mlogit-model">Average marginal effects of an mlogit model</a>).</p></dd>
 
 <dt><code>show_fit_stats</code></dt>
 <dd><p>The rows shown by default:</p><ul><li><p><code>multinom</code>, <code>mblogit</code>: <code>"nobs"</code>, <code>"pseudo_r2_mcfadden"</code>, <code>"aic"</code>.</p></li>
@@ -211,8 +216,9 @@ column groups are outcome categories, relabeled by <code>outcome_labels</code>.<
     <div class="section level2">
     <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
 
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>multinom</code></td><td><code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom()</a></code></td><td>per outcome</td><td>OR</td><td>per-outcome blocks</td><td>classical, HC0, CR1</td></tr><tr><td><code>mblogit</code></td><td><code><a href="https://melff.github.io/mclogit/reference/mblogit.html" class="external-link">mclogit::mblogit()</a></code></td><td>per outcome</td><td>OR</td><td>per-outcome blocks</td><td>classical</td></tr><tr><td><code>mlogit</code></td><td><code><a href="https://rdrr.io/pkg/mlogit/man/mlogit.html" class="external-link">mlogit::mlogit()</a></code></td><td>no</td><td>OR</td><td>per-alternative rows</td><td>classical, CR1</td></tr></table><p>AME: whether the average-marginal-effects columns are available;
-<code>per outcome</code> is one effect per outcome category. Exponentiate: what
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>multinom</code></td><td><code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom()</a></code></td><td>per outcome</td><td>OR</td><td>per-outcome blocks</td><td>classical, HC0, CR0, CR1</td></tr><tr><td><code>mblogit</code></td><td><code><a href="https://melff.github.io/mclogit/reference/mblogit.html" class="external-link">mclogit::mblogit()</a></code></td><td>per outcome</td><td>OR</td><td>per-outcome blocks</td><td>classical, HC0, CR0, CR1</td></tr><tr><td><code>mlogit</code></td><td><code><a href="https://rdrr.io/pkg/mlogit/man/mlogit.html" class="external-link">mlogit::mlogit()</a></code></td><td>per alternative (no for a model other than the multinomial logit)</td><td>OR (no for a nested, a heteroscedastic or a probit model)</td><td>per-alternative rows; Error terms (nested, heteroscedastic or probit model); Random coefficients (mixed logit)</td><td>classical, CR0, CR1</td></tr></table><p>AME: whether the average-marginal-effects columns are available;
+<code>per outcome</code> is one effect per outcome category, <code>per alternative</code> one
+per alternative of the choice. Exponentiate: what
 <code>exponentiate = TRUE</code> gives. Blocks: how the class lays out its
 coefficient rows. vcov: the values of <code>vcov</code> the class accepts. The same
 rows are returned by
@@ -231,7 +237,14 @@ first group. When per-category AMEs are requested, the reference category
 appears as a last, AME-only group: its coefficient cells are empty, since
 the reference has no equation, and its AMEs complete the zero sum across
 categories. The default <code>show_columns</code> compacts to B, SE and p as for
-several models; request atomic tokens to restore the intervals.</p>
+several models; request atomic tokens to restore the intervals.
+<code>mblogit()</code> counts its <code>offset</code> argument, and leaves an <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code> of its
+formula out of the fit: a warning says so, and the table is that of the
+fit.</p>
+<p>The categories of an outcome given as a matrix of counts are named by its
+columns. A column without a name takes its rank, as nnet names those of a
+matrix without column names: <code>cbind(m - s, s)</code> has the categories <code>1</code> and
+<code>s</code>. So does a level that is the empty string.</p>
 <p><strong>Several of these models, or <code>nested = TRUE</code>.</strong> One row per
 (category, predictor) pair: categories within models would need two
 spanner levels. <code>tidy()</code> and <code>output = "long"</code> always return the long
@@ -239,26 +252,103 @@ form (<code>"&lt;category&gt;: &lt;term&gt;"</code> rows), whatever the display;
 <code><a href="as_structured.html">as_structured()</a></code> and <code>output = "data.frame"</code> follow the displayed
 table (one column set per category), as they do for every other layout.</p>
 <p><strong>An <code>mlogit</code> model.</strong> Two segments, the presentation of Stata's
-<code>asclogit</code>. The <code>Alternative-invariant</code> section holds the coefficients
+<code>asclogit</code>. The <code>All alternatives</code> section holds the coefficients
 of the alternative attributes, one row each, shared across
 alternatives. Then one section per non-reference alternative collects
 its intercept and its case-specific coefficients, each against the
 reference that the note names (<code>Reference alternative: &lt;level&gt;.</code>). The
-<code>n</code> row counts choice situations, not the rows of the long-format data.</p>
+<code>n</code> row counts choice situations, not the rows of the long-format data.
+<code>keep</code>, <code>drop</code>, <code>labels</code> and <code>output = "long"</code> name a coefficient after
+its term and its alternative, <code>"income:boat"</code>. An interaction carries its
+whole term, <code>"income:age:boat"</code>, where mlogit writes <code>"income:boat"</code> a
+second time. <code><a href="inline.html">inline()</a></code> takes the section, then the coefficient:
+<code>inline(tbl, "boat", "income", "b")</code>, and for a shared one
+<code>inline(tbl, "All alternatives", "price", "b")</code>.
+The other models of <code>mlogit()</code> add a block below these sections (see
+<a href="#sec-the-other-models-of-mlogit">The other models of mlogit</a>).</p>
 <p><strong>Fit statistics.</strong> See <a href="#sec-fit-statistics">Fit statistics</a> below.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="the-other-models-of-mlogit">The other models of mlogit<a class="anchor" aria-label="anchor" href="#the-other-models-of-mlogit"></a></h2>
+
+
+<p><a id="sec-the-other-models-of-mlogit" style="scroll-margin-top: 5em"></a>
+The title names the model the call fits: a nested logit (<code>nests</code>), a
+paired combinatorial logit (<code>nests = "pcl"</code>), a heteroscedastic logit
+(<code>heterosc = TRUE</code>, or a fourth part of the formula), a mixed logit
+(<code>rpar</code>) or a multinomial probit (<code>probit = TRUE</code>). Their parameters that
+are no coefficient of a predictor stand in a block below the sections,
+named as mlogit names them, and the note defines them:</p><ul><li><p><code>Error terms</code>: the coefficients of the inclusive values of the
+nests (<code>iv</code>), the scales of the errors (<code>sp</code>, and <code>sig</code> for a fourth
+part of the formula), or the Cholesky factor of the covariance matrix
+of the errors of a probit (<code>boat.charter</code>), in differences from the
+reference alternative.</p></li>
+<li><p><code>Random coefficients</code>: the standard deviations (<code>sd</code>) of a mixed
+logit, or the Cholesky factor of the covariance matrix of its
+coefficients (<code>chol</code>, under <code>correlation = TRUE</code>). The sign mlogit
+gives a standard deviation is arbitrary, and the table shows it as it
+is. For a uniform or a triangular law, <code>sd</code> is the half-range.</p></li>
+</ul><p>These rows have a standard error and an interval, without statistic or
+p-value. The test would be against 0, where the value of interest is 1 for
+<code>iv</code> and <code>sp</code>, and 0 is on the boundary for a standard deviation. They
+stay on their scale under <code>exponentiate = TRUE</code> and out of the family of
+<code>p_adjust</code>. <code>keep</code> and <code>drop</code> read their names (<code>"iv:shore"</code>,
+<code>"sd.price"</code>), and <code>show_components = FALSE</code> leaves the block out. The
+long output gives them the name of the block as a prefix,
+<code>"Error terms::iv:shore"</code>.</p>
+<p>In a mixed logit, the B of a random coefficient is its mean, and its odds
+ratio that of a chooser whose coefficient is the mean. The note gives the
+law of each random coefficient. Under a log-normal law, B is the mean of
+the logarithm, and under a normal law censored at 0, the mean before the
+censoring.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="average-marginal-effects-of-an-mlogit-model">Average marginal effects of an mlogit model<a class="anchor" aria-label="anchor" href="#average-marginal-effects-of-an-mlogit-model"></a></h2>
+
+
+<p><a id="sec-average-marginal-effects-of-an-mlogit-model" style="scroll-margin-top: 5em"></a>
+Each effect stands in the section of the alternative whose probability it
+changes, on the row of its coefficient when there is one. The reference
+alternative has no coefficient: its section comes last and holds AMEs
+only.</p>
+<p>A predictor of the chooser (<code>income</code>, one value per choice situation) has
+one effect per alternative, and these effects sum to zero, as for
+<code>multinom</code>. A predictor that varies across the alternatives (<code>price</code>) has
+its own effects only: that of the price of an alternative on the
+probability of the same alternative. The effects on the probabilities of
+the other alternatives are not shown, and the note says so.</p>
+<p>The effects are averaged over the choice situations, with the weights of
+the fit. A situation from which an alternative is absent counts with a
+probability and an effect of 0 for it. The standard errors come from the
+delta method on the covariance matrix of the coefficients. Under
+<code>ame_type = "sd"</code>, the standard deviation of a predictor that varies
+across the alternatives is taken over all the rows of the long data, and
+that of a predictor of the chooser over the choice situations. It is
+weighted too: a row counts with the weight of its choice situation.</p>
     </div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 
 
 <p><a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>
-The coefficients are tested by Wald z. For <code>multinom</code>, <code>"HC0"</code> is the
-sandwich of the scores of the observations, without a small-sample
-factor. Cluster-robust <code>"CR1"</code> comes from <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code>: the CR0 sandwich scaled by
-\(G/(G-1)\), <code>G</code> the number of clusters. For <code>multinom</code> both
-need <span class="pkg">sandwich</span> &gt;= 3.1-2, which added its <code>estfun()</code> method, and
-the AME columns follow them. Under <code>"HC0"</code> and <code>"CR1"</code>, a nested hierarchy is tested
-by the Wald chi-square of the added coefficients on the robust matrix.</p>
+The coefficients are tested by Wald z. The standard errors of a
+<code>multinom</code> fit do not depend on the units of the predictors. Those of
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> do: they are wrong for a predictor that takes large values,
+such as an income in francs. They can also be several times too small
+when the predictors separate a category from the others, and are too
+small for a fit made with <code>censored = TRUE</code>.</p>
+<p>The standard errors of an <code>mblogit</code> fit do not depend on the units either.
+Beside an income in francs and its square, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> can give none.</p>
+<p>For <code>multinom</code> and <code>mblogit</code>, <code>"HC0"</code> is the sandwich of the scores of
+the observations, without a small-sample factor, and <code>"CR0"</code> the same
+with the scores summed by cluster. <code>"CR1"</code> scales the CR0 sandwich by
+\(G/(G-1)\), <code>G</code> the number of clusters. <code>mlogit</code> takes
+<code>"CR0"</code> and <code>"CR1"</code>, by clusters of choice situations. A row of a
+matrix of counts is one observation. For <code>multinom</code> the three
+need <span class="pkg">sandwich</span> &gt;= 3.1-2, which added its <code>estfun()</code> method.
+The AME columns follow the variance. Under a robust <code>vcov</code>, a nested
+hierarchy is tested by the Wald chi-square of the added coefficients on
+the robust matrix.</p>
     </div>
     <div class="section level2">
     <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
@@ -276,23 +366,32 @@ in <code><a href="table_regression.html">table_regression()</a></code>.</p>
     <h2 id="what-is-refused-and-why">What is refused, and why<a class="anchor" aria-label="anchor" href="#what-is-refused-and-why"></a></h2>
 
 
-<ul><li><p><code>"HC1"</code> to <code>"HC5"</code> for <code>multinom</code>: HC1 scales HC0 by a factor
-defined for a model with one equation, and the others correct each
-residual by its leverage, which is not defined for a model with
+<ul><li><p><code>"HC1"</code> to <code>"HC5"</code> for <code>multinom</code> and <code>mblogit</code>: HC1 scales HC0 by
+a factor defined for a model with one equation, and the others correct
+each residual by its leverage, which is not defined for a model with
 several linear predictors.</p></li>
 <li><p><code>HC*</code> for <code>mlogit</code>: <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovHC.html" class="external-link">sandwich::vcovHC()</a></code> computes a result for
 it but mis-scales the meat for its per-chooser score structure.</p></li>
-<li><p><code>"CR0"</code>, <code>"CR2"</code>, <code>"CR3"</code>, <code>"bootstrap"</code> and <code>"jackknife"</code>:
-<code>"CR1"</code> is the one cluster-robust estimator of <code>multinom</code> and
-<code>mlogit</code>.</p></li>
-<li><p>Every <code>vcov</code> other than <code>"classical"</code> for <code>mblogit</code>, for which
-sandwich has no estimating functions. <code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom()</a></code> fits the
-same model and takes <code>"HC0"</code> and <code>"CR1"</code>.</p></li>
+<li><p><code>"CR2"</code> and <code>"CR3"</code>, which correct each residual by its leverage,
+<code>"CR1S"</code>, the scaling of a linear regression, <code>"bootstrap"</code> and
+<code>"jackknife"</code>.</p></li>
 <li><p>An <code>mblogit()</code> fit with random effects or with an estimated
 dispersion (<code>dispersion =</code>), and the conditional logit models of
 <code><a href="https://melff.github.io/mclogit/reference/mclogit.html" class="external-link">mclogit::mclogit()</a></code>.</p></li>
-<li><p>The AME columns for <code>mlogit</code> (see
-<a href="#par-show_columns"><code>show_columns</code></a> above).</p></li>
+<li><p>An outcome with two categories of one name, such as
+<code>cbind(a = n1, b = n2, b = n3)</code>: the table could not tell their rows
+apart.</p></li>
+<li><p>The AME columns for an <code>mlogit</code> fit that is not a multinomial
+logit (<code>nests</code>, <code>rpar</code>, <code>heterosc</code>, <code>probit</code>): its probabilities do
+not have the closed form the standard error is derived from. They are
+refused too for a fit with a coefficient held at a value
+(<code>constPar</code>).</p></li>
+<li><p><code>exponentiate = TRUE</code> for an <code>mlogit</code> probit, whose coefficients
+are no log-odds, and for a nested or a heteroscedastic logit: the odds
+ratio of two alternatives depends there on their nests, or on the
+scales of their errors, and on the values of the predictors. It is
+refused for a mixed logit with a log-normal or a censored coefficient,
+whose B is not the mean of the coefficient.</p></li>
 <li><p><code>model_labels</code> for a single <code>multinom</code> or <code>mblogit</code> model,
 <code>ci_method = "profile"</code> and <code>standardized</code>.</p></li>
 </ul></div>

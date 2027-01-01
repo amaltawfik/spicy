@@ -127,7 +127,7 @@ they take for these models are listed below.</p>
 selection model.</p></dd>
 
 <dt><code>vcov</code>, <code>cluster</code></dt>
-<dd><ul><li><p><code>tobit</code>: <code>"classical"</code>, <code>"CR1"</code>.</p></li>
+<dd><ul><li><p><code>tobit</code>: <code>"classical"</code>, <code>"CR0"</code>, <code>"CR1"</code>.</p></li>
 <li><p><code>selection</code>: <code>"classical"</code> only.</p></li>
 </ul><p>The variances of a <code>tobit</code> are those of a <code>survreg</code>. See
 <a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>.</p></dd>
@@ -152,6 +152,7 @@ selection model.</p></dd>
 <li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
 </ul></li>
 <li><p><code>selection</code>:</p><ul><li><p><em>Coefficient</em>: <code>"df"</code>.</p></li>
+<li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>, <code>"ame_df"</code> (these 5: not a treatment-effects model or an outcome in intervals).</p></li>
 <li><p><em>Collinearity</em>: <code>"vif"</code> (maximum likelihood).</p></li>
 </ul></li>
 </ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.</p></dd>
@@ -166,7 +167,7 @@ See <a href="#sec-fit-statistics">Fit statistics</a>.</p></dd>
 <dd><ul><li><p><code>tobit</code>: <code>TRUE</code> accepted.</p></li>
 <li><p><code>selection</code>: <code>TRUE</code> accepted (maximum likelihood).</p></li>
 </ul><p>The test is the likelihood-ratio test, or a Wald test for <code>tobit</code>
-under <code>vcov = "CR1"</code>.</p></dd>
+under a robust <code>vcov</code>.</p></dd>
 
 <dt><code>keep</code>, <code>drop</code></dt>
 <dd><p>The error terms are matched by their names in
@@ -196,7 +197,7 @@ coefficient names.</p></dd>
     <div class="section level2">
     <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
 
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>tobit</code></td><td><code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit()</a></code></td><td>yes (latent outcome)</td><td>-</td><td>-</td><td>classical, CR1</td></tr><tr><td><code>selection</code></td><td><code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::selection()</a></code>, <code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::heckit()</a></code>, <code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::treatReg()</a></code></td><td>no</td><td>-</td><td>Error terms</td><td>classical</td></tr></table><p>AME: whether the average-marginal-effects columns are available, and
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>tobit</code></td><td><code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit()</a></code></td><td>yes (latent outcome)</td><td>-</td><td>-</td><td>classical, CR0, CR1</td></tr><tr><td><code>selection</code></td><td><code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::selection()</a></code>, <code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::heckit()</a></code>, <code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::treatReg()</a></code></td><td>yes (no for a treatment-effects model or an outcome in intervals)</td><td>-</td><td>Error terms</td><td>classical</td></tr></table><p>AME: whether the average-marginal-effects columns are available, and
 what they estimate. Exponentiate: what <code>exponentiate = TRUE</code> gives.
 Blocks: the labeled blocks of rows the class adds below its
 coefficients. vcov: the values of <code>vcov</code> the class accepts. The same
@@ -209,14 +210,30 @@ rows are returned by
 
 <p><strong>A <code>tobit</code> model.</strong> One row per coefficient, with the standard errors
 of the <code>vcov</code> requested. The note names the estimator. The AME is
-computed on the latent (uncensored) outcome, whose mean is the linear
-predictor, and the note says so.</p>
+computed on the latent (uncensored) outcome, and the note says so: on its
+mean, the linear predictor, for the gaussian, logistic and t distributions,
+and on its median for the others (<code>dist = "weibull"</code>, <code>"lognormal"</code>), as
+for a <code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survreg()</a></code> fit (<a href="table_regression_survival.html">table_regression_survival</a>).</p>
 <p><code>"partial_chi2"</code> gives the likelihood-ratio chi-square of each of its
 terms, on request.</p>
 <p><strong>A single selection model.</strong> Its two equations are column groups,
 <code>Outcome</code> then <code>Selection</code>, in the language of the table. A factor or a
 logical predictor has a header, its levels and a reference row. The
 <code>Error terms</code> block follows, then n and AIC, under the first group.</p>
+<p><strong>The AME of a selection model.</strong> Each equation has the AME of its own
+quantity, and the note says which. That of the selection equation is on
+the probability of being observed, averaged over the rows of the fit.
+That of the outcome equation is on the expected outcome in the whole
+population, observed or not: the linear predictor, or for a binary
+outcome its probability, <code><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm()</a></code> of the linear predictor. For a
+continuous outcome, the AME of a variable that enters linearly is its
+coefficient. The average is over the rows of the fit whose outcome
+regressors are known, as a row not selected may lack them. A fit given
+<code>start</code> does not keep the outcome regressors of the rows not selected:
+they are read in the data as they stand when the table is built, so build
+it before you change them. A variable in both equations has two AME. The
+effects on the outcome of the observed cases, which combine the two
+equations, are not shown, and the error terms have no AME.</p>
 <p><strong>A selection model beside a model of another class.</strong> It keeps its two
 groups, headed <code>&lt;model&gt;: Outcome</code> and <code>&lt;model&gt;: Selection</code>
 (<code>Heckman: Outcome</code>), and its rows align by term with the other models
@@ -229,6 +246,12 @@ maximum-likelihood fit (\(\rho\) alone for a binary outcome), the
 inverse Mills ratio \(\lambda\) followed by
 \(\sigma\) and \(\rho\) without standard errors for a
 two-step fit.</p>
+<p><strong>What a selection fit leaves out or holds.</strong> <code>selection()</code>, <code>heckit()</code>
+and <code>treatReg()</code> do not apply an <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code> of a formula, and a warning
+says so. A coefficient held by <code>fixed</code> has no standard error and no test.
+The AME of its variable has both in the selection equation, and for a
+binary outcome in the two equations: a probability also depends on the
+coefficients estimated beside it.</p>
 <p><strong>Fit statistics.</strong> See <a href="#sec-fit-statistics">Fit statistics</a> below.</p>
     </div>
     <div class="section level2">
@@ -237,15 +260,18 @@ two-step fit.</p>
 
 <p><a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>
 <strong><code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit</a></code>.</strong> A <code>tobit</code> fit is a <code>survreg</code> model, and takes the
-same estimator: <code>"CR1"</code> from <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code>, the CR0 sandwich
-scaled by \(G/(G-1)\), <code>G</code> the number of clusters. Under
-<code>"CR1"</code>, a nested hierarchy is tested by the Wald chi-square of the
-added coefficients on the robust matrix. The tests are z.</p>
+same estimators: <code>"CR0"</code>, the robust variance of <code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survival::survreg()</a></code>
+with <code>cluster =</code>, and <code>"CR1"</code>, which scales it by
+\(G/(G-1)\), <code>G</code> the number of clusters. Under both, a nested
+hierarchy is tested by the Wald chi-square of the added coefficients on
+the robust matrix. The tests are z.</p>
 <p><strong>Selection models.</strong> Tests and intervals use the t distribution with
-the residual df that <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> uses. The note names the standard
-errors, "classical (Fisher information)" for a maximum-likelihood fit
-and "classical (two-step)" for a two-step fit, and the number of cases
-with an observed outcome.</p>
+the residual df that <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> uses. The standard errors do not depend
+on the units of the predictors; those of <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> can be infinite for
+a predictor that takes large values, such as an income in francs or a
+calendar year. The note names the standard errors, "classical (Fisher
+information)" for a maximum-likelihood fit and "classical (two-step)"
+for a two-step fit, and the number of cases with an observed outcome.</p>
     </div>
     <div class="section level2">
     <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
@@ -261,14 +287,23 @@ likelihood and shows n alone.</p>
     <h2 id="what-is-refused-and-why">What is refused, and why<a class="anchor" aria-label="anchor" href="#what-is-refused-and-why"></a></h2>
 
 
-<ul><li><p>For <code>tobit</code>: <code>HC*</code> and the <code>CR*</code> tokens other than <code>"CR1"</code>.</p></li>
+<ul><li><p>For <code>tobit</code>: <code>HC*</code> and the <code>CR*</code> tokens other than <code>"CR0"</code> and
+<code>"CR1"</code>.</p></li>
 <li><p>For <code>tobit</code>: the RMST and risk-difference columns of <code>survreg</code>. A
 tobit models a censored response, not a time to event.</p></li>
-<li><p>For a selection model: every <code>vcov</code> other than <code>"classical"</code>,
-and the AME columns.</p></li>
+<li><p>For a selection model: every <code>vcov</code> other than <code>"classical"</code>.</p></li>
+<li><p>The AME columns for a <code>treatReg()</code> fit, and for a selection model
+whose outcome is observed in intervals (<code>boundaries</code>).</p></li>
 <li><p><code>nested = TRUE</code> for a two-step fit, which has no likelihood, and
 for a selection model with a model of another class.</p></li>
 <li><p>A tobit-5 (switching regression) fit.</p></li>
+<li><p>A two-step fit with instruments (<code>inst</code>): its standard errors are
+computed on the regressors and not on their fitted values from the
+instruments, and are too small. Bootstrap both steps.</p></li>
+<li><p>A selection model fitted by maximum likelihood to a factor whose
+levels are not 0 and 1: the likelihood leaves out the other levels.
+Fit a logical outcome. A two-step fit of such a factor is a linear
+model of the numbers its labels hold, and warns.</p></li>
 <li><p><code>standardized</code>, <code>"partial_f"</code>, and for a selection model
 <code>"partial_chi2"</code>.</p></li>
 </ul></div>

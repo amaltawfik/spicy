@@ -47,7 +47,8 @@ the values they take for count models are listed below.
 
   Logical. `TRUE` (default) displays the zero-inflation, zero-hurdle and
   dispersion components as labeled blocks of rows below the count
-  coefficients. `FALSE` omits the blocks; the title still names the
+  coefficients, with a block for the random effects of each component of
+  a `glmmTMB` fit. `FALSE` omits the blocks; the title still names the
   model type. The argument also governs the `Scale effects` block of an
   [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) fit
   ([table_regression_ordinal](https://amaltawfik.github.io/spicy/reference/table_regression_ordinal.md)).
@@ -57,8 +58,8 @@ models:
 
 - `vcov`, `cluster`:
 
-  `"classical"`, `"CR1"`; `"classical"` only for a negative-binomial
-  part. See [Standard errors, degrees of freedom and
+  `"classical"`, `"CR0"`, `"CR1"`; `"classical"` only for a
+  negative-binomial part. See [Standard errors, degrees of freedom and
   intervals](#sec-standard-errors-degrees-of-freedom-and-intervals).
 
 - `ci_method`:
@@ -105,7 +106,7 @@ models:
 - `nested`:
 
   `TRUE` accepted. The test is the likelihood-ratio test, or a Wald test
-  under `vcov = "CR1"`.
+  under a robust `vcov`.
 
 The values for `glmmTMB` fits are on
 [table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md).
@@ -115,8 +116,8 @@ The values for `glmmTMB` fits are on
 |  |  |  |  |  |  |
 |----|----|----|----|----|----|
 | Class | Engine | AME | Exponentiate | Blocks | vcov |
-| `zeroinfl` | [`pscl::zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html) | yes (combined response) | IRR (count) + OR (logit zero part) | Zero-inflation | classical, CR1 (classical only for a negative-binomial part) |
-| `hurdle` | [`pscl::hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html) | yes (combined response) | IRR (count) + OR (logit zero part) | Zero hurdle | classical, CR1 (classical only for a negative-binomial part) |
+| `zeroinfl` | [`pscl::zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html) | yes (combined response) | IRR (count) + OR (logit zero part) | Zero-inflation | classical, CR0, CR1 (classical only for a negative-binomial part) |
+| `hurdle` | [`pscl::hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html) | yes (combined response) | IRR (count) + OR (logit zero part) | Zero hurdle | classical, CR0, CR1 (classical only for a negative-binomial part) |
 
 AME: whether the average-marginal-effects columns are available; the AME
 of a two-part model is the effect on the overall expected count E(Y).
@@ -151,10 +152,10 @@ says what each block models:
   `lognormal()` or `beta_family()` with `ziformula`): a
   `Zero hurdle, Pr(y = 0)` block, the probability of a zero.
 
-- `glmmTMB` with covariates in `dispformula`: a `Dispersion` block, on
-  the log scale, never exponentiated. Under `beta_family()` the
-  dispersion parameter is the precision phi, and the block is a
-  `Precision` block, as for a `betareg` `y ~ x | z`.
+- `glmmTMB` with covariates or an offset in `dispformula`: a
+  `Dispersion` block, on the log scale, never exponentiated. Under
+  `beta_family()` the dispersion parameter is the precision phi, and the
+  block is a `Precision` block, as for a `betareg` `y ~ x | z`.
 
 The component rows carry Wald inference (B, SE, z, p, CI), join the
 `p_adjust` family and take significance stars.
@@ -167,25 +168,35 @@ since the combined effect includes them.
 
 ## Standard errors, degrees of freedom and intervals
 
-The coefficients of both components are tested by Wald z.
+The coefficients of both components are tested by Wald z. The standard
+errors of a `zeroinfl` or `hurdle` fit do not depend on the units of the
+predictors. Those of [`summary()`](https://rdrr.io/r/base/summary.html)
+do: they are wrong for a predictor that takes large values, such as an
+income in francs.
 
-`"CR1"` for Poisson and geometric `pscl` fits comes from
+`"CR0"` for Poisson and geometric `pscl` fits is the cluster sandwich of
 [`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html),
-which covers both components at once: the CR0 sandwich scaled by
-\\G/(G-1)\\, `G` the number of clusters, the one cluster estimator of
-these classes. A negative-binomial `zeroinfl` or `hurdle` keeps its
-model-based standard errors: the sandwich of these fits leaves out the
-score of theta. When the count part is negative binomial, fit the model
-with `glmmTMB` instead (family `nbinom2` with `ziformula`, or
+which covers both components at once. `"CR1"` scales it by \\G/(G-1)\\,
+`G` the number of clusters. A negative-binomial `zeroinfl` or `hurdle`
+keeps its model-based standard errors: the sandwich of these fits leaves
+out the score of theta. When the count part is negative binomial, fit
+the model with `glmmTMB` instead (family `nbinom2` with `ziformula`, or
 `truncated_nbinom2` for a hurdle), whose sandwich includes it; glmmTMB's
 zero hurdle is binomial, as with `zero.dist = "binomial"`. A `hurdle`
 whose zero part alone is negative binomial (`zero.dist = "negbin"`) is
 refused too; refit it with the default `zero.dist = "binomial"`, which
-keeps `"CR1"`.
+keeps `"CR0"` and `"CR1"`.
 
 `"CR0"` and `"CR1"` for `glmmTMB` fits come from glmmTMB's own sandwich
 and cover the zero-inflation and dispersion blocks; see
 [table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md).
+How the robust variance of a negative binomial `glmmTMB` fit differs
+from that of
+[`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) is
+described in [Standard errors, degrees of freedom and
+intervals](https://amaltawfik.github.io/spicy/reference/table_regression_glm.html#sec-standard-errors-degrees-of-freedom-and-intervals)
+in
+[table_regression_glm](https://amaltawfik.github.io/spicy/reference/table_regression_glm.md).
 
 ## Fit statistics
 
@@ -207,8 +218,8 @@ for the classes each token covers.
   [Standard errors, degrees of freedom and
   intervals](#sec-standard-errors-degrees-of-freedom-and-intervals)).
 
-- `"CR0"`, `"CR2"`, `"CR3"`, `"bootstrap"` and `"jackknife"` for the
-  `pscl` fits: `"CR1"` is their one robust estimator.
+- `"CR2"`, `"CR3"`, `"CR1S"`, `"bootstrap"` and `"jackknife"` for the
+  `pscl` fits.
 
 - `standardized`, for `zeroinfl` and `hurdle`.
 

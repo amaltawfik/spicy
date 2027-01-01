@@ -90,10 +90,11 @@ This is the right entry point for users who want to:
   fit-statistic row.
 
 - `body$.level`: the factor level as the model names it (or the
-  coefficient name, `"hp:cyl8"`, on a row of an interaction block, or
-  the absorbed factor of a fixed-effects block, or the grouping factor
-  of a `"Groups (...)"` row, or the outcome category of a multinomial
-  model's row under the header of its term); `NA` outside a factor.
+  coefficient name, on a row of an interaction block, `"hp:cyl8"`, and
+  in a section of an `mlogit` model, `"price"`, or the absorbed factor
+  of a fixed-effects block, or the grouping factor of a `"Groups (...)"`
+  row, or the outcome category of a multinomial model's row under the
+  header of its term); `NA` outside a factor.
 
 - `body$.row_role`: what the row *is*: `"coef"`, `"factor_header"`,
   `"level"`, `"reference"`, `"fit_stat"`, `"outcome"`, `"vc"` (variance

@@ -90,10 +90,10 @@ statistics a fit-statistic row can show, `NA` where the model has none:
 `pseudo.r.squared.tjur`, `pseudo.r.squared.ferrari`,
 `r.squared.deviance`, `within.r.squared`, `between.r.squared`,
 `overall.r.squared`, `r.squared.marginal`, `r.squared.conditional`,
-`r.squared.bayes`, `icc`, `theta`, `alpha`, `delta`, `phi`, `scale`,
-`max.cluster.size`, `n.outliers`, `QIC`, `QICu`, `eff.p`, `elpd_loo`,
-`looic` and `waic`. A model with grouping factors (random effects,
-absorbed fixed effects, GEE clusters) adds one column
+`r.squared.bayes`, `icc`, `theta`, `alpha`, `delta`, `phi`, `nu`,
+`scale`, `max.cluster.size`, `n.outliers`, `QIC`, `QICu`, `eff.p`,
+`elpd_loo`, `looic` and `waic`. A model with grouping factors (random
+effects, absorbed fixed effects, GEE clusters) adds one column
 `n.groups.<factor>` per factor, the count of its `"Groups"` row. A table
 with `nested = TRUE` adds, on the row of each model compared with the
 one before it, the change statistics it prints: `r.squared.change`,

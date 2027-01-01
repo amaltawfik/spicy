@@ -220,8 +220,10 @@ table_regression(
 - boot_n:
 
   Number of bootstrap replicates when `vcov = "bootstrap"`, and of the
-  bootstrap of the RMST and risk-difference columns: a positive whole
-  number, as in
+  bootstrap of the RMST and risk-difference columns (for a survey
+  design, see
+  [table_regression_survey](https://amaltawfik.github.io/spicy/reference/table_regression_survey.md)):
+  a positive whole number, as in
   [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md)
   and
   [`table_multiresponse()`](https://amaltawfik.github.io/spicy/reference/table_multiresponse.md).
@@ -450,13 +452,14 @@ table_regression(
   that of [`stats::coef()`](https://rdrr.io/r/stats/coef.html), e.g.
   `"wt"`, `"cyl6"`, `"factor(cyl)8"`. A pattern is a Perl regular
   expression, and one identical to a term name also selects that term as
-  written, with no escaping (`"log(bili)"`). A pattern that selects no
-  term is reported by a warning (`spicy_no_match`), which lists the
-  names of the terms. The intercept, the thresholds and the random
-  effects are exempt. Mutually exclusive with `drop`. Filtering is a
-  display choice: `p_adjust` runs against the full coefficient family
-  before filtering. Default `NULL` (no filter). See [Names of the
-  terms](#sec-names-of-the-terms).
+  written, with no escaping (`"log(bili)"`). A column whose name is not
+  a syntactic one needs no backticks either (`"Weight (kg)"`). A pattern
+  that selects no term is reported by a warning (`spicy_no_match`),
+  which lists the names of the terms. The intercept, the thresholds and
+  the random effects are exempt. Mutually exclusive with `drop`.
+  Filtering is a display choice: `p_adjust` runs against the full
+  coefficient family before filtering. Default `NULL` (no filter). See
+  [Names of the terms](#sec-names-of-the-terms).
 
 - drop:
 
@@ -492,13 +495,15 @@ table_regression(
   Models with secondary components only (the `pscl` and `glmmTMB`
   two-part and dispersion models, `clm` with `scale =`, the precision
   sub-model of a `betareg` `y ~ x | z`, the error terms of a
-  sample-selection model): `TRUE` (default) shows the components as
-  labeled blocks of rows, `FALSE` omits them. See
+  sample-selection model, those and the random coefficients of an
+  `mlogit` model): `TRUE` (default) shows the components as labeled
+  blocks of rows, `FALSE` omits them. See
   [table_regression_counts](https://amaltawfik.github.io/spicy/reference/table_regression_counts.md),
   [table_regression_ordinal](https://amaltawfik.github.io/spicy/reference/table_regression_ordinal.md),
-  [table_regression_betareg](https://amaltawfik.github.io/spicy/reference/table_regression_betareg.md)
+  [table_regression_betareg](https://amaltawfik.github.io/spicy/reference/table_regression_betareg.md),
+  [table_regression_tobit](https://amaltawfik.github.io/spicy/reference/table_regression_tobit.md)
   and
-  [table_regression_tobit](https://amaltawfik.github.io/spicy/reference/table_regression_tobit.md).
+  [table_regression_multinomial](https://amaltawfik.github.io/spicy/reference/table_regression_multinomial.md).
 
 - intercept_position:
 
@@ -1251,6 +1256,7 @@ is refused, as it no longer holds the fits. The classes pooled are `lm`,
 [`MASS::polr`](https://rdrr.io/pkg/MASS/man/polr.html),
 [`ordinal::clm`](https://rdrr.io/pkg/ordinal/man/clm.html),
 [`nnet::multinom`](https://rdrr.io/pkg/nnet/man/multinom.html),
+[`mclogit::mblogit`](https://melff.github.io/mclogit/reference/mblogit.html),
 [`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html),
 [`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html),
 [`lmerTest::lmer`](https://rdrr.io/pkg/lmerTest/man/lmer.html) and
@@ -1274,10 +1280,11 @@ starts from the residual df for every class: `df = "residual"` gives its
 results, but for a `clm` with a predictor both in its formula and in
 `scale =`, whose two effects
 [`mice::pool()`](https://amices.org/mice/reference/pool.html) averages
-as one. Two classes need them as a number: a `coxph`, for which they are
-the events less the coefficients, and a mixed model, from which it also
-subtracts the variance parameters. `exponentiate = TRUE` applies to the
-pooled coefficient and its interval.
+as one. Three classes need them as a number: an `mblogit`, a `coxph`,
+for which they are the events less the coefficients, and a mixed model,
+from which it also subtracts the variance parameters.
+`exponentiate = TRUE` applies to the pooled coefficient and its
+interval.
 
 `"partial_f"` tests each term with the D1 statistic, an F for every
 class: the Wald test at the pooled estimates (van Buuren 2018, section
@@ -1309,19 +1316,21 @@ the outcome times the mean standardized coefficient. The adjusted
 [`summary.lm()`](https://rdrr.io/r/stats/summary.lm.html) (van Ginkel &
 Karch 2024). It is not shown when the number of observations or the
 residual df vary between the data sets, and neither is shown with an
-offset. The variances of the random effects are averaged, without a
-standard error, and the ICC is computed from them. AIC, BIC, the
-log-likelihood and the pseudo-\\R^2\\ are not shown: no accepted rule
-combines them. `show_columns = "fmi"` adds the fraction of missing
-information, and `tidy()` gives it with the other quantities of Rubin's
-rules.
+offset. The variances and the covariances of the random effects are
+averaged, as is the correlation of a structured covariance (`ar1()`,
+`cs()`), without a standard error, and the ICC is computed from the
+variances. AIC, BIC, the log-likelihood and the pseudo-\\R^2\\ are not
+shown: no accepted rule combines them. `show_columns = "fmi"` adds the
+fraction of missing information, and `tidy()` gives it with the other
+quantities of Rubin's rules.
 
 The fits must estimate the same parameters. The table is refused when a
 level of a factor, or its reference level, is not in every data set,
 when the levels of the outcome are not the same or not in the same
 order, when the link, the thresholds, `nominal =` or `scale =` of a
-`clm` differ, and when the columns of a term are computed from an
-imputed variable, as those of `poly(x, 2)`, `splines::ns(x, 3)`,
+`clm` differ, when the random effects of a mixed model or the structure
+of their covariance do, and when the columns of a term are computed from
+an imputed variable, as those of `poly(x, 2)`, `splines::ns(x, 3)`,
 `scale(x)` or `I(x - mean(x))`. Use raw polynomials, fixed knots, or a
 fixed center and scale. The last form is not detected when the data of
 the fits are no longer found. Nor is a numeric 0/1 outcome coded the
@@ -1746,16 +1755,16 @@ accepts, the `vcov` column of
 | Mixed effects | `gls` | classical |
 | Mixed effects | `mmrm` | classical (the fit's own) |
 | Population-averaged (GEE) | `geeglm` | classical (the fit's own) |
-| Ordinal | `polr` | classical, HC0, CR1 |
-| Ordinal | `clm` | classical, HC0, CR1 |
+| Ordinal | `polr` | classical, HC0, CR0, CR1 |
+| Ordinal | `clm` | classical, HC0, CR0, CR1 (classical only for the Aranda-Ordaz and log-gamma links) |
 | Ordinal | `clmm` | classical |
-| Multinomial | `multinom` | classical, HC0, CR1 |
-| Multinomial | `mblogit` | classical |
-| Multinomial | `mlogit` | classical, CR1 |
-| Counts, two-part | `zeroinfl` | classical, CR1 (classical only for a negative-binomial part) |
-| Counts, two-part | `hurdle` | classical, CR1 (classical only for a negative-binomial part) |
+| Multinomial | `multinom` | classical, HC0, CR0, CR1 |
+| Multinomial | `mblogit` | classical, HC0, CR0, CR1 |
+| Multinomial | `mlogit` | classical, CR0, CR1 |
+| Counts, two-part | `zeroinfl` | classical, CR0, CR1 (classical only for a negative-binomial part) |
+| Counts, two-part | `hurdle` | classical, CR0, CR1 (classical only for a negative-binomial part) |
 | Survival | `coxph` | classical, CR0 |
-| Survival | `survreg` | classical, CR1 |
+| Survival | `survreg` | classical, CR0, CR1 |
 | Survival | `cph` | classical, CR0 (classical only without x = TRUE, y = TRUE) |
 | Survival | `flexsurvreg` | classical |
 | Instrumental variables | `ivreg` | classical, HC0-HC5, CR0-CR3, CR1S (no HC2-HC5 for an AER::ivreg fit) |
@@ -1764,10 +1773,10 @@ accepts, the `vcov` column of
 | Quantile | `rq` | classical (= nid), nid, iid, ker, rank, bootstrap |
 | Panel, fixed effects | `fixest` | classical (the fit's own) |
 | Panel, fixed effects | `plm` | classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit) |
-| Tobit, selection | `tobit` | classical, CR1 |
+| Tobit, selection | `tobit` | classical, CR0, CR1 |
 | Tobit, selection | `selection` | classical |
-| Additive | `gam` | classical, CR1 (classical only for an mgcv extended family other than nb) |
-| Beta regression | `betareg` | classical, CR1 |
+| Additive | `gam` | classical, CR0, CR1 (classical only for an mgcv extended family other than nb) |
+| Beta regression | `betareg` | classical, CR0, CR1 |
 | Vector generalized linear | `vglm` | classical, HC0, CR0, CR1 |
 | Vector generalized linear | `pvgam` | classical |
 | Nonlinear | `nls` | classical |
@@ -1801,15 +1810,18 @@ Cluster-robust backends differ by class but are each cross-validated to
 the field-standard oracle: `lm`/`glm`/`lmer`/`lme`/`ivreg` use
 clubSandwich (CR2 = Bell-McCaffrey, with Satterthwaite df);
 `coxph`/`cph` use the Lin-Wei grouped-dfbeta sandwich (identical to
-`coxph(..., cluster=)`);
-`survreg`/`tobit`/`gam`/`polr`/`clm`/`betareg`/`mlogit`/`multinom` and
-the Poisson and geometric `pscl` two-part fits use
-[`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html).
-The sandwich of a GAM is described in
+`coxph(..., cluster=)`); `survreg` and `tobit` the robust variance of
+`survreg(cluster = , robust = TRUE)`; `betareg`, `mlogit`, `multinom`
+and the Poisson and geometric `pscl` two-part fits
+[`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html);
+`polr`, `clm` and `mblogit` the same sandwich, from the scores of their
+likelihood. The sandwich of a GAM is described in
 [table_regression_gam](https://amaltawfik.github.io/spicy/reference/table_regression_gam.md).
-For all of these `vcovCL()` classes, the one estimator is CR1, requested
-as `"CR1"`; the other `CR*` tokens are refused rather than mapped. `rms`
-fits use [`rms::robcov()`](https://rdrr.io/pkg/rms/man/robcov.html); see
+These classes, from `survreg` on, take `"CR0"`, the sandwich without a
+small-sample factor, and `"CR1"`, which scales it by \\G/(G-1)\\, `G`
+the number of clusters. The other `CR*` tokens are refused rather than
+mapped. `rms` fits use
+[`rms::robcov()`](https://rdrr.io/pkg/rms/man/robcov.html); see
 [table_regression_lm](https://amaltawfik.github.io/spicy/reference/table_regression_lm.md)
 for `ols`,
 [table_regression_glm](https://amaltawfik.github.io/spicy/reference/table_regression_glm.md)
@@ -2007,16 +2019,17 @@ coefficient tests:
   the convention of `lmtest::waldtest(test = "Chisq")`. It applies to
   `glm` with a fixed dispersion and `glm.nb` under `"HC0"`-`"HC5"`, `lm`
   and `glm` under `"bootstrap"` and `"jackknife"`, `rq` under
-  `"bootstrap"`, `glmmTMB` under `"CR0"` and `"CR1"`, under `"CR0"` to
-  `coxph` and [`rms::lrm`](https://rdrr.io/pkg/rms/man/lrm.html) / `cph`
-  / `Glm`, and under `"CR1"` to `survreg`,
+  `"bootstrap"`, under `"CR0"` to `coxph` and
+  [`rms::lrm`](https://rdrr.io/pkg/rms/man/lrm.html) / `cph` / `Glm`,
+  and under `"CR0"` and `"CR1"` to `glmmTMB`, `survreg`, `tobit`,
   [`mgcv::gam`](https://rdrr.io/pkg/mgcv/man/gam.html) and `bam`,
-  `polr`, `clm`, `betareg`, `multinom`, `mlogit`, `zeroinfl` and
-  `hurdle` (not negative binomial); also to `survreg(robust = TRUE)`, a
-  fixest fit with a non-iid vcov whose coefficient tests are z
-  (`fepois`, `femlm`, `fenegbin`, and `feglm` with the binomial or
-  Poisson family), and an `rms` fit of these classes passed through
-  `robcov()`.
+  `polr`, `clm`, `betareg`, `multinom`, `mblogit`, `mlogit`, `zeroinfl`
+  and `hurdle` (not negative binomial); also to
+  `survreg(robust = TRUE)`, a fixest fit with a non-iid vcov whose
+  coefficient tests are z (`fepois`, `femlm`, `fenegbin`, and `feglm`
+  with the binomial or Poisson family), and an `rms` fit of these
+  classes passed through `robcov()` or a `cph` fit with a `cluster()`
+  term.
 
 \\\Delta R^2\\, the information criteria and the deviance change do not
 depend on the vcov and are unchanged, and a `vcov` list tests each pair
@@ -2130,7 +2143,10 @@ sqrt, ordinal `loglog`, ...) raises `spicy_invalid_input`: the
 exponential of such a coefficient has no ratio interpretation, and
 reporting it would mislabel the estimate (under ordinal `loglog`, it is
 a hazard ratio on the reversed response ordering). Report response-scale
-effects for those models via the AME column instead.
+effects for those models via the AME column instead. The models of
+`mlogit()` whose odds ratio depends on more than one coefficient are
+refused as well; see
+[table_regression_multinomial](https://amaltawfik.github.io/spicy/reference/table_regression_multinomial.md).
 
 The displayed CI is the link-scale CI with exponentiated endpoints (Wald
 or profile per `ci_method`), so it is asymmetric around the ratio and
@@ -2158,7 +2174,8 @@ deviation of `"sd"` is that of the predictor in the estimation sample
 (under weights, the weighted one that `standardized` uses). `"unit"` and
 `"sd"` are the uncentered unit and standard-deviation changes of Long
 and Freese (2014), averaged over the observations as in Mize, Doan and
-Long (2019).
+Long (2019). A date counts in days, a date-time in seconds and a
+`difftime` in its own unit.
 
 The step is taken on the variable as it is in the data, before any
 transformation the formula applies (`log(x)`, `poly(x, 2)`). For the
@@ -2186,28 +2203,58 @@ approximates it.
 
 Weighted fits average with the same weights under every value,
 per-category models (ordinal, multinomial) report the quantity for each
-category probability, and Bayesian fits summarize its draws. What the
-AME of a mixed model does with the random effects (`ame_re`) is
+category probability, and Bayesian fits summarize its draws. An offset
+that reads a predictor counts in its AME, `offset(log(x))` beside `x`.
+What the AME of a mixed model does with the random effects (`ame_re`) is
 described in
 [table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md).
+The AME of a `survreg()` fit is on the median survival time
+([table_regression_survival](https://amaltawfik.github.io/spicy/reference/table_regression_survival.md)).
 
 For most classes, the standard error of an AME rests on numerical
 derivatives, exact to about 1e-4 of its value: the one of a linear term
 of an [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) fit can differ
-from the standard error of its coefficient at the fifth digit.
+from the standard error of its coefficient at the fifth digit. Beside a
+predictor that separates the outcomes they may not settle: the AME is
+then shown without SE, CI and p, with a warning.
 
 The AME is averaged over the data the model was fitted on, read again
 from the environment of the fit when the table is built: when they have
 changed since (rows dropped, values recoded), the AME cells of that
-model stay empty, with a warning. When a numeric predictor enters the
+model stay empty, with a warning. A mean or another statistic computed
+in the formula (`I(age - mean(age))`, `cut(age, 3)`) is held at its
+value in the data of the fit. The variable of a term that has no such
+value, `rank(age)` or `ave(age, g)`, has no AME, with a warning: compute
+the column in the data before the fit. Nor has a term that names no
+column of the data, `get("x")` or `resid(first)`. Each column of a
+matrix of the data (`d$M <- cbind(a, b)`, then `y ~ M`) has the AME of a
+variable; a matrix that a function of the formula reads (`log(M)`) has
+none, with a warning and a note. When a numeric predictor enters the
 formula through a step (`I(x <= c)`, `x > c`,
 [`cut()`](https://rdrr.io/r/base/cut.html),
 [`findInterval()`](https://rdrr.io/r/base/findInterval.html),
 [`ifelse()`](https://rdrr.io/r/base/ifelse.html)), the prediction jumps
 at the threshold, where the slope is not defined: under `"slope"` its
 AME cells stay empty, with a warning and a note. `"unit"` gives the
-effect of one more unit, which is defined, and coding the predictor in
-classes before the fit is the other remedy.
+effect of one more unit, which is defined unless it takes a row past the
+last break of [`cut()`](https://rdrr.io/r/base/cut.html), and coding the
+predictor in classes before the fit is the other remedy. A number that
+the formula reads as classes of its values (`factor(k)`,
+`haven::as_factor(q)`, `interaction(a, b)`, or `cut(k, 3)` when each
+class holds one value) has the AME of each value against the reference,
+as a factor has.
+
+A slope is the change of the prediction over a small step around each
+observed value, 1e-4 times the range of the predictor. For a predictor
+the formula transforms (`log(x)`, `sqrt(x)`, `1/x`), or that has a few
+values far from the others, the step is reduced until the slope no
+longer depends on it. The AME cells stay empty, with a warning and a
+note, when the prediction does not exist on both sides of an observed
+value (`sqrt(x)` at 0) or when no step gives a stable slope. They do so
+at the edge of a domain even when the derivative exists there from one
+side, as for `I(x^1.5)` at 0. Under `"unit"` and `"sd"`, they stay empty
+when the increase takes an observation out of the domain (`qlogis(p)`
+for a proportion).
 
 ## Term-level tests
 
@@ -2295,9 +2342,12 @@ The intercept and the subordinate blocks (thresholds, random effects)
 are exempt from `keep`, `drop` and `order`: `show_intercept`,
 `show_thresholds` and `show_re` govern their display. The smooth terms
 of a GAM
-([table_regression_gam](https://amaltawfik.github.io/spicy/reference/table_regression_gam.md))
-and the error terms of a sample-selection model
+([table_regression_gam](https://amaltawfik.github.io/spicy/reference/table_regression_gam.md)),
+the error terms of a sample-selection model
 ([table_regression_tobit](https://amaltawfik.github.io/spicy/reference/table_regression_tobit.md))
+and the parameters of an `mlogit` model that are no coefficient of a
+predictor
+([table_regression_multinomial](https://amaltawfik.github.io/spicy/reference/table_regression_multinomial.md))
 are not exempt. A model whose categories or equations are column groups
 (a multinomial or sample-selection model alone, a sample-selection model
 beside a model of another class) matches its terms without their prefix
@@ -2337,7 +2387,10 @@ and each row keeps the name of its column (`1`, `2`; rms's `age`,
 (`"poly(age, 2)1"`, `"age'"`). The reference level of a factor takes the
 name its coefficient would have: `c(sexFemale = "Women")` renames the
 row `Female (ref.)` to `Women (ref.)` when `Female` is the reference,
-the mark of `reference_label` kept.
+the mark of `reference_label` kept. So does the row of a level whose
+coefficient has another name (`g1` under
+[`contr.sum()`](https://rdrr.io/r/stats/contrast.html)), which `labels`
+renames under either name, `g1` or `ga`.
 
 With several models, a name is looked up in the terms of all of them and
 lands on the rows where it exists. The headers of the subordinate blocks
@@ -2425,6 +2478,25 @@ so the reader sees the AME baseline explicitly, with the same
 `reference_style` handling as plain treatment-coded factors. The
 `[vs <ref>]` annotation in `"annotation"` mode is attached to the first
 AME row, not to the polynomial-trend rows.
+
+The other codings follow what their coefficients measure. When each one
+compares a level with the same reference, whichever level it is
+(`contr.treatment(k, base = 2)`,
+[`contr.SAS()`](https://rdrr.io/r/stats/contrast.html)), the rows are
+those of the levels, and the AME and the survival differences take that
+reference. Under a sum-to-zero coding
+([`contr.sum()`](https://rdrr.io/r/stats/contrast.html)), each
+coefficient compares a level with the mean of the levels and takes the
+row of that level. The AME and the survival differences share these rows
+and stay against the first level. The note says so and names the level
+without a coefficient. `keep` and `drop` go by the name of the
+coefficient, `g1`, which is also its `term` in `tidy()`; the AME of the
+level `a` have the term `ga`. Otherwise
+([`contr.helmert()`](https://rdrr.io/r/stats/contrast.html)) each
+coefficient is a contrast on a row of its own, which the note says with
+the name of the coding. The AME and the survival differences are on the
+rows of the levels, against the first one. So are those of a factor that
+its term recodes (`interaction(g, h)`), in a block of the factor.
 
 ## Title and note
 
@@ -2766,13 +2838,29 @@ iteration limit, a non-zero gradient, a non-positive-definite Hessian,
 an optimizer's return code) is still tabulated: a footer note says so
 and a `spicy_nonconvergence` warning, under `spicy_caveat`, is raised
 once per model. This holds for every class whose object keeps such a
-verdict; nothing is refitted to find out.
+verdict; nothing is refitted to find out. `polr()`, `svyolr()`,
+`multinom()`, `mlogit()`, `zeroinfl()`, `hurdle()` and `flexsurvreg()`
+can also stop before the maximum of the likelihood and record that they
+converged, with a calendar year among the predictors for instance. The
+distance left is computed from the gradient at the estimates. The note
+and the warning give it when it is over 10% of a standard error: the
+log-likelihood is then more than 0.005 under its maximum, and a p-value
+of 0.05 can change by more than 0.01. Center the year, change the unit
+of a predictor with very large or very small values, or lower the
+tolerance of the search, and refit.
 
 Some fitting functions ignore the `subset` of their call: those of
 logistf and the two-step fits of sampleSelection (`heckit()`). Such a
 fit is tabulated as it was fitted, on every row, and a
 `spicy_ignored_subset` warning, under `spicy_caveat`, is raised once per
 model. Filter the data before fitting instead.
+
+With a `.` in the formula, lme4, plm and
+[`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html) also take as
+predictors the columns of the model frame that the data do not have: a
+transformed response (`log(y)`), the weights, the offset. A
+`spicy_caveat` warning names them, once per model. Write the predictors
+in the formula instead.
 
 ## Rounding
 

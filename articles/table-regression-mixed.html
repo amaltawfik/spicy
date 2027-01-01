@@ -678,7 +678,7 @@ fits, whose optimizers work on a log scale and therefore land
 <span><span class="co">#&gt;  AIC               <span style="color: #9E9E9E;">│</span> 342.0                             </span></span>
 <span><span class="co">#&gt;  BIC               <span style="color: #9E9E9E;">│</span> 353.1                             </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear mixed-effects regression. Singular fit: the random-effect structure is at or near the boundary of the parameter space (a variance of 0, or a correlation of ±1); the Wald SE and CI of the variance components are omitted. Std. errors: classical (model-based). P-values and CIs: t distribution with Satterthwaite df. Random effects (REML): LR test vs linear regression, χ̄²(1) = 0.00, p = 1.000. CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear mixed-effects regression. Singular fit: the random-effect structure is at or near the boundary of the parameter space (a variance of 0, or a correlation at its limit); the Wald SE and CI of the variance components are omitted. Std. errors: classical (model-based). P-values and CIs: t distribution with Satterthwaite df. Random effects (REML): LR test vs linear regression, χ̄²(1) = 0.00, p = 1.000. CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span></span></code></pre></div>
 <p>The chi-bar-squared test reads p = 1.000, the boundary case. The
 likelihood-ratio statistic is exactly zero, and half of the
 chi-bar-squared null distribution is a point mass <em>at</em> zero, so
@@ -800,15 +800,15 @@ footer lines, leaving a fixed-effects-only table (the per-factor
 <p>Where those SEs come from depends on the engine: <code>lmer</code> /
 <code>glmer</code> rows use the numerical Hessian of the deviance in the
 standard deviations and correlations (the cells fall back to NA when the
-fit is singular), <code>glmmTMB</code> its native Wald
-<code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>, and <code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme</a></code> its
-<code><a href="https://rdrr.io/pkg/nlme/man/intervals.html" class="external-link">intervals()</a></code>. The Wald interval of an <code>lmer</code> or
-<code>glmer</code> correlation (<code>ρ</code>) is built on atanh ρ and
-stays inside (−1, 1), as in <code>nlme</code>. Switching
-<code>re_scale</code> transports SE and CI between the SD and variance
-scales by the delta method (<code>SE(σ) = SE(σ²) / 2σ</code>), so the
-displayed values agree with <code><a href="https://rdrr.io/pkg/nlme/man/VarCorr.html" class="external-link">VarCorr()</a></code> on either scale up to
-rounding.</p>
+fit is singular), <code>glmmTMB</code> rows the covariance of its
+parameters, and <code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme</a></code> rows its
+<code><a href="https://rdrr.io/pkg/nlme/man/intervals.html" class="external-link">intervals()</a></code>, read from a covariance matrix that is computed
+again when that of nlme is imprecise. Whatever the engine, the Wald
+interval of a correlation (<code>ρ</code>) is built on atanh ρ and stays
+inside (−1, 1). Switching <code>re_scale</code> transports SE and CI
+between the SD and variance scales by the delta method
+(<code>SE(σ) = SE(σ²) / 2σ</code>), so the displayed values agree with
+<code><a href="https://rdrr.io/pkg/nlme/man/VarCorr.html" class="external-link">VarCorr()</a></code> on either scale up to rounding.</p>
 <p>Whatever the display, <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">broom::tidy()</a></code> always carries the
 full set (estimate, SE, CI) for the variance-component rows: display and
 data are decoupled.</p>
@@ -998,7 +998,7 @@ variable is centered on it:</p>
 <span><span class="co">#&gt;  AIC                    <span style="color: #9E9E9E;">│</span> 9890.8                9884.6                </span></span>
 <span><span class="co">#&gt;  BIC                    <span style="color: #9E9E9E;">│</span> 9916.2                9915.1                </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear mixed-effects regression models. Within-between: singular fit: the random-effect structure is at or near the boundary of the parameter space (a variance of 0, or a correlation of ±1); the Wald SE and CI of the variance components are omitted. Rows with missing values removed: 12. Std. errors: classical (model-based). P-values: t distribution with Satterthwaite df. Naive: random effects (REML): LR test vs linear regression, χ̄²(1) = 0.03, p = .431. Within-between: random effects (REML): LR test vs linear regression, χ̄²(1) = 0.00, p = 1.000. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear mixed-effects regression models. Within-between: singular fit: the random-effect structure is at or near the boundary of the parameter space (a variance of 0, or a correlation at its limit); the Wald SE and CI of the variance components are omitted. Rows with missing values removed: 12. Std. errors: classical (model-based). P-values: t distribution with Satterthwaite df. Naive: random effects (REML): LR test vs linear regression, χ̄²(1) = 0.03, p = .431. Within-between: random effects (REML): LR test vs linear regression, χ̄²(1) = 0.00, p = 1.000. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span></span></code></pre></div>
 <p>Reading the table:</p>
 <ul>
 <li>The naive coefficient (−0.63) is the blend. It is numerically close
@@ -1137,10 +1137,8 @@ Bernoulli or a Poisson fit the printed value matches the adjusted ICC of
 question a substantive reader more often asks is “by how many percentage
 points does the probability change”. The <code>"ame"</code> /
 <code>"ame_se"</code> / <code>"ame_ci"</code> / <code>"ame_p"</code>
-tokens of <code>show_columns</code> work for mixed-effects fits exactly
-as for <code>glm</code>, delegated to
-<code><a href="https://rdrr.io/pkg/marginaleffects/man/slopes.html" class="external-link">marginaleffects::avg_slopes()</a></code>, always on the
-<strong>response scale</strong>:</p>
+tokens of <code>show_columns</code> work for mixed-effects fits as for
+<code>glm</code>, always on the <strong>response scale</strong>:</p>
 <ul>
 <li>
 <code>glmer</code> binomial: <strong>probability scale</strong>
@@ -1186,30 +1184,36 @@ derivative and the two differ.</li>
 <span><span class="co">#&gt;  BIC               <span style="color: #9E9E9E;">│</span> 583.5                             </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic mixed-effects regression. Std. errors: classical (Fisher information). P-values: normal distribution, large-sample approximation. Random effects (ML): LR test vs logistic regression, χ̄²(1) = 84.11, p &lt; .001. AME of a continuous predictor: average slope (dY/dX). AME of a mixed model: averaged over the normal distribution of the random effects (Gauss-Hermite quadrature), with the variance parameters in the delta-method standard errors. AME = average marginal effect; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span></span></code></pre></div>
-<p>For a mixed model with a non-identity link, the AME averages the
-slopes of the conditional predictions: each observation is predicted
-with the estimated random effects of its groups. It is neither the
-effect for a typical group (random effects at zero) nor the
-population-averaged effect, which integrates over the distribution of
-the random effects. In a linear mixed model with random intercepts only,
-the three are equal.</p>
+<p>For a mixed model with a non-identity link, the AME is by default the
+population-averaged effect: each prediction is integrated over the
+distribution of the random effects, and the standard errors carry the
+uncertainty of the variance parameters.
+<code>ame_re = "conditional"</code> gives instead the AME with the
+estimated random effects of each group, and <code>ame_re = "zero"</code>
+the AME of a typical group, with the random effects at zero. The note of
+the table names the quantity. In a linear mixed model the
+population-averaged AME is the AME at zero, and with random intercepts
+only the three are equal. A <code>glmmTMB</code> fit with a
+zero-inflation, a hurdle, a truncated or ordered family, or a smooth
+keeps the conditional AME (see <a href="../reference/table_regression_mixed.html"><code>?table_regression_mixed</code></a>).</p>
 <p>Factor predictors are handled level-by-level: AME rows align under
 the same factor header (<code>cat: A (ref.) / B / C</code>), each level
 sharing a row with its <code>B</code> coefficient. For a factor level
 the AME is the average <em>discrete</em> change against the reference,
 not a derivative.</p>
-<p>Inference on the AME rows is Wald-z asymptotic
-(<code>df = Inf</code>), with the variance matrix of the coefficient
-rows: model-based by default, the cluster-robust one under a
-<code>CR*</code> <code>vcov</code>. That matches the B-row inference for
-<code>glmer</code> and <code>glmmTMB</code>, which are Wald-z
-themselves; it does <em>not</em> match the t-based B rows of
-<code>lmerTest</code> fits (Satterthwaite df), <code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme</a></code>
-(containment df) or a <code>CR*</code> variance (Satterthwaite df).
-There the AME row keeps its large-sample z while the B row keeps its t,
-so under an identity link the same estimate can carry two different
-p-values in the same row. Treat the AME p as a large-sample
-approximation for those classes.</p>
+<p>The AME rows take the variance matrix of the coefficient rows,
+model-based by default, the cluster-robust one under a <code>CR*</code>
+<code>vcov</code>, and their reference distribution. Where the
+coefficients are tested by z, so is the AME: a <code>glmer</code> or
+<code>glmmTMB</code> fit, and an <code>lmer</code> fit without
+<code>lmerTest</code>. Elsewhere the AME is tested by t, on the degrees
+of freedom of its own contrast: the Satterthwaite df of
+<code>lmerTest</code> or of a <code>CR*</code> variance, the
+Kenward-Roger df under <code>vcov = "kenward-roger"</code>. An
+<code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme</a></code> fit takes the smallest containment df among the
+coefficients of the terms that contain the predictor, and the note
+states that rule. In a linear model without interactions, the AME of a
+predictor is its coefficient and has the test of its B row.</p>
 </div>
 <div class="section level2">
 <h2 id="glmmtmb-beyond-lme4">
@@ -1219,8 +1223,11 @@ approximation for those classes.</p>
 path, and bring two extra components. A zero-inflation
 (<code>ziformula =</code>) or dispersion (<code>dispformula =</code>)
 component renders as its own labeled block of rows, with a footer line
-stating what the component models and on which scale. The example uses
-the <code>Salamanders</code> count data. Sixty percent of these stream
+stating what the component models and on which scale. Random effects in
+one of these formulas have a block of their own,
+<code>Random effects, zero-inflation</code> or
+<code>Random effects, dispersion</code>. The example uses the
+<code>Salamanders</code> count data. Sixty percent of these stream
 surveys count no salamanders, and the zeros cluster in mined sites (84%
 zero, against 38% elsewhere): some are ordinary sampling zeros, others
 sites that mining has rendered uninhabitable. The <code>ziformula</code>
@@ -1268,6 +1275,45 @@ fifth of the odds of structural absence (OR 0.18). Component blocks are
 covered in depth in <a href="table-regression-counts.html"><em>Count and
 two-part regression tables</em></a>; opt out with
 <code>show_components = FALSE</code>.</p>
+<p>A random-effect term can also have a structured covariance. Left
+unstructured, the ten days of <code>sleepstudy</code> would have 10
+standard deviations and 45 correlations. A first-order autoregressive
+structure has two parameters: a standard deviation common to all the
+days, and the correlation ρ between two successive days, days that are
+<em>k</em> apart being correlated at ρ<sup><em>k</em></sup>. The table
+has one row for each, and the note names the structure:</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">daily</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">sleepstudy</span>, day <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">Days</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">afit</span> <span class="op">&lt;-</span> <span class="fu">glmmTMB</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB</a></span><span class="op">(</span></span>
+<span>  <span class="va">Reaction</span> <span class="op">~</span> <span class="va">Days</span> <span class="op">+</span> <span class="fu">ar1</span><span class="op">(</span><span class="fl">0</span> <span class="op">+</span> <span class="va">day</span> <span class="op">|</span> <span class="va">Subject</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">daily</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">afit</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Linear mixed-effects regression: Reaction</span></span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  Variable                <span style="color: #9E9E9E;">│</span>    B      SE         95% CI         p   </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────────────────┼─────────────────────────────────────────</span></span></span>
+<span><span class="co">#&gt;  (Intercept)             <span style="color: #9E9E9E;">│</span>  253.85  11.07  [232.14, 275.55]  &lt;.001 </span></span>
+<span><span class="co">#&gt;  Days                    <span style="color: #9E9E9E;">│</span>   10.45   1.50  [  7.52,  13.38]  &lt;.001 </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
+<span><span class="co">#&gt;  Random effects:         <span style="color: #9E9E9E;">│</span>                                         </span></span>
+<span><span class="co">#&gt;    σ Subject day         <span style="color: #9E9E9E;">│</span>   46.08   5.62  [ 36.29,  58.52]   –    </span></span>
+<span><span class="co">#&gt;    ρ Subject day (AR(1)) <span style="color: #9E9E9E;">│</span>    0.88   0.04  [  0.73,   0.93]   –    </span></span>
+<span><span class="co">#&gt;    σ (Residual)          <span style="color: #9E9E9E;">│</span>   15.23   3.19  [ 10.11,  22.95]   –    </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
+<span><span class="co">#&gt;  n                       <span style="color: #9E9E9E;">│</span>  180                                    </span></span>
+<span><span class="co">#&gt;  Groups (Subject)        <span style="color: #9E9E9E;">│</span>   18                                    </span></span>
+<span><span class="co">#&gt;  R² (marginal)           <span style="color: #9E9E9E;">│</span>    0.28                                 </span></span>
+<span><span class="co">#&gt;  R² (conditional)        <span style="color: #9E9E9E;">│</span>    0.93                                 </span></span>
+<span><span class="co">#&gt;  AIC                     <span style="color: #9E9E9E;">│</span> 1753.1                                  </span></span>
+<span><span class="co">#&gt;  BIC                     <span style="color: #9E9E9E;">│</span> 1769.0                                  </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear mixed-effects regression. Std. errors: classical (Fisher information). P-values and CIs: normal distribution, large-sample approximation. Random effects (ML): LR test vs linear regression, χ̄²(2) = 157.23, p &lt; .001. Random-effect covariance (Subject day): first-order autoregressive. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span></span></code></pre></div>
+<p>The deviations of a subject from the common trend are correlated at
+0.88 from one day to the next. The help page <a href="../reference/table_regression_mixed.html"><code>?table_regression_mixed</code></a>
+lists the rows of the other structures. <code>lme4</code> fits
+<code>ar1()</code>, <code>cs()</code>, and <code><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag()</a></code> terms
+too, from version 2.0: their rows are the same, without a standard
+error, and <code>re_ci = "profile"</code> gives their intervals.</p>
 </div>
 <div class="section level2">
 <h2 id="nlmelme">
@@ -1281,7 +1327,7 @@ Such fits flow through the same layout, and the footer’s
 boundary-corrected test refits the null carrying the same residual
 structure. Its fixed-effect inference is the <strong>containment-df
 t-test</strong> native to <code>nlme</code>, and the footer says so:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lfit</span> <span class="op">&lt;-</span> <span class="fu">nlme</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">lme</a></span><span class="op">(</span><span class="va">Reaction</span> <span class="op">~</span> <span class="va">Days</span>, random <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">|</span> <span class="va">Subject</span>,</span>
 <span>                  data <span class="op">=</span> <span class="va">sleepstudy</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">lfit</span><span class="op">)</span></span>
@@ -1324,7 +1370,7 @@ variants for few clusters, event counts, population-averaged marginal
 effects, and why spicy’s <code>vcov</code> / <code>cluster</code>
 arguments are refused for these fits) is covered in the dedicated <a href="table-regression-gee.html"><em>GEE regression tables</em></a>
 article; here is the contrast itself, in one table:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">respiratory</span>, package <span class="op">=</span> <span class="st">"geepack"</span><span class="op">)</span></span>
 <span><span class="va">respiratory</span><span class="op">$</span><span class="va">outcome</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">respiratory</span><span class="op">$</span><span class="va">outcome</span><span class="op">)</span></span>
 <span><span class="va">respiratory</span><span class="op">$</span><span class="va">subject</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/interaction.html" class="external-link">interaction</a></span><span class="op">(</span><span class="va">respiratory</span><span class="op">$</span><span class="va">center</span>, <span class="va">respiratory</span><span class="op">$</span><span class="va">id</span><span class="op">)</span></span>
@@ -1384,7 +1430,7 @@ freedom computed from the robust covariance. The footer attributes them
 accordingly. Reach for <code>CR*</code> when you suspect the
 random-effects structure does not fully capture the within-group
 dependence:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit_ri</span>, vcov <span class="op">=</span> <span class="st">"CR2"</span>, cluster <span class="op">=</span> <span class="op">~</span><span class="va">Subject</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Linear mixed-effects regression: Reaction</span></span></span>
 <span><span class="co">#&gt; </span></span>
@@ -1414,7 +1460,7 @@ computed by <code>pbkrtest</code>. The estimates do not change. Use it
 with few groups or an unbalanced design, where the default standard
 errors are too small. The fit must be by REML, the default of
 <code><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmer()</a></code>:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit_ri</span>, vcov <span class="op">=</span> <span class="st">"kenward-roger"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Linear mixed-effects regression: Reaction</span></span></span>
 <span><span class="co">#&gt; </span></span>
@@ -1466,7 +1512,7 @@ well-posed approach, since the marginal SD(y) has no unique
 decomposition across levels. The β rows inherit the same Satterthwaite
 reference distribution as their unstandardized counterparts, so B and β
 carry one consistent p per term:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, standardized <span class="op">=</span> <span class="st">"refit"</span>, show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"beta"</span>, <span class="st">"p"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Linear mixed-effects regression: Reaction</span></span></span>
 <span><span class="co">#&gt; </span></span>
@@ -1505,7 +1551,7 @@ renders as a raw data frame, a long broom-style tibble, or (with the
 corresponding Suggests package) a rich <code>gt</code>,
 <code>flextable</code>, <code>tinytable</code>, Excel, or Word table;
 the random-effects block carries through to every format.</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, output <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span>, <span class="fl">8</span><span class="op">)</span></span>
 <span><span class="co">#&gt;         variable          label                         level     .row_role            B        SE</span></span>
 <span><span class="co">#&gt; 1    (Intercept)    (Intercept)                          &lt;NA&gt;          coef 251.40510485 6.8245967</span></span>
@@ -1525,25 +1571,25 @@ the random-effects block carries through to every format.</p>
 <span><span class="co">#&gt; 6  -0.5183946   0.6078048           NA</span></span>
 <span><span class="co">#&gt; 7  22.8004433  28.7248804           NA</span></span>
 <span><span class="co">#&gt; 8          NA          NA           NA</span></span></code></pre></div>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pkgdown_dark_gt</span><span class="op">(</span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, output <span class="op">=</span> <span class="st">"gt"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-RtmpP86S0x-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-RtmpP86S0x-1 table {
+<div id="spicy-gt-RtmpVkCCWo-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpVkCCWo-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-RtmpP86S0x-1 thead, #spicy-gt-RtmpP86S0x-1 tbody, #spicy-gt-RtmpP86S0x-1 tfoot, #spicy-gt-RtmpP86S0x-1 tr, #spicy-gt-RtmpP86S0x-1 td, #spicy-gt-RtmpP86S0x-1 th {
+#spicy-gt-RtmpVkCCWo-1 thead, #spicy-gt-RtmpVkCCWo-1 tbody, #spicy-gt-RtmpVkCCWo-1 tfoot, #spicy-gt-RtmpVkCCWo-1 tr, #spicy-gt-RtmpVkCCWo-1 td, #spicy-gt-RtmpVkCCWo-1 th {
   border-style: none;
 }
 
-#spicy-gt-RtmpP86S0x-1 p {
+#spicy-gt-RtmpVkCCWo-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_table {
+#spicy-gt-RtmpVkCCWo-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1569,12 +1615,12 @@ the random-effects block carries through to every format.</p>
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_caption {
+#spicy-gt-RtmpVkCCWo-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_title {
+#spicy-gt-RtmpVkCCWo-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -1586,7 +1632,7 @@ the random-effects block carries through to every format.</p>
   border-bottom-width: 0;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_subtitle {
+#spicy-gt-RtmpVkCCWo-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1598,7 +1644,7 @@ the random-effects block carries through to every format.</p>
   border-top-width: 0;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_heading {
+#spicy-gt-RtmpVkCCWo-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1610,13 +1656,13 @@ the random-effects block carries through to every format.</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_bottom_border {
+#spicy-gt-RtmpVkCCWo-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_col_headings {
+#spicy-gt-RtmpVkCCWo-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1631,7 +1677,7 @@ the random-effects block carries through to every format.</p>
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_col_heading {
+#spicy-gt-RtmpVkCCWo-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1651,7 +1697,7 @@ the random-effects block carries through to every format.</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpVkCCWo-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1663,15 +1709,15 @@ the random-effects block carries through to every format.</p>
   padding-right: 4px;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpVkCCWo-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpVkCCWo-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_column_spanner {
+#spicy-gt-RtmpVkCCWo-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -1683,11 +1729,11 @@ the random-effects block carries through to every format.</p>
   width: 100%;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_spanner_row {
+#spicy-gt-RtmpVkCCWo-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_group_heading {
+#spicy-gt-RtmpVkCCWo-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1713,7 +1759,7 @@ the random-effects block carries through to every format.</p>
   text-align: left;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_empty_group_heading {
+#spicy-gt-RtmpVkCCWo-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1728,15 +1774,15 @@ the random-effects block carries through to every format.</p>
   vertical-align: middle;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpVkCCWo-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpVkCCWo-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_row {
+#spicy-gt-RtmpVkCCWo-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1755,7 +1801,7 @@ the random-effects block carries through to every format.</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_stub {
+#spicy-gt-RtmpVkCCWo-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1768,7 +1814,7 @@ the random-effects block carries through to every format.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_stub_row_group {
+#spicy-gt-RtmpVkCCWo-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1782,15 +1828,15 @@ the random-effects block carries through to every format.</p>
   vertical-align: top;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_row_group_first td {
+#spicy-gt-RtmpVkCCWo-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_row_group_first th {
+#spicy-gt-RtmpVkCCWo-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_summary_row {
+#spicy-gt-RtmpVkCCWo-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1800,16 +1846,16 @@ the random-effects block carries through to every format.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_first_summary_row {
+#spicy-gt-RtmpVkCCWo-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpVkCCWo-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_last_summary_row {
+#spicy-gt-RtmpVkCCWo-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1819,7 +1865,7 @@ the random-effects block carries through to every format.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_grand_summary_row {
+#spicy-gt-RtmpVkCCWo-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1829,7 +1875,7 @@ the random-effects block carries through to every format.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpVkCCWo-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1839,7 +1885,7 @@ the random-effects block carries through to every format.</p>
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpVkCCWo-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1849,11 +1895,11 @@ the random-effects block carries through to every format.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_striped {
+#spicy-gt-RtmpVkCCWo-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_table_body {
+#spicy-gt-RtmpVkCCWo-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1862,7 +1908,7 @@ the random-effects block carries through to every format.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_footnotes {
+#spicy-gt-RtmpVkCCWo-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1876,7 +1922,7 @@ the random-effects block carries through to every format.</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_footnote {
+#spicy-gt-RtmpVkCCWo-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1885,7 +1931,7 @@ the random-effects block carries through to every format.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_sourcenotes {
+#spicy-gt-RtmpVkCCWo-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1899,7 +1945,7 @@ the random-effects block carries through to every format.</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_sourcenote {
+#spicy-gt-RtmpVkCCWo-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1907,112 +1953,112 @@ the random-effects block carries through to every format.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_left {
+#spicy-gt-RtmpVkCCWo-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_center {
+#spicy-gt-RtmpVkCCWo-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_right {
+#spicy-gt-RtmpVkCCWo-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_font_normal {
+#spicy-gt-RtmpVkCCWo-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_font_bold {
+#spicy-gt-RtmpVkCCWo-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_font_italic {
+#spicy-gt-RtmpVkCCWo-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_super {
+#spicy-gt-RtmpVkCCWo-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_footnote_marks {
+#spicy-gt-RtmpVkCCWo-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_asterisk {
+#spicy-gt-RtmpVkCCWo-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_indent_1 {
+#spicy-gt-RtmpVkCCWo-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_indent_2 {
+#spicy-gt-RtmpVkCCWo-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_indent_3 {
+#spicy-gt-RtmpVkCCWo-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_indent_4 {
+#spicy-gt-RtmpVkCCWo-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_indent_5 {
+#spicy-gt-RtmpVkCCWo-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-RtmpP86S0x-1 .katex-display {
+#spicy-gt-RtmpVkCCWo-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-RtmpP86S0x-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpVkCCWo-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_sourcenote {
+#spicy-gt-RtmpVkCCWo-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_sourcenote {
+#spicy-gt-RtmpVkCCWo-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpVkCCWo-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpVkCCWo-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpP86S0x-1 .gt_spanner_row {
+#spicy-gt-RtmpVkCCWo-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpVkCCWo-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_col_heading {
+#spicy-gt-RtmpVkCCWo-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpVkCCWo-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_column_spanner {
+#spicy-gt-RtmpVkCCWo-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-RtmpP86S0x-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpVkCCWo-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -2021,12 +2067,12 @@ the random-effects block carries through to every format.</p>
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpP86S0x-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpVkCCWo-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-RtmpP86S0x-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpVkCCWo-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 
@@ -2210,8 +2256,10 @@ the random-effects block carries through to every format.</p>
 <p>In <a href="https://broom.tidymodels.org" class="external-link"><code>broom::tidy()</code></a> the
 variance-component rows are marked <code>estimate_type = "vc"</code> and
 their terms are prefixed <code>re::</code> (correlations carry a
-<code>::cor</code> suffix), so they filter cleanly:</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code>::cor</code> suffix, after the name of the parameter for a
+structured covariance, as in <code>re::Subject::day::AR(1)::cor</code>),
+so they filter cleanly:</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">td</span> <span class="op">&lt;-</span> <span class="fu">broom</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">td</span><span class="op">[</span><span class="va">td</span><span class="op">$</span><span class="va">estimate_type</span> <span class="op">==</span> <span class="st">"vc"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"term"</span>, <span class="st">"estimate"</span>, <span class="st">"std.error"</span>, <span class="st">"conf.low"</span>, <span class="st">"conf.high"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 5</span></span></span>

@@ -906,7 +906,8 @@ A request that the design cannot honor gets an error that says why.
   design-based criterion of the previous sections.
 - The AME columns of a
   [`svycoxph()`](https://rdrr.io/pkg/survey/man/svycoxph.html) model, as
-  for any Cox model.
+  for any Cox model. The RMST and risk-difference columns of the next
+  section replace them.
 - `nested = TRUE` and the term-level test columns. The tests exist in
   survey,
   [`regTermTest()`](https://rdrr.io/pkg/survey/man/regTermTest.html) and
@@ -915,11 +916,6 @@ A request that the design cannot honor gets an error that says why.
 - `standardized`. Average marginal effects are the way to compare
   predictors on a common scale here.
 - `ci_method = "profile"`, which needs a likelihood to profile.
-- The RMST and risk-difference columns of a Cox model. Their uncertainty
-  comes from resampling subjects, which ignores the strata and the
-  clusters of the design.
-  [`survey::svykm()`](https://rdrr.io/pkg/survey/man/svykm.html) gives a
-  marginal survival curve under the design.
 - [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
   on a design object. Fit each model with
   [`svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html) and pass the
@@ -935,15 +931,63 @@ table_regression(fit, vcov = "HC3")
 #> ℹ To account for clustering, declare it in the design: survey::svydesign(ids = ~cluster, ...), then refit.
 ```
 
-The refusal of the RMST and risk-difference columns rests on a
-measurement. On simulated data, over five designs and three seeds, a
-bootstrap of the rows gave a contrast between clusters a standard error
-too small by a factor of 1.5 to 6, depending on the number and the size
-of the clusters (about 3 for 30 clusters of 25 units with a moderate
-intra-cluster correlation). A contrast within clusters came out about
-right, and so did a design without intra-cluster correlation. The ratios
-are the same for the Cox coefficients themselves: this is the ordinary
-design effect, carried onto the RMST and the risk difference.
+## RMST and risk differences of a Cox model
+
+A [`svycoxph()`](https://rdrr.io/pkg/survey/man/svycoxph.html) model has
+the RMST and risk-difference columns of a Cox model without a design.
+The survival curves are averaged with the weights, and the variance
+comes from replicate weights: those of the design if it has any,
+otherwise the jackknife that drops one primary sampling unit at a time.
+The rats of
+[`survival::rats`](https://rdrr.io/pkg/survival/man/rats.html) come by
+litters of three, one treated and two controls:
+
+``` r
+
+rats_design <- survey::svydesign(
+  ids = ~litter,
+  weights = ~1,
+  data = subset(survival::rats, sex == "f")
+)
+rats_cox <- survey::svycoxph(
+  survival::Surv(time, status) ~ rx,
+  design = rats_design
+)
+table_regression(
+  rats_cox,
+  show_columns = c("b", "rmst", "rmst_ci", "rmst_p"),
+  tau = 90
+)
+#> Survey-weighted Cox proportional hazards regression: Surv(time, status)
+#> 
+#>  Variable   │   B     dRMST (90)      95% CI       p   
+#> ────────────┼──────────────────────────────────────────
+#>  rx         │   0.90       -5.19  [-9.94, -0.43]  .033 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n          │ 150                                      
+#>  Weighted n │ 150                                      
+#>  Events     │  40                                      
+#> 
+#> Note. Survey-weighted Cox proportional hazards regression. Design: cluster (litter), 50 PSUs; 49 residual degrees of freedom. Concordance C = 0.59 (SE = 0.04). Std. errors: design-based (Taylor linearization). dRMST = difference in restricted mean survival time over [0, 90]; adjusted by g-computation from the fitted model, SEs from replicate weights of the survey design (JK1, 50 replicates). CI = confidence interval.
+```
+
+The jackknife refits the model once per primary sampling unit. A design
+with more than `boot_n` of them, 1000 by default, is refused: raise
+`boot_n`, or fit the model on a replicate design. A calibrated design is
+refused: replicate it first, with
+[`survey::as.svrepdesign()`](https://rdrr.io/pkg/survey/man/as.svrepdesign.html),
+then calibrate it and refit.
+
+The bootstrap of the rows that serves a
+[`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) fit would not
+do here. On simulated data, over five designs and three seeds, it gave a
+contrast between clusters a standard error too small by a factor of 1.5
+to 6, depending on the number and the size of the clusters (about 3 for
+30 clusters of 25 units with a moderate intra-cluster correlation). A
+contrast within clusters came out about right, and so did a design
+without intra-cluster correlation. The ratios are the same for the Cox
+coefficients themselves: this is the ordinary design effect, carried
+onto the RMST and the risk difference.
 
 ## Presentation-ready output
 

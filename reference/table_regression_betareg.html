@@ -8,10 +8,14 @@
 </script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/IBM_Plex_Sans-0.5.0/font.css" rel="stylesheet"><link href="../deps/IBM_Plex_Mono-0.5.0/font.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><meta property="og:title" content="Beta regression in table_regression() — table_regression_betareg"><meta name="description" content="table_regression() reads the beta regressions of
 betareg::betareg(), for an outcome between 0 and 1. The coefficients of
 the mean fill the rows, on the scale of the mean link. A model of the
-precision (y ~ x | z) follows them as a Precision block."><meta property="og:description" content="table_regression() reads the beta regressions of
+precision (y ~ x | z) follows them as a Precision block. For an
+outcome that takes the value 0 or 1, betareg() fits an extended-support
+beta regression, whose coefficients are those of a latent variable."><meta property="og:description" content="table_regression() reads the beta regressions of
 betareg::betareg(), for an outcome between 0 and 1. The coefficients of
 the mean fill the rows, on the scale of the mean link. A model of the
-precision (y ~ x | z) follows them as a Precision block."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
+precision (y ~ x | z) follows them as a Precision block. For an
+outcome that takes the value 0 or 1, betareg() fits an extended-support
+beta regression, whose coefficients are those of a latent variable."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -86,7 +90,9 @@ precision (y ~ x | z) follows them as a Precision block."><meta property="og:ima
     <p><code><a href="table_regression.html">table_regression()</a></code> reads the beta regressions of
 <code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg()</a></code>, for an outcome between 0 and 1. The coefficients of
 the mean fill the rows, on the scale of the mean link. A model of the
-precision (<code>y ~ x | z</code>) follows them as a <code>Precision</code> block.</p>
+precision (<code>y ~ x | z</code>) follows them as a <code>Precision</code> block. For an
+outcome that takes the value 0 or 1, <code>betareg()</code> fits an extended-support
+beta regression, whose coefficients are those of a latent variable.</p>
     </div>
 
 
@@ -120,7 +126,7 @@ they take for beta regressions are listed below.</p>
 <dd><p><code>FALSE</code> omits the <code>Precision</code> block.</p></dd>
 
 <dt><code>vcov</code>, <code>cluster</code></dt>
-<dd><p><code>"classical"</code>, <code>"CR1"</code>.
+<dd><p><code>"classical"</code>, <code>"CR0"</code>, <code>"CR1"</code>.
 See
 <a href="#sec-standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals</a>.</p></dd>
 
@@ -134,8 +140,10 @@ See
 <dd><p>Refused.</p></dd>
 
 <dt><code>exponentiate</code></dt>
-<dd><p><code>TRUE</code> gives OR (mean link).
-OR is that of the logit mean link; the log link gives exp(B). The
+<dd><p><code>TRUE</code> gives OR (mean link); exp(B) for an extended support.
+OR is that of the logit mean link; the log link gives exp(B). Both
+links give exp(B) for an extended support: the odds of the location of
+the latent variable are not those of the outcome. The
 <code>Precision</code> block stays on the scale of its link. The probit and
 cloglog links are refused: their exponential is no ratio for a beta
 model.</p></dd>
@@ -146,21 +154,21 @@ model.</p></dd>
 </ul><p>A <code>df</code> given as a number fills <code>"df"</code> where the tests are z tests.</p></dd>
 
 <dt><code>show_fit_stats</code></dt>
-<dd><p>The rows shown by default: <code>"nobs"</code>, <code>"phi"</code> (constant precision), <code>"aic"</code>.
+<dd><p>The rows shown by default: <code>"nobs"</code>, <code>"phi"</code> (constant precision), <code>"nu"</code> (extended support, estimated), <code>"aic"</code>.
 The other tokens are on <a href="table_regression_tokens.html">table_regression_tokens</a>.
 See <a href="#sec-fit-statistics">Fit statistics</a>.</p></dd>
 
 <dt><code>nested</code></dt>
 <dd><p><code>TRUE</code> accepted.
 The test is the likelihood-ratio test, or a Wald test under
-<code>vcov = "CR1"</code>.</p></dd>
+a robust <code>vcov</code>.</p></dd>
 
 
 </dl></div>
     <div class="section level2">
     <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
 
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>betareg</code></td><td><code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg()</a></code></td><td>yes</td><td>OR (mean link)</td><td>Precision (y ~ x | z)</td><td>classical, CR1</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>betareg</code></td><td><code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg()</a></code></td><td>yes</td><td>OR (mean link); exp(B) for an extended support</td><td>Precision (y ~ x | z)</td><td>classical, CR0, CR1</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
 Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
 blocks of rows the class adds below its coefficients. vcov: the values
 of <code>vcov</code> the class accepts. The same row is returned by
@@ -171,23 +179,58 @@ of <code>vcov</code> the class accepts. The same row is returned by
 
 
 <p><strong>Coefficient rows.</strong> One row per coefficient of the mean.</p>
+<p><strong>An outcome that takes the value 0 or 1.</strong> <code>betareg()</code> fits an
+extended-support beta regression (<code>dist = "xbetax"</code>; Kosmidis &amp; Zeileis
+2026). A latent variable has a beta distribution on the interval from <code>-u</code>
+to <code>1 + u</code>, and the outcome is this variable censored at 0 and 1. The
+coefficients of the mean act on the location \(\mu\) of the latent
+variable, and the note says so. With a constant precision, their signs
+give the direction of an effect on the outcome. The AME give its size.</p>
+<p><strong>Exceedance.</strong> The length <code>u</code> has an exponential distribution, whose mean
+\(\nu\) is estimated: it is the <code>nu</code> row of the fit statistics. The
+latent variable has the expectation \((1 + 2\nu)\mu - \nu\), and the model is a beta regression at \(\nu = 0\). With
+<code>dist = "xbeta"</code>, <code>u</code> is \(\nu\) itself, and the model nears a normal
+regression censored at 0 and 1 as \(\nu\) grows. A \(\nu\)
+fixed in the call is not an estimate: it has no row, and the note gives its
+value.</p>
+<p><strong>Convergence.</strong> <code>betareg()</code> maximizes the likelihood of an
+extended-support fit by finite differences, with the same step for every
+coefficient. With a predictor of large values (a year, an income), it can
+stop off the maximum and report that it converged. The table then has a
+convergence note and a warning, and no standard errors when the likelihood
+is not concave where the fit stopped. Center or rescale the predictor, and
+refit. In a small sample, the likelihood can also grow with \(\nu\)
+and never reach a maximum: the fit stops at a very large \(\nu\).
+Fix \(\nu\) in the call, or model the precision.</p>
 <p><strong>Precision.</strong> A constant precision is the <code>phi</code> row of the fit
 statistics. The coefficients of a precision model are the rows of a
 <code>Precision</code> block, on the scale of its link (log by default), and the
-note names the scale.</p>
+note names the scale. An offset alone, <code>y ~ x | offset(z)</code>, is a
+precision model too: its intercept is the precision for an offset of 0.
+The precision of an extended-support fit is that of the latent variable.</p>
 <p><strong>AME.</strong> On the scale of the outcome: a change in the expected
-proportion.</p>
+proportion. For an extended support, the expected proportion counts the
+values of 0 and 1, and depends on the precision and on \(\nu\) too.
+A predictor of the precision alone has an AME as well, and the standard
+errors count the uncertainty of all the parameters.</p>
     </div>
     <div class="section level2">
     <h2 id="standard-errors-degrees-of-freedom-and-intervals">Standard errors, degrees of freedom and intervals<a class="anchor" aria-label="anchor" href="#standard-errors-degrees-of-freedom-and-intervals"></a></h2>
 
 
 <p><a id="sec-standard-errors-degrees-of-freedom-and-intervals" style="scroll-margin-top: 5em"></a>
-The coefficients are tested by Wald z. <code>"CR1"</code> comes from
-<code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code>: the CR0 sandwich scaled by
-\(G/(G-1)\), <code>G</code> the number of clusters. Under <code>"CR1"</code>, a
+The coefficients are tested by Wald z. The standard errors of an
+extended-support fit, or of a fit made with <code>hessian = TRUE</code>, do not depend
+on the units of the predictors. Those of <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> do: they are wrong for a
+predictor that takes large values, such as an income in francs or a calendar
+year.</p>
+<p><code>"CR0"</code> is the cluster sandwich of
+<code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code>, and <code>"CR1"</code> scales it by
+\(G/(G-1)\), <code>G</code> the number of clusters. Under both, a
 nested hierarchy is tested by the Wald chi-square of the added
-coefficients on the robust matrix.</p>
+coefficients on the robust matrix. <code>betareg</code> gives no scores for an
+extended support: spicy differentiates the log-density of each row
+numerically, and forms the same sandwich.</p>
     </div>
     <div class="section level2">
     <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
@@ -196,7 +239,8 @@ coefficients on the robust matrix.</p>
 <p><a id="sec-fit-statistics" style="scroll-margin-top: 5em"></a>
 By default the table shows
 <code>c("nobs", "aic")</code>, with <code>"phi"</code> after <code>n</code>
-when the precision is constant. <code>"pseudo_r2_ferrari"</code>, the
+when the precision is constant and <code>"nu"</code> when the exceedance is
+estimated. <code>"pseudo_r2_ferrari"</code>, the
 pseudo-R-squared <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> reports (Ferrari &amp; Cribari-Neto 2004), is
 given on request. See <a href="table_regression_tokens.html">table_regression_tokens</a>.</p>
     </div>
@@ -204,16 +248,21 @@ given on request. See <a href="table_regression_tokens.html">table_regression_to
     <h2 id="what-is-refused-and-why">What is refused, and why<a class="anchor" aria-label="anchor" href="#what-is-refused-and-why"></a></h2>
 
 
-<ul><li><p><code>HC*</code>, and the <code>CR*</code> tokens other than <code>"CR1"</code>, rather than
-mapped to it.</p></li>
+<ul><li><p><code>HC*</code>, and the <code>CR*</code> tokens other than <code>"CR0"</code> and <code>"CR1"</code>,
+rather than mapped to them.</p></li>
 <li><p><code>df = "residual"</code>, <code>"partial_f"</code>, <code>"partial_chi2"</code> and
 <code>standardized</code>.</p></li>
+<li><p><code>"pseudo_r2_ferrari"</code> for an extended support: the link sends an
+outcome of 0 or 1 to infinity, and <code>betareg</code> gives none.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Ferrari, S. &amp; Cribari-Neto, F. (2004). Beta regression for modelling
 rates and proportions. <em>Journal of Applied Statistics</em>, 31(7),
 799-815. <a href="https://doi.org/10.1080/0266476042000214501" class="external-link">doi:10.1080/0266476042000214501</a></p>
+<p>Kosmidis, I. &amp; Zeileis, A. (2026). Extended-support beta regression for
+[0, 1] responses. <em>Journal of the Royal Statistical Society Series C:
+Applied Statistics</em>, 75(1), 139-157. <a href="https://doi.org/10.1093/jrsssc/qlaf039" class="external-link">doi:10.1093/jrsssc/qlaf039</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

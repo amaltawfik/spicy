@@ -117,7 +117,9 @@ units and the residual degrees of freedom.</p>
 <span>  nested <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span>  <span class="co"># the arguments of every class: see ?table_regression</span></span>
 <span><span class="op">)</span></span></code></pre><p></p></div>
-<p>This family has no argument of its own. The other arguments are
+<p><code>tau</code> and <code>at_time</code>, the horizons of the RMST and risk-difference
+columns, serve <code>svycoxph</code> fits and are described in
+<a href="table_regression_survival.html">table_regression_survival</a>. The other arguments are
 documented in <code><a href="table_regression.html">table_regression()</a></code>; the values they take for
 survey-design models are listed below.</p>
     </div>
@@ -155,6 +157,7 @@ the log link.</p></dd>
 </ul></li>
 <li><p><code>svycoxph</code>:</p><ul><li><p><em>Coefficient</em>: <code>"df"</code>.</p></li>
 <li><p><em>Sample</em>: <code>"n_events"</code>.</p></li>
+<li><p><em>Survival estimands</em>: <code>"rmst"</code>, <code>"rmst_se"</code>, <code>"rmst_ci"</code>, <code>"rmst_p"</code>, <code>"risk_diff"</code>, <code>"risk_diff_se"</code>, <code>"risk_diff_ci"</code>, <code>"risk_diff_p"</code> (these 8: right-censored without entry time).</p></li>
 </ul></li>
 </ul></dd>
 
@@ -170,12 +173,18 @@ On request, <code>"eff_p"</code> and <code>"concordance"</code>; see
 <dd><p>Refused.
 See <a href="#sec-what-is-refused-and-why">What is refused, and why</a>.</p></dd>
 
+<dt><code>boot_n</code></dt>
+<dd><p>For the RMST and risk-difference columns of
+<code>svycoxph</code>, the largest number of refits of the jackknife; see
+<a href="#sec-rmst-and-risk-differences">RMST and risk differences</a>.</p></dd>
+
 
 </dl></div>
     <div class="section level2">
     <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
 
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>svyglm</code></td><td><code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm()</a></code></td><td>yes (design-based)</td><td>OR / IRR</td><td>-</td><td>classical (design-based)</td></tr><tr><td><code>svyolr</code></td><td><code><a href="https://rdrr.io/pkg/survey/man/svyolr.html" class="external-link">survey::svyolr()</a></code></td><td>per category (design-based)</td><td>OR (logit)</td><td>Thresholds</td><td>classical (design-based)</td></tr><tr><td><code>svycoxph</code></td><td><code><a href="https://rdrr.io/pkg/survey/man/svycoxph.html" class="external-link">survey::svycoxph()</a></code></td><td>no</td><td>HR</td><td>-</td><td>classical (design-based)</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>svyglm</code></td><td><code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm()</a></code></td><td>yes (design-based)</td><td>OR / IRR</td><td>-</td><td>classical (design-based)</td></tr><tr><td><code>svyolr</code></td><td><code><a href="https://rdrr.io/pkg/survey/man/svyolr.html" class="external-link">survey::svyolr()</a></code></td><td>per category (design-based)</td><td>OR (logit)</td><td>Thresholds</td><td>classical (design-based)</td></tr><tr><td><code>svycoxph</code></td><td><code><a href="https://rdrr.io/pkg/survey/man/svycoxph.html" class="external-link">survey::svycoxph()</a></code></td><td>RMST / risk diff</td><td>HR</td><td>-</td><td>classical (design-based)</td></tr></table><p>AME: whether the average-marginal-effects columns are available; for
+<code>svycoxph</code>, the RMST and risk-difference columns stand in their place.
 Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
 blocks of rows the class adds below its coefficients. vcov: the values
 of <code>vcov</code> the class accepts. The same rows are
@@ -189,7 +198,14 @@ returned by
 <p><strong>Coefficient rows.</strong> One row per coefficient, as for the matching
 model without a design: <code>svyglm</code> as <code>glm</code>, <code>svyolr</code> as <code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr()</a></code>
 (with its <code>Thresholds</code> block, <a href="table_regression_ordinal.html">table_regression_ordinal</a>), <code>svycoxph</code> as
-<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code> (<a href="table_regression_survival.html">table_regression_survival</a>).</p>
+<code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code> (<a href="table_regression_survival.html">table_regression_survival</a>). On a design without
+replicate weights, the current <code>survey</code> fits the loglog link when
+<code>svyolr()</code> is asked for <code>method = "cloglog"</code>: a warning says so, the table
+reports the model that was fitted, and <code>exponentiate = TRUE</code> is refused. On
+replicate weights, it estimates the replicates under the logit link whatever
+the model, and takes a column <code>w</code> of the data for their weights: in these
+two cases, the table estimates them again from the model that was fitted, one
+refit per replicate.</p>
 <p><strong>AME.</strong> The Horvitz-Thompson estimator: the mean unit-level effect
 weighted by the sampling weights of the analytic sample, with its
 variance from the delta method on the design vcov. It is tested on the
@@ -211,7 +227,36 @@ survey do not share one expression (a Cox fit carries
 <code>degf(design) - p + 1</code> although it has no intercept for the <code>+ 1</code> to
 cancel, so it ends one above the two other classes). The value is read
 off the object, and the note prints it. The interval uses the same
-distribution, and so do the average marginal effects.</p>
+distribution, and so do the average marginal effects. A fit whose
+design leaves no degree of freedom for its coefficients is refused.</p>
+<p>The linearized variance of a <code>svyolr</code> fit is computed with the second
+derivatives of its log-likelihood in closed form, and does not depend on
+the units of the predictors. That of <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> does: it is wrong for a
+predictor that takes large values, such as an income in francs.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="rmst-and-risk-differences">RMST and risk differences<a class="anchor" aria-label="anchor" href="#rmst-and-risk-differences"></a></h2>
+
+
+<p><a id="sec-rmst-and-risk-differences" style="scroll-margin-top: 5em"></a></p>
+<p>The columns of a <code>svycoxph</code> fit are those of a Cox model without a
+design (<a href="table_regression_survival.html">table_regression_survival</a>): the difference in restricted mean
+survival time over <code>[0, tau]</code> and in cumulative incidence at <code>at_time</code>,
+by g-computation, the curves averaged with the weights of the fit.</p>
+<p>Their variance is that of the design, by replication: the model is
+estimated and the curves are standardized again under each column of
+replicate weights. A replicate design brings its own. For the others,
+<code><a href="https://rdrr.io/pkg/survey/man/as.svrepdesign.html" class="external-link">survey::as.svrepdesign()</a></code> builds the jackknife that drops one primary
+sampling unit at a time (<code>JK1</code>, or <code>JKn</code> with strata). It takes one refit
+per unit, so a design with more than <code>boot_n</code> units is refused: raise
+<code>boot_n</code>, or fit the model on a replicate design. The
+note names the scheme and the number of replicates. The tests are Wald t
+at <code>survey::degf(design)</code> degrees of freedom.</p>
+<p>A calibrated, post-stratified or raked design is refused unless it is a
+replicate design, since each replicate has to be calibrated in turn:
+<code>survey::calibrate(survey::as.svrepdesign(design), ...)</code>, then the fit.
+Two-phase designs and designs with <code>pps</code> are refused, and so is a
+stratum with a single primary sampling unit.</p>
     </div>
     <div class="section level2">
     <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
@@ -252,10 +297,9 @@ like an answer. Put the models side by side with <code>nested = FALSE</code>,
 and test a term under the design with <code><a href="https://rdrr.io/pkg/survey/man/regTermTest.html" class="external-link">survey::regTermTest()</a></code>.</p></li>
 <li><p>The AME for <code>svycoxph</code>, on the same ground as for a Cox model
 without a design (<a href="table_regression_survival.html">table_regression_survival</a>).</p></li>
-<li><p>The <code>"rmst"</code> and <code>"risk_diff"</code> columns for <code>svycoxph</code>: their
-uncertainty comes from resampling subjects, which ignores the strata
-and clusters the design declares. Use <code><a href="https://rdrr.io/pkg/survey/man/svykm.html" class="external-link">survey::svykm()</a></code> for a
-marginal curve.</p></li>
+<li><p>The <code>"rmst"</code> and <code>"risk_diff"</code> columns of a <code>svycoxph</code> fit on a
+design whose replicate weights cannot be built; see
+<a href="#sec-rmst-and-risk-differences">RMST and risk differences</a>.</p></li>
 <li><p><code>standardized</code>.</p></li>
 </ul></div>
     <div class="section level2">

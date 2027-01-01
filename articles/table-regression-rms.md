@@ -849,8 +849,9 @@ A request the fit cannot honor is an explained error.
 - `"concordance"` in `show_fit_stats`, defined for
   [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) fits. The
   indexes of an rms fit are in `fit$stats`.
-- The RMST and risk-difference columns of a Cox model, and average
-  marginal effects for [`cph()`](https://rdrr.io/pkg/rms/man/cph.html).
+- Average marginal effects for
+  [`cph()`](https://rdrr.io/pkg/rms/man/cph.html), which has the RMST
+  and risk-difference columns instead.
 - `standardized`. Average marginal effects compare predictors on a
   common scale for [`lrm()`](https://rdrr.io/pkg/rms/man/lrm.html),
   [`ols()`](https://rdrr.io/pkg/rms/man/ols.html) and

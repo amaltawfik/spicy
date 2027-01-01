@@ -578,7 +578,7 @@ table_regression(sfit)
 #>  AIC               │ 342.0                             
 #>  BIC               │ 353.1                             
 #> 
-#> Note. Linear mixed-effects regression. Singular fit: the random-effect structure is at or near the boundary of the parameter space (a variance of 0, or a correlation of ±1); the Wald SE and CI of the variance components are omitted. Std. errors: classical (model-based). P-values and CIs: t distribution with Satterthwaite df. Random effects (REML): LR test vs linear regression, χ̄²(1) = 0.00, p = 1.000. CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression. Singular fit: the random-effect structure is at or near the boundary of the parameter space (a variance of 0, or a correlation at its limit); the Wald SE and CI of the variance components are omitted. Std. errors: classical (model-based). P-values and CIs: t distribution with Satterthwaite df. Random effects (REML): LR test vs linear regression, χ̄²(1) = 0.00, p = 1.000. CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 The chi-bar-squared test reads p = 1.000, the boundary case. The
@@ -715,14 +715,14 @@ table_regression(fit, re_scale = "variance", re_columns = "est")
 Where those SEs come from depends on the engine: `lmer` / `glmer` rows
 use the numerical Hessian of the deviance in the standard deviations and
 correlations (the cells fall back to NA when the fit is singular),
-`glmmTMB` its native Wald
-[`confint()`](https://rdrr.io/r/stats/confint.html), and
-[`nlme::lme`](https://rdrr.io/pkg/nlme/man/lme.html) its
-[`intervals()`](https://rdrr.io/pkg/nlme/man/intervals.html). The Wald
-interval of an `lmer` or `glmer` correlation (`ρ`) is built on atanh ρ
-and stays inside (−1, 1), as in `nlme`. Switching `re_scale` transports
-SE and CI between the SD and variance scales by the delta method
-(`SE(σ) = SE(σ²) / 2σ`), so the displayed values agree with
+`glmmTMB` rows the covariance of its parameters, and
+[`nlme::lme`](https://rdrr.io/pkg/nlme/man/lme.html) rows its
+[`intervals()`](https://rdrr.io/pkg/nlme/man/intervals.html), read from
+a covariance matrix that is computed again when that of nlme is
+imprecise. Whatever the engine, the Wald interval of a correlation (`ρ`)
+is built on atanh ρ and stays inside (−1, 1). Switching `re_scale`
+transports SE and CI between the SD and variance scales by the delta
+method (`SE(σ) = SE(σ²) / 2σ`), so the displayed values agree with
 [`VarCorr()`](https://rdrr.io/pkg/nlme/man/VarCorr.html) on either scale
 up to rounding.
 
@@ -923,7 +923,7 @@ table_regression(
 #>  AIC                    │ 9890.8                9884.6                
 #>  BIC                    │ 9916.2                9915.1                
 #> 
-#> Note. Linear mixed-effects regression models. Within-between: singular fit: the random-effect structure is at or near the boundary of the parameter space (a variance of 0, or a correlation of ±1); the Wald SE and CI of the variance components are omitted. Rows with missing values removed: 12. Std. errors: classical (model-based). P-values: t distribution with Satterthwaite df. Naive: random effects (REML): LR test vs linear regression, χ̄²(1) = 0.03, p = .431. Within-between: random effects (REML): LR test vs linear regression, χ̄²(1) = 0.00, p = 1.000. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression models. Within-between: singular fit: the random-effect structure is at or near the boundary of the parameter space (a variance of 0, or a correlation at its limit); the Wald SE and CI of the variance components are omitted. Rows with missing values removed: 12. Std. errors: classical (model-based). P-values: t distribution with Satterthwaite df. Naive: random effects (REML): LR test vs linear regression, χ̄²(1) = 0.03, p = .431. Within-between: random effects (REML): LR test vs linear regression, χ̄²(1) = 0.00, p = 1.000. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 Reading the table:
@@ -1068,10 +1068,8 @@ to 10⁻⁶. The same models fitted by `glmmTMB()` follow the same rule.
 An odds ratio answers “by what factor do the odds change”; the question
 a substantive reader more often asks is “by how many percentage points
 does the probability change”. The `"ame"` / `"ame_se"` / `"ame_ci"` /
-`"ame_p"` tokens of `show_columns` work for mixed-effects fits exactly
-as for `glm`, delegated to
-[`marginaleffects::avg_slopes()`](https://rdrr.io/pkg/marginaleffects/man/slopes.html),
-always on the **response scale**:
+`"ame_p"` tokens of `show_columns` work for mixed-effects fits as for
+`glm`, always on the **response scale**:
 
 - `glmer` binomial: **probability scale** (percentage points), not
   log-odds;
@@ -1118,28 +1116,36 @@ table_regression(afit, show_columns = c("b", "se", "p", "ame", "ame_p"))
 #> Note. Logistic mixed-effects regression. Std. errors: classical (Fisher information). P-values: normal distribution, large-sample approximation. Random effects (ML): LR test vs logistic regression, χ̄²(1) = 84.11, p < .001. AME of a continuous predictor: average slope (dY/dX). AME of a mixed model: averaged over the normal distribution of the random effects (Gauss-Hermite quadrature), with the variance parameters in the delta-method standard errors. AME = average marginal effect; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
-For a mixed model with a non-identity link, the AME averages the slopes
-of the conditional predictions: each observation is predicted with the
-estimated random effects of its groups. It is neither the effect for a
-typical group (random effects at zero) nor the population-averaged
-effect, which integrates over the distribution of the random effects. In
-a linear mixed model with random intercepts only, the three are equal.
+For a mixed model with a non-identity link, the AME is by default the
+population-averaged effect: each prediction is integrated over the
+distribution of the random effects, and the standard errors carry the
+uncertainty of the variance parameters. `ame_re = "conditional"` gives
+instead the AME with the estimated random effects of each group, and
+`ame_re = "zero"` the AME of a typical group, with the random effects at
+zero. The note of the table names the quantity. In a linear mixed model
+the population-averaged AME is the AME at zero, and with random
+intercepts only the three are equal. A `glmmTMB` fit with a
+zero-inflation, a hurdle, a truncated or ordered family, or a smooth
+keeps the conditional AME (see
+[`?table_regression_mixed`](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md)).
 
 Factor predictors are handled level-by-level: AME rows align under the
 same factor header (`cat: A (ref.) / B / C`), each level sharing a row
 with its `B` coefficient. For a factor level the AME is the average
 *discrete* change against the reference, not a derivative.
 
-Inference on the AME rows is Wald-z asymptotic (`df = Inf`), with the
-variance matrix of the coefficient rows: model-based by default, the
-cluster-robust one under a `CR*` `vcov`. That matches the B-row
-inference for `glmer` and `glmmTMB`, which are Wald-z themselves; it
-does *not* match the t-based B rows of `lmerTest` fits (Satterthwaite
-df), [`nlme::lme`](https://rdrr.io/pkg/nlme/man/lme.html) (containment
-df) or a `CR*` variance (Satterthwaite df). There the AME row keeps its
-large-sample z while the B row keeps its t, so under an identity link
-the same estimate can carry two different p-values in the same row.
-Treat the AME p as a large-sample approximation for those classes.
+The AME rows take the variance matrix of the coefficient rows,
+model-based by default, the cluster-robust one under a `CR*` `vcov`, and
+their reference distribution. Where the coefficients are tested by z, so
+is the AME: a `glmer` or `glmmTMB` fit, and an `lmer` fit without
+`lmerTest`. Elsewhere the AME is tested by t, on the degrees of freedom
+of its own contrast: the Satterthwaite df of `lmerTest` or of a `CR*`
+variance, the Kenward-Roger df under `vcov = "kenward-roger"`. An
+[`nlme::lme`](https://rdrr.io/pkg/nlme/man/lme.html) fit takes the
+smallest containment df among the coefficients of the terms that contain
+the predictor, and the note states that rule. In a linear model without
+interactions, the AME of a predictor is its coefficient and has the test
+of its B row.
 
 ## `glmmTMB`: beyond `lme4`
 
@@ -1147,10 +1153,12 @@ Treat the AME p as a large-sample approximation for those classes.
 bring two extra components. A zero-inflation (`ziformula =`) or
 dispersion (`dispformula =`) component renders as its own labeled block
 of rows, with a footer line stating what the component models and on
-which scale. The example uses the `Salamanders` count data. Sixty
-percent of these stream surveys count no salamanders, and the zeros
-cluster in mined sites (84% zero, against 38% elsewhere): some are
-ordinary sampling zeros, others sites that mining has rendered
+which scale. Random effects in one of these formulas have a block of
+their own, `Random effects, zero-inflation` or
+`Random effects, dispersion`. The example uses the `Salamanders` count
+data. Sixty percent of these stream surveys count no salamanders, and
+the zeros cluster in mined sites (84% zero, against 38% elsewhere): some
+are ordinary sampling zeros, others sites that mining has rendered
 uninhabitable. The `ziformula` models the probability of that structural
 absence separately from abundance where salamanders can occur:
 
@@ -1199,6 +1207,51 @@ structural absence (OR 0.18). Component blocks are covered in depth in
 [*Count and two-part regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression-counts.md);
 opt out with `show_components = FALSE`.
+
+A random-effect term can also have a structured covariance. Left
+unstructured, the ten days of `sleepstudy` would have 10 standard
+deviations and 45 correlations. A first-order autoregressive structure
+has two parameters: a standard deviation common to all the days, and the
+correlation ρ between two successive days, days that are *k* apart being
+correlated at ρ^(*k*). The table has one row for each, and the note
+names the structure:
+
+``` r
+
+daily <- transform(sleepstudy, day = factor(Days))
+afit <- glmmTMB::glmmTMB(
+  Reaction ~ Days + ar1(0 + day | Subject), data = daily
+)
+table_regression(afit)
+#> Linear mixed-effects regression: Reaction
+#> 
+#>  Variable                │    B      SE         95% CI         p   
+#> ─────────────────────────┼─────────────────────────────────────────
+#>  (Intercept)             │  253.85  11.07  [232.14, 275.55]  <.001 
+#>  Days                    │   10.45   1.50  [  7.52,  13.38]  <.001 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  Random effects:         │                                         
+#>    σ Subject day         │   46.08   5.62  [ 36.29,  58.52]   –    
+#>    ρ Subject day (AR(1)) │    0.88   0.04  [  0.73,   0.93]   –    
+#>    σ (Residual)          │   15.23   3.19  [ 10.11,  22.95]   –    
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n                       │  180                                    
+#>  Groups (Subject)        │   18                                    
+#>  R² (marginal)           │    0.28                                 
+#>  R² (conditional)        │    0.93                                 
+#>  AIC                     │ 1753.1                                  
+#>  BIC                     │ 1769.0                                  
+#> 
+#> Note. Linear mixed-effects regression. Std. errors: classical (Fisher information). P-values and CIs: normal distribution, large-sample approximation. Random effects (ML): LR test vs linear regression, χ̄²(2) = 157.23, p < .001. Random-effect covariance (Subject day): first-order autoregressive. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+```
+
+The deviations of a subject from the common trend are correlated at 0.88
+from one day to the next. The help page
+[`?table_regression_mixed`](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md)
+lists the rows of the other structures. `lme4` fits `ar1()`, `cs()`, and
+[`diag()`](https://rdrr.io/r/base/diag.html) terms too, from version
+2.0: their rows are the same, without a standard error, and
+`re_ci = "profile"` gives their intervals.
 
 ## `nlme::lme`
 
@@ -1480,8 +1533,9 @@ pkgdown_dark_gt(table_regression(fit, output = "gt"))
 
 In [`broom::tidy()`](https://broom.tidymodels.org) the
 variance-component rows are marked `estimate_type = "vc"` and their
-terms are prefixed `re::` (correlations carry a `::cor` suffix), so they
-filter cleanly:
+terms are prefixed `re::` (correlations carry a `::cor` suffix, after
+the name of the parameter for a structured covariance, as in
+`re::Subject::day::AR(1)::cor`), so they filter cleanly:
 
 ``` r
 

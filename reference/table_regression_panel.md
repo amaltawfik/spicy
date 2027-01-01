@@ -148,12 +148,17 @@ predict from (re-estimate it with `lean = FALSE`), and for an
 instrumental-variables `feols()` without exogenous regressor
 (`y ~ 1 | x ~ z`), whose endogenous regressors fixest's
 [`predict()`](https://rdrr.io/r/stats/predict.html) leaves out of a
-prediction on new data. Other `feols()` fits and a GLM without fixed
-effects have it. The AME of a factor in `i()` sits on the rows of its
-coefficients, against the reference `i()` gives them (`ref =`). A level
-of a factor in `i()`, or a numeric variable that `i()` enters as
-categories, with no coefficient row gets no AME, nor does a factor that
-`i()` enters only in an interaction.
+prediction on new data. So is that of a model with `l(x)`, `f(x)` or
+`d(x)` among its regressors, whose values depend on the other periods of
+the panel: compute the column in the data before the fit. Other
+`feols()` fits and a GLM without fixed effects have it. The AME of a
+factor in `i()` sits on the rows of its coefficients, against the
+reference `i()` gives them (`ref =`). A level of a factor in `i()`, or a
+numeric variable that `i()` enters as categories, with no coefficient
+row gets no AME, nor does a factor that `i()` enters only in an
+interaction. A variable with a slope in each group of a fixed effect
+(`| id[x]`) has none either: fixest absorbs these slopes, and its
+standard error would leave out their uncertainty.
 
 ## What the table shows
 
@@ -301,10 +306,15 @@ instruments in a two-part formula (`y ~ x | z`; `inst.method = "bvk"` or
   in the note, with a warning. A first-difference model on a panel with
   gaps in time is said to difference across the gaps.
 
+- An offset, which `plm()` leaves out of the fit, is not in the note,
+  and a warning says that it does not count.
+
 - The AME uses the variance matrix of the table. Under `"CR0"` to
   `"CR3"` it is tested on the Satterthwaite df of its own contrast, as
   each coefficient is on its own. It is refused for a model with
-  instruments.
+  instruments. A term that reads the panel, `lag(x)`, `diff(x)` or
+  `Between(x)`, is held at its values in the fit: the other predictors
+  have their AME, and `x` has none, with a warning.
 
 - Weights (`weights =`): a pooled model is the weighted
   [`lm()`](https://rdrr.io/r/stats/lm.html), with its R-squared and

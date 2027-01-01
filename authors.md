@@ -10,7 +10,7 @@
 Source:
 [`inst/CITATION`](https://github.com/amaltawfik/spicy/blob/main/inst/CITATION)
 
-Tawfik A (2026). *spicy: Publication-Ready Tables for Descriptive
+Tawfik A (2027). *spicy: Publication-Ready Tables for Descriptive
 Statistics and Regression Models*.
 [doi:10.32614/CRAN.package.spicy](https://doi.org/10.32614/CRAN.package.spicy).
 R package version 0.15.0, <https://CRAN.R-project.org/package=spicy>.
@@ -18,7 +18,7 @@ R package version 0.15.0, <https://CRAN.R-project.org/package=spicy>.
     @Manual{spicy,
       title = {spicy: Publication-Ready Tables for Descriptive Statistics and Regression Models},
       author = {Amal Tawfik},
-      year = {2026},
+      year = {2027},
       note = {R package version 0.15.0},
       url = {https://CRAN.R-project.org/package=spicy},
       doi = {10.32614/CRAN.package.spicy},

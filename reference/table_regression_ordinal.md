@@ -81,7 +81,10 @@ models:
 
 - `vcov`, `cluster`:
 
-  - `polr`, `clm`: `"classical"`, `"HC0"`, `"CR1"`.
+  - `polr`: `"classical"`, `"HC0"`, `"CR0"`, `"CR1"`.
+
+  - `clm`: `"classical"`, `"HC0"`, `"CR0"`, `"CR1"`; `"classical"` only
+    for the Aranda-Ordaz and log-gamma links.
 
   - `clmm`: `"classical"` only.
 
@@ -94,11 +97,14 @@ models:
 
   - `clmm`: `"wald"` only.
 
-  `"profile"` uses `confint.polr()` or `confint.clm()` for the predictor
-  coefficients. The thresholds, and the non-proportional and scale
-  effects of a `clm` fit, stay Wald, as the note says. Only the bounds
-  change: the estimate, SE, statistic and p-value remain Wald. A robust
-  `vcov` takes precedence: its Wald intervals are used, with a warning.
+  `"profile"` profiles the likelihood of the predictor coefficients, as
+  `confint.polr()` and `confint.clm()` do. The thresholds, and the
+  non-proportional and scale effects of a `clm` fit, stay Wald, as the
+  note says. Only the bounds change: the estimate, SE, statistic and
+  p-value remain Wald. A robust `vcov` takes precedence: its Wald
+  intervals are used, with a warning. So are those of a `clm` with an
+  Aranda-Ordaz or log-gamma link, which `confint.clm()` does not
+  profile.
 
 - `df`:
 
@@ -120,10 +126,10 @@ models:
   ratio. The CI endpoints are negated and swapped accordingly, and the
   note states the convention. On a row of `nominal =`, `exp(-B)` is the
   ratio of the cumulative hazards up to the cut-point of the row. Other
-  links (probit, cauchit, loglog) refuse it. A `clmm` fit with the
-  cloglog link and a single random intercept refuses it too: on the
-  current `ordinal`, `clmm()` fits such a model with the loglog link,
-  and the reverse.
+  links (probit, cauchit, loglog, Aranda-Ordaz, log-gamma) refuse it. A
+  `clmm` fit with the cloglog link and a single random intercept refuses
+  it too: on the current `ordinal`, `clmm()` fits such a model with the
+  loglog link, and the reverse.
 
 - `show_columns`:
 
@@ -176,8 +182,8 @@ The values for `glmmTMB` fits with the ordinal family are on
 |  |  |  |  |  |  |
 |----|----|----|----|----|----|
 | Class | Engine | AME | Exponentiate | Blocks | vcov |
-| `polr` | [`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html) | per category | OR (logit) | Thresholds | classical, HC0, CR1 |
-| `clm` | [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) | per category | OR (logit) | Thresholds; Non-proportional effects (nominal =); Scale effects (scale =) | classical, HC0, CR1 |
+| `polr` | [`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html) | per category | OR (logit) | Thresholds | classical, HC0, CR0, CR1 |
+| `clm` | [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) | per category | OR (logit) | Thresholds; Non-proportional effects (nominal =); Scale effects (scale =) | classical, HC0, CR0, CR1 (classical only for the Aranda-Ordaz and log-gamma links) |
 | `clmm` | [`ordinal::clmm()`](https://rdrr.io/pkg/ordinal/man/clmm.html) | no | OR (logit) | Thresholds; Random effects | classical |
 
 AME: whether the average-marginal-effects columns are available;
@@ -197,6 +203,11 @@ under the cloglog link (see [`exponentiate`](#par-exponentiate) below).
 **Thresholds.** The cut-points render as a `Thresholds` block, with B,
 SE, CI and p like the predictor rows (`show_thresholds`). They are
 reported on the log-odds scale and never exponentiated.
+
+**Link parameter.** A `clm` with an Aranda-Ordaz or log-gamma link
+estimates the parameter \\\lambda\\ of the link with the coefficients.
+The note gives it, with its standard error. The AME and its standard
+error count it too.
 
 **Non-proportional effects.** The terms of a `clm` fit given in
 `nominal =` render as a `Non-proportional effects` block, one
@@ -226,22 +237,26 @@ in
 
 ## Standard errors, degrees of freedom and intervals
 
-The coefficients and thresholds are tested by Wald z. `"HC0"` is the
-sandwich of the scores of the observations, without a small-sample
-factor. Cluster-robust variance is `"CR1"`, from
-[`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html):
-the CR0 sandwich scaled by \\G/(G-1)\\, `G` the number of clusters, the
-one cluster estimator of these classes; `"CR0"`, `"CR2"` and `"CR3"` are
-refused rather than mapped. The thresholds take their uncertainty from
-the same matrix, as do the scale and non-proportional rows of a `clm`. A
-`clm` with a threshold structure other than `"flexible"`, or an offset
-in its scale formula, takes `"classical"` only.
+The coefficients and thresholds are tested by Wald z. The standard
+errors of a `polr` fit come from the second derivatives of its
+log-likelihood in closed form, as in `clm()`, and do not depend on the
+units of the predictors. Those of
+[`summary()`](https://rdrr.io/r/base/summary.html) do: they are wrong
+for a predictor that takes large values, such as an income in francs.
+
+`"HC0"` is the sandwich of the scores of the observations, without a
+small-sample factor. `"CR0"` is the same sandwich with the scores summed
+by cluster, and `"CR1"` scales it by \\G/(G-1)\\, `G` the number of
+clusters. The thresholds take their uncertainty from the same matrix, as
+do the scale and non-proportional rows of a `clm`. A `clm` with an
+Aranda-Ordaz or log-gamma link, whose parameter is estimated with the
+coefficients, takes `"classical"` only.
 
 Hierarchical comparison (`nested = TRUE`). Nested `polr` or `clm` fits
 are compared by likelihood-ratio test, `c("lrt_change", "p_change")`;
-under `"HC0"` and `"CR1"` the change test is the Wald chi-square of the
-added coefficients on the robust matrix. See [Hierarchical (nested)
-model
+under `"HC0"`, `"CR0"` and `"CR1"` the change test is the Wald
+chi-square of the added coefficients on the robust matrix. See
+[Hierarchical (nested) model
 comparison](https://amaltawfik.github.io/spicy/reference/table_regression.html#sec-hierarchical-nested-model-comparison)
 in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
@@ -277,7 +292,8 @@ the note refits its null model with the link actually fitted.
   residual by its leverage, which is not defined for a model with
   several linear predictors.
 
-- `"CR0"`, `"CR1S"`, `"bootstrap"` and `"jackknife"`.
+- `"CR1S"`, the scaling of a linear regression, `"bootstrap"` and
+  `"jackknife"`.
 
 - A robust `vcov` for the cumulative-link mixed models.
 

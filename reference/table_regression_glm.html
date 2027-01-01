@@ -225,10 +225,7 @@ warning. See
 <li><p><em>Test of each term</em>: <code>"partial_chi2"</code>, <code>"partial_p"</code>.</p></li>
 <li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
 </ul></li>
-<li><p><code>flic</code>:</p><ul><li><p><em>Coefficient</em>: <code>"df"</code>.</p></li>
-<li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
-</ul></li>
-<li><p><code>flac</code>:</p><ul><li><p><em>Coefficient</em>: <code>"df"</code>.</p></li>
+<li><p><code>flic</code>, <code>flac</code>:</p><ul><li><p><em>Coefficient</em>: <code>"df"</code>.</p></li>
 <li><p><em>Marginal effects</em>: <code>"ame"</code>, <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>.</p></li>
 <li><p><em>Collinearity</em>: <code>"vif"</code>.</p></li>
 </ul></li>
@@ -265,7 +262,7 @@ in <code><a href="table_regression.html">table_regression()</a></code>.</p></dd>
     <div class="section level2">
     <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
 
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>glm</code></td><td><code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code></td><td>yes</td><td>OR / IRR / RR / MR / HR (link)</td><td>-</td><td>classical, HC0-HC5, CR0-CR3, bootstrap, jackknife</td></tr><tr><td><code>negbin</code></td><td><code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code></td><td>yes</td><td>IRR</td><td>-</td><td>classical, HC0-HC5, CR0-CR3, bootstrap, jackknife</td></tr><tr><td><code>brglmFit</code></td><td><code>stats::glm(method = brglm2::brglmFit)</code></td><td>yes</td><td>OR / IRR / RR / MR / HR (link)</td><td>-</td><td>classical</td></tr><tr><td><code>logistf</code></td><td><code><a href="https://rdrr.io/pkg/logistf/man/logistf.html" class="external-link">logistf::logistf()</a></code></td><td>yes</td><td>OR</td><td>-</td><td>classical</td></tr><tr><td><code>flic</code></td><td><code><a href="https://rdrr.io/pkg/logistf/man/flic.html" class="external-link">logistf::flic()</a></code></td><td>no</td><td>OR</td><td>-</td><td>classical</td></tr><tr><td><code>flac</code></td><td><code><a href="https://rdrr.io/pkg/logistf/man/flac.html" class="external-link">logistf::flac()</a></code></td><td>yes</td><td>OR</td><td>-</td><td>classical</td></tr><tr><td><code>glmrob</code></td><td><code><a href="https://rdrr.io/pkg/robustbase/man/glmrob.html" class="external-link">robustbase::glmrob()</a></code></td><td>yes (no for the BY and WBY methods)</td><td>OR / IRR / MR (link)</td><td>-</td><td>classical</td></tr><tr><td><code>Glm</code></td><td><code><a href="https://rdrr.io/pkg/rms/man/Glm.html" class="external-link">rms::Glm()</a></code></td><td>yes</td><td>link-dependent</td><td>-</td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td><code>lrm</code></td><td><code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm()</a></code></td><td>yes (per category for an ordinal outcome)</td><td>OR</td><td>Thresholds (ordinal outcome)</td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>glm</code></td><td><code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code></td><td>yes</td><td>OR / IRR / RR / MR / HR (link)</td><td>-</td><td>classical, HC0-HC5, CR0-CR3, bootstrap, jackknife</td></tr><tr><td><code>negbin</code></td><td><code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code></td><td>yes</td><td>IRR</td><td>-</td><td>classical, HC0-HC5, CR0-CR3, bootstrap, jackknife</td></tr><tr><td><code>brglmFit</code></td><td><code>stats::glm(method = brglm2::brglmFit)</code></td><td>yes</td><td>OR / IRR / RR / MR / HR (link)</td><td>-</td><td>classical</td></tr><tr><td><code>logistf</code></td><td><code><a href="https://rdrr.io/pkg/logistf/man/logistf.html" class="external-link">logistf::logistf()</a></code></td><td>yes</td><td>OR</td><td>-</td><td>classical</td></tr><tr><td><code>flic</code></td><td><code><a href="https://rdrr.io/pkg/logistf/man/flic.html" class="external-link">logistf::flic()</a></code></td><td>yes</td><td>OR</td><td>-</td><td>classical</td></tr><tr><td><code>flac</code></td><td><code><a href="https://rdrr.io/pkg/logistf/man/flac.html" class="external-link">logistf::flac()</a></code></td><td>yes</td><td>OR</td><td>-</td><td>classical</td></tr><tr><td><code>glmrob</code></td><td><code><a href="https://rdrr.io/pkg/robustbase/man/glmrob.html" class="external-link">robustbase::glmrob()</a></code></td><td>yes (no for the BY and WBY methods)</td><td>OR / IRR / MR (link)</td><td>-</td><td>classical</td></tr><tr><td><code>Glm</code></td><td><code><a href="https://rdrr.io/pkg/rms/man/Glm.html" class="external-link">rms::Glm()</a></code></td><td>yes</td><td>link-dependent</td><td>-</td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td><code>lrm</code></td><td><code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm()</a></code></td><td>yes (per category for an ordinal outcome)</td><td>OR</td><td>Thresholds (ordinal outcome)</td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
 Exponentiate: what <code>exponentiate = TRUE</code> gives, by link. Blocks: the
 labeled blocks of rows the class adds below its coefficients. vcov: the
 values of <code>vcov</code> the class accepts. The same rows are returned by
@@ -338,10 +335,15 @@ the AME under <code>"CR1"</code> on z, as Stata's <code>margins</code> does afte
 profile tests of <code>logistf</code> below.</p>
 <p><code>"CR1S"</code> is refused: Stata's ML commands use a different convention
 (<code>G/(G-1)</code> scaling, z), so the label would not match Stata output here.
-<code>vcov = "CR1", df = Inf</code> gives that convention. For <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb</a></code>, the
-sandwich holds theta at its estimate, so robust standard errors can
-differ by a few percent from software that includes the score of theta.
-The bootstrap and the jackknife hold theta at its full-sample estimate
+<code>vcov = "CR1", df = Inf</code> gives that convention.</p>
+<p>For <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code> and <code>mgcv::gam(family = nb())</code>, the robust variance
+is that of the generalized linear model: theta is held at its estimate
+and the bread is the expected information, as for any <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>. A
+<code>glmmTMB()</code> negative binomial model takes the sandwich of all its
+parameters, dispersion included, with the observed information. The two
+agree in large samples when the mean is correctly specified, and can
+differ by a few percent in a given sample. The bootstrap and the
+jackknife of a <code>glm.nb()</code> fit hold theta at its full-sample estimate
 too. Stata's <code>nbreg, vce(bootstrap)</code> re-estimates it per replicate, so
 the two conventions differ slightly.</p>
 <p>For the marginal effects of a <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> under a clustered variance, see
@@ -387,11 +389,12 @@ fit, or of <code>logistf(flic = TRUE)</code>, are those of the Firth fit, row fo
 row. Its intercept has the standard error of the information at the
 corrected predictions (Puhr et al. 2017, section 2) and is tested by Wald
 on it: its standard error and p-value differ from those <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of
-the fit prints. A <code>flic()</code> fit has no AME, since the covariance of its
-intercept with the slopes is not known (section 5). It is refused when
-its mean predicted probability is not the proportion observed, as with
-<code>flic()</code> and an offset, or with <code>logistf(flic = TRUE)</code> and case weights
-(logistf 1.26.1). <code>"partial_chi2"</code> is the penalized likelihood-ratio test
+the fit prints. A <code>flic()</code> fit is refused when its mean predicted
+probability is not the proportion observed, as with <code>flic()</code> and an
+offset, or with <code>logistf(flic = TRUE)</code> and case weights
+(logistf 1.26.1). A FLIC or FLAC fit of a formula without an intercept is
+refused too. <code>flac()</code> leaves an offset out of the fit it returns, and a
+warning says so. <code>"partial_chi2"</code> is the penalized likelihood-ratio test
 of each term (<code><a href="https://rdrr.io/pkg/logistf/man/logistftest.html" class="external-link">logistf::logistftest()</a></code>, as <code><a href="https://rdrr.io/r/stats/add1.html" class="external-link">drop1()</a></code>): Type II tests a
 term in the model without its interactions, Type III with them kept,
 factors coded to sum to zero. A <code>flic()</code> or <code>flac()</code> fit has no
@@ -413,6 +416,15 @@ those of the same <code><a href="https://rdrr.io/r/stats/glm.html" class="extern
 <code>standardized = "refit"</code> refits with the same <code>type</code>.</p>
 <p>Under Firth's penalty the predicted probabilities are biased toward
 0.5, and so is the AME: the note says so. FLIC and FLAC correct them.
+A <code>flic()</code> fit does not give the covariance of its intercept with its
+slopes (Puhr et al. 2017, section 5): the standard errors of its AME take
+the one of a maximum-likelihood logistic regression, at the corrected
+predictions. The variance of the intercept that goes with it follows from
+the one of the slopes of the Firth fit, and is not the square of the
+standard error shown for the intercept. With about ten events or fewer,
+the interval of the AME of a FLIC or FLAC fit contains the true value less
+often than its level says: for a continuous predictor, 89 to 92% of the
+time in simulations at the 95% level, against 94% for the Firth fit.
 Firth (1993) and Heinze &amp; Schemper (2002) give the method.</p>
     </div>
     <div class="section level2">
@@ -448,9 +460,11 @@ with an estimated dispersion, <code>"CR0"</code> is that of its <code>glm</code>
 <code>robcov()</code> alone does not give. That sandwich has no small-sample factor,
 so it is requested as <code>"CR0"</code>, and the other <code>CR*</code> tokens are refused
 rather than mapped. A fit already passed through <code>robcov()</code> or
-<code>bootcov()</code> keeps its variance, which the note names. For a weighted
-<code>lrm</code>, the variance <code>robcov()</code> gave leaves the weights out, and a warning
-says so. A sequence that holds an <code>lrm</code> fit estimated with <code>penalty =</code> is
+<code>bootcov()</code> keeps its variance, which the note names. A warning says
+what is wrong with that variance. <code>robcov()</code> leaves out the weights of an
+<code>lrm</code>, <code>bootcov()</code> those of an <code>lrm</code> or a <code>Glm</code>. For a <code>Glm</code> with an
+estimated dispersion, <code>robcov()</code> takes two different values for it. A <code>Glm</code> whose offset was given as the <code>offset</code> argument is
+fitted without it by <span class="pkg">rms</span>, and a warning says so. A sequence that holds an <code>lrm</code> fit estimated with <code>penalty =</code> is
 rendered side by side, without change statistics and with a warning: the
 likelihood-ratio test is not valid for penalized estimates.</p>
 <p>An <code>lrm</code> fit with more than two outcome levels is a proportional-odds

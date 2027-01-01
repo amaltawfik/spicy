@@ -188,13 +188,7 @@ the values they take for generalized linear models are listed below.
 
     - *Collinearity*: `"vif"`.
 
-  - `flic`:
-
-    - *Coefficient*: `"df"`.
-
-    - *Collinearity*: `"vif"`.
-
-  - `flac`:
+  - `flic`, `flac`:
 
     - *Coefficient*: `"df"`.
 
@@ -269,7 +263,7 @@ the values they take for generalized linear models are listed below.
 | `negbin` | [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) | yes | IRR | \- | classical, HC0-HC5, CR0-CR3, bootstrap, jackknife |
 | `brglmFit` | `stats::glm(method = brglm2::brglmFit)` | yes | OR / IRR / RR / MR / HR (link) | \- | classical |
 | `logistf` | [`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html) | yes | OR | \- | classical |
-| `flic` | [`logistf::flic()`](https://rdrr.io/pkg/logistf/man/flic.html) | no | OR | \- | classical |
+| `flic` | [`logistf::flic()`](https://rdrr.io/pkg/logistf/man/flic.html) | yes | OR | \- | classical |
 | `flac` | [`logistf::flac()`](https://rdrr.io/pkg/logistf/man/flac.html) | yes | OR | \- | classical |
 | `glmrob` | [`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html) | yes (no for the BY and WBY methods) | OR / IRR / MR (link) | \- | classical |
 | `Glm` | [`rms::Glm()`](https://rdrr.io/pkg/rms/man/Glm.html) | yes | link-dependent | \- | classical, CR0 (classical only without x = TRUE, y = TRUE) |
@@ -371,13 +365,19 @@ profile tests of `logistf` below.
 
 `"CR1S"` is refused: Stata's ML commands use a different convention
 (`G/(G-1)` scaling, z), so the label would not match Stata output here.
-`vcov = "CR1", df = Inf` gives that convention. For
-[`MASS::glm.nb`](https://rdrr.io/pkg/MASS/man/glm.nb.html), the sandwich
-holds theta at its estimate, so robust standard errors can differ by a
-few percent from software that includes the score of theta. The
-bootstrap and the jackknife hold theta at its full-sample estimate too.
-Stata's `nbreg, vce(bootstrap)` re-estimates it per replicate, so the
-two conventions differ slightly.
+`vcov = "CR1", df = Inf` gives that convention.
+
+For [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) and
+`mgcv::gam(family = nb())`, the robust variance is that of the
+generalized linear model: theta is held at its estimate and the bread is
+the expected information, as for any
+[`glm()`](https://rdrr.io/r/stats/glm.html). A `glmmTMB()` negative
+binomial model takes the sandwich of all its parameters, dispersion
+included, with the observed information. The two agree in large samples
+when the mean is correctly specified, and can differ by a few percent in
+a given sample. The bootstrap and the jackknife of a `glm.nb()` fit hold
+theta at its full-sample estimate too. Stata's `nbreg, vce(bootstrap)`
+re-estimates it per replicate, so the two conventions differ slightly.
 
 For the marginal effects of a
 [`glm()`](https://rdrr.io/r/stats/glm.html) under a clustered variance,
@@ -425,12 +425,13 @@ those of the Firth fit, row for row. Its intercept has the standard
 error of the information at the corrected predictions (Puhr et al. 2017,
 section 2) and is tested by Wald on it: its standard error and p-value
 differ from those [`summary()`](https://rdrr.io/r/base/summary.html) of
-the fit prints. A `flic()` fit has no AME, since the covariance of its
-intercept with the slopes is not known (section 5). It is refused when
-its mean predicted probability is not the proportion observed, as with
-`flic()` and an offset, or with `logistf(flic = TRUE)` and case weights
-(logistf 1.26.1). `"partial_chi2"` is the penalized likelihood-ratio
-test of each term
+the fit prints. A `flic()` fit is refused when its mean predicted
+probability is not the proportion observed, as with `flic()` and an
+offset, or with `logistf(flic = TRUE)` and case weights (logistf
+1.26.1). A FLIC or FLAC fit of a formula without an intercept is refused
+too. `flac()` leaves an offset out of the fit it returns, and a warning
+says so. `"partial_chi2"` is the penalized likelihood-ratio test of each
+term
 ([`logistf::logistftest()`](https://rdrr.io/pkg/logistf/man/logistftest.html),
 as [`drop1()`](https://rdrr.io/r/stats/add1.html)): Type II tests a term
 in the model without its interactions, Type III with them kept, factors
@@ -454,8 +455,18 @@ estimated (`"partial_f"`, `"f_change"`) are those of the same
 by `z`. `standardized = "refit"` refits with the same `type`.
 
 Under Firth's penalty the predicted probabilities are biased toward 0.5,
-and so is the AME: the note says so. FLIC and FLAC correct them. Firth
-(1993) and Heinze & Schemper (2002) give the method.
+and so is the AME: the note says so. FLIC and FLAC correct them. A
+`flic()` fit does not give the covariance of its intercept with its
+slopes (Puhr et al. 2017, section 5): the standard errors of its AME
+take the one of a maximum-likelihood logistic regression, at the
+corrected predictions. The variance of the intercept that goes with it
+follows from the one of the slopes of the Firth fit, and is not the
+square of the standard error shown for the intercept. With about ten
+events or fewer, the interval of the AME of a FLIC or FLAC fit contains
+the true value less often than its level says: for a continuous
+predictor, 89 to 92% of the time in simulations at the 95% level,
+against 94% for the Firth fit. Firth (1993) and Heinze & Schemper (2002)
+give the method.
 
 ## Robust regression
 
@@ -496,11 +507,14 @@ its `glm` twin, which `robcov()` alone does not give. That sandwich has
 no small-sample factor, so it is requested as `"CR0"`, and the other
 `CR*` tokens are refused rather than mapped. A fit already passed
 through `robcov()` or `bootcov()` keeps its variance, which the note
-names. For a weighted `lrm`, the variance `robcov()` gave leaves the
-weights out, and a warning says so. A sequence that holds an `lrm` fit
-estimated with `penalty =` is rendered side by side, without change
-statistics and with a warning: the likelihood-ratio test is not valid
-for penalized estimates.
+names. A warning says what is wrong with that variance. `robcov()`
+leaves out the weights of an `lrm`, `bootcov()` those of an `lrm` or a
+`Glm`. For a `Glm` with an estimated dispersion, `robcov()` takes two
+different values for it. A `Glm` whose offset was given as the `offset`
+argument is fitted without it by rms, and a warning says so. A sequence
+that holds an `lrm` fit estimated with `penalty =` is rendered side by
+side, without change statistics and with a warning: the likelihood-ratio
+test is not valid for penalized estimates.
 
 An `lrm` fit with more than two outcome levels is a proportional-odds
 model. Its `Thresholds` block and its AME per category are described on

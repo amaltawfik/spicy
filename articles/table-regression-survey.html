@@ -926,7 +926,8 @@ that says the same.</li>
 tokens. The exception is <code>"aic"</code> for <code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">svyglm()</a></code>,
 the design-based criterion of the previous sections.</li>
 <li>The AME columns of a <code><a href="https://rdrr.io/pkg/survey/man/svycoxph.html" class="external-link">svycoxph()</a></code> model, as for any Cox
-model.</li>
+model. The RMST and risk-difference columns of the next section replace
+them.</li>
 <li>
 <code>nested = TRUE</code> and the term-level test columns. The
 tests exist in survey, <code><a href="https://rdrr.io/pkg/survey/man/regTermTest.html" class="external-link">regTermTest()</a></code> and
@@ -938,10 +939,6 @@ compare predictors on a common scale here.</li>
 <li>
 <code>ci_method = "profile"</code>, which needs a likelihood to
 profile.</li>
-<li>The RMST and risk-difference columns of a Cox model. Their
-uncertainty comes from resampling subjects, which ignores the strata and
-the clusters of the design. <code><a href="https://rdrr.io/pkg/survey/man/svykm.html" class="external-link">survey::svykm()</a></code> gives a
-marginal survival curve under the design.</li>
 <li>
 <code><a href="../reference/table_regression_uv.html">table_regression_uv()</a></code> on a design object. Fit each
 model with <code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">svyglm()</a></code> and pass the fits to
@@ -953,22 +950,64 @@ model with <code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="ext
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> `vcov = "HC3"` is not available for `svyglm` models.</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> The fit's own design-based (Taylor / replicate) variance is already the robust variance for the declared design.</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> To account for clustering, declare it in the design: survey::svydesign(ids = ~cluster, ...), then refit.</span></span></code></pre></div>
-<p>The refusal of the RMST and risk-difference columns rests on a
-measurement. On simulated data, over five designs and three seeds, a
-bootstrap of the rows gave a contrast between clusters a standard error
-too small by a factor of 1.5 to 6, depending on the number and the size
-of the clusters (about 3 for 30 clusters of 25 units with a moderate
-intra-cluster correlation). A contrast within clusters came out about
-right, and so did a design without intra-cluster correlation. The ratios
-are the same for the Cox coefficients themselves: this is the ordinary
-design effect, carried onto the RMST and the risk difference.</p>
+</div>
+<div class="section level2">
+<h2 id="rmst-and-risk-differences-of-a-cox-model">RMST and risk differences of a Cox model<a class="anchor" aria-label="anchor" href="#rmst-and-risk-differences-of-a-cox-model"></a>
+</h2>
+<p>A <code><a href="https://rdrr.io/pkg/survey/man/svycoxph.html" class="external-link">svycoxph()</a></code> model has the RMST and risk-difference
+columns of a Cox model without a design. The survival curves are
+averaged with the weights, and the variance comes from replicate
+weights: those of the design if it has any, otherwise the jackknife that
+drops one primary sampling unit at a time. The rats of
+<code><a href="https://rdrr.io/pkg/survival/man/rats.html" class="external-link">survival::rats</a></code> come by litters of three, one treated and
+two controls:</p>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">rats_design</span> <span class="op">&lt;-</span> <span class="fu">survey</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/svydesign.html" class="external-link">svydesign</a></span><span class="op">(</span></span>
+<span>  ids <span class="op">=</span> <span class="op">~</span><span class="va">litter</span>,</span>
+<span>  weights <span class="op">=</span> <span class="op">~</span><span class="fl">1</span>,</span>
+<span>  data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/rats.html" class="external-link">rats</a></span>, <span class="va">sex</span> <span class="op">==</span> <span class="st">"f"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">rats_cox</span> <span class="op">&lt;-</span> <span class="fu">survey</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/svycoxph.html" class="external-link">svycoxph</a></span><span class="op">(</span></span>
+<span>  <span class="fu">survival</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">rx</span>,</span>
+<span>  design <span class="op">=</span> <span class="va">rats_design</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
+<span>  <span class="va">rats_cox</span>,</span>
+<span>  show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"rmst"</span>, <span class="st">"rmst_ci"</span>, <span class="st">"rmst_p"</span><span class="op">)</span>,</span>
+<span>  tau <span class="op">=</span> <span class="fl">90</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Survey-weighted Cox proportional hazards regression: Surv(time, status)</span></span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  Variable   <span style="color: #9E9E9E;">│</span>   B     dRMST (90)      95% CI       p   </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">────────────┼──────────────────────────────────────────</span></span></span>
+<span><span class="co">#&gt;  rx         <span style="color: #9E9E9E;">│</span>   0.90       -5.19  [-9.94, -0.43]  .033 </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
+<span><span class="co">#&gt;  n          <span style="color: #9E9E9E;">│</span> 150                                      </span></span>
+<span><span class="co">#&gt;  Weighted n <span style="color: #9E9E9E;">│</span> 150                                      </span></span>
+<span><span class="co">#&gt;  Events     <span style="color: #9E9E9E;">│</span>  40                                      </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted Cox proportional hazards regression. Design: cluster (litter), 50 PSUs; 49 residual degrees of freedom. Concordance C = 0.59 (SE = 0.04). Std. errors: design-based (Taylor linearization). dRMST = difference in restricted mean survival time over [0, 90]; adjusted by g-computation from the fitted model, SEs from replicate weights of the survey design (JK1, 50 replicates). CI = confidence interval.</span></span></span></code></pre></div>
+<p>The jackknife refits the model once per primary sampling unit. A
+design with more than <code>boot_n</code> of them, 1000 by default, is
+refused: raise <code>boot_n</code>, or fit the model on a replicate
+design. A calibrated design is refused: replicate it first, with
+<code><a href="https://rdrr.io/pkg/survey/man/as.svrepdesign.html" class="external-link">survey::as.svrepdesign()</a></code>, then calibrate it and refit.</p>
+<p>The bootstrap of the rows that serves a <code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph()</a></code> fit
+would not do here. On simulated data, over five designs and three seeds,
+it gave a contrast between clusters a standard error too small by a
+factor of 1.5 to 6, depending on the number and the size of the clusters
+(about 3 for 30 clusters of 25 units with a moderate intra-cluster
+correlation). A contrast within clusters came out about right, and so
+did a design without intra-cluster correlation. The ratios are the same
+for the Cox coefficients themselves: this is the ordinary design effect,
+carried onto the RMST and the risk difference.</p>
 </div>
 <div class="section level2">
 <h2 id="presentation-ready-output">Presentation-ready output<a class="anchor" aria-label="anchor" href="#presentation-ready-output"></a>
 </h2>
 <p>Everything above renders through the rich output engines. The
 comparison of the two NHANES models as a <code>gt</code> table:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pkgdown_dark_gt</span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"Age, sex"</span> <span class="op">=</span> <span class="va">fit0</span>, <span class="st">"+ race"</span> <span class="op">=</span> <span class="va">fit</span><span class="op">)</span>,</span>
@@ -977,23 +1016,23 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
 <span>    output <span class="op">=</span> <span class="st">"gt"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-RtmpubKYUP-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-RtmpubKYUP-1 table {
+<div id="spicy-gt-RtmpF9laCF-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpF9laCF-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-RtmpubKYUP-1 thead, #spicy-gt-RtmpubKYUP-1 tbody, #spicy-gt-RtmpubKYUP-1 tfoot, #spicy-gt-RtmpubKYUP-1 tr, #spicy-gt-RtmpubKYUP-1 td, #spicy-gt-RtmpubKYUP-1 th {
+#spicy-gt-RtmpF9laCF-1 thead, #spicy-gt-RtmpF9laCF-1 tbody, #spicy-gt-RtmpF9laCF-1 tfoot, #spicy-gt-RtmpF9laCF-1 tr, #spicy-gt-RtmpF9laCF-1 td, #spicy-gt-RtmpF9laCF-1 th {
   border-style: none;
 }
 
-#spicy-gt-RtmpubKYUP-1 p {
+#spicy-gt-RtmpF9laCF-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_table {
+#spicy-gt-RtmpF9laCF-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1019,12 +1058,12 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_caption {
+#spicy-gt-RtmpF9laCF-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_title {
+#spicy-gt-RtmpF9laCF-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -1036,7 +1075,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-bottom-width: 0;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_subtitle {
+#spicy-gt-RtmpF9laCF-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1048,7 +1087,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-top-width: 0;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_heading {
+#spicy-gt-RtmpF9laCF-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1060,13 +1099,13 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_bottom_border {
+#spicy-gt-RtmpF9laCF-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_col_headings {
+#spicy-gt-RtmpF9laCF-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1081,7 +1120,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_col_heading {
+#spicy-gt-RtmpF9laCF-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1101,7 +1140,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpF9laCF-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1113,15 +1152,15 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   padding-right: 4px;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpF9laCF-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpF9laCF-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_column_spanner {
+#spicy-gt-RtmpF9laCF-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -1133,11 +1172,11 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   width: 100%;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_spanner_row {
+#spicy-gt-RtmpF9laCF-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_group_heading {
+#spicy-gt-RtmpF9laCF-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1163,7 +1202,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   text-align: left;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_empty_group_heading {
+#spicy-gt-RtmpF9laCF-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1178,15 +1217,15 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   vertical-align: middle;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpF9laCF-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpF9laCF-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_row {
+#spicy-gt-RtmpF9laCF-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1205,7 +1244,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_stub {
+#spicy-gt-RtmpF9laCF-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1218,7 +1257,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_stub_row_group {
+#spicy-gt-RtmpF9laCF-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1232,15 +1271,15 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   vertical-align: top;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_row_group_first td {
+#spicy-gt-RtmpF9laCF-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_row_group_first th {
+#spicy-gt-RtmpF9laCF-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_summary_row {
+#spicy-gt-RtmpF9laCF-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1250,16 +1289,16 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_first_summary_row {
+#spicy-gt-RtmpF9laCF-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpF9laCF-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_last_summary_row {
+#spicy-gt-RtmpF9laCF-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1269,7 +1308,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_grand_summary_row {
+#spicy-gt-RtmpF9laCF-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1279,7 +1318,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpF9laCF-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1289,7 +1328,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpF9laCF-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1299,11 +1338,11 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_striped {
+#spicy-gt-RtmpF9laCF-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_table_body {
+#spicy-gt-RtmpF9laCF-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1312,7 +1351,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_footnotes {
+#spicy-gt-RtmpF9laCF-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1326,7 +1365,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_footnote {
+#spicy-gt-RtmpF9laCF-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1335,7 +1374,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_sourcenotes {
+#spicy-gt-RtmpF9laCF-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1349,7 +1388,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_sourcenote {
+#spicy-gt-RtmpF9laCF-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1357,112 +1396,112 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_left {
+#spicy-gt-RtmpF9laCF-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_center {
+#spicy-gt-RtmpF9laCF-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_right {
+#spicy-gt-RtmpF9laCF-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_font_normal {
+#spicy-gt-RtmpF9laCF-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_font_bold {
+#spicy-gt-RtmpF9laCF-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_font_italic {
+#spicy-gt-RtmpF9laCF-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_super {
+#spicy-gt-RtmpF9laCF-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_footnote_marks {
+#spicy-gt-RtmpF9laCF-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_asterisk {
+#spicy-gt-RtmpF9laCF-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_indent_1 {
+#spicy-gt-RtmpF9laCF-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_indent_2 {
+#spicy-gt-RtmpF9laCF-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_indent_3 {
+#spicy-gt-RtmpF9laCF-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_indent_4 {
+#spicy-gt-RtmpF9laCF-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_indent_5 {
+#spicy-gt-RtmpF9laCF-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-RtmpubKYUP-1 .katex-display {
+#spicy-gt-RtmpF9laCF-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-RtmpubKYUP-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpF9laCF-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_sourcenote {
+#spicy-gt-RtmpF9laCF-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_sourcenote {
+#spicy-gt-RtmpF9laCF-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpF9laCF-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpF9laCF-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpubKYUP-1 .gt_spanner_row {
+#spicy-gt-RtmpF9laCF-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpF9laCF-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_col_heading {
+#spicy-gt-RtmpF9laCF-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpF9laCF-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_column_spanner {
+#spicy-gt-RtmpF9laCF-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-RtmpubKYUP-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpF9laCF-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1471,12 +1510,12 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpubKYUP-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpF9laCF-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-RtmpubKYUP-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpF9laCF-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 

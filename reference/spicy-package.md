@@ -352,11 +352,10 @@ parent class plus a leaf class describing the specific cause:
 
   - `spicy_empty_table`:
     [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
-    has no row to show for a model: it has no coefficient, every
-    requested row block is switched off, or no coefficient row is left
-    once `keep`, `drop` or `show_intercept = FALSE` have chosen the rows
-    (for a panel of `layout = "stacked"`, or for every model of the
-    table);
+    has no row to show for a model: no coefficient was found in it,
+    every row block is switched off, or no coefficient row is left once
+    `keep`, `drop` or `show_intercept = FALSE` have chosen the rows (for
+    a panel of `layout = "stacked"`, or for every model of the table);
     [`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md)
     received a table without rows.
 
@@ -549,9 +548,12 @@ parent class plus a leaf class describing the specific cause:
 
   - `spicy_nonconvergence`: signaled together with `spicy_caveat` when
     the fitted object records that its optimizer did not converge, for
-    any class whose object keeps such a verdict. The table still shows
-    the numbers the model object holds, and a footer note says what they
-    are worth.
+    any class whose object keeps such a verdict, or when the optimizer
+    stopped before the maximum of the likelihood without saying so. The
+    table still shows the numbers the model object holds, and a footer
+    note says what they are worth. Signaled together with
+    `spicy_undefined_stat` when the estimates have no standard error at
+    that point.
 
   - `spicy_ignored_subset`: signaled together with `spicy_caveat` when
     the fitting function ignored the `subset` of the call (logistf, and

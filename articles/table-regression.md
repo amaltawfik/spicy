@@ -459,7 +459,7 @@ Reading conventions:
 - Placing `"ame"` after `"p"` keeps the attribution of each p-value
   unambiguous: the B-block (`B / SE / p`) is closed before the AME-block
   opens.
-- For non-linear models the AME is reported on the **response scale**,
+- For nonlinear models the AME is reported on the **response scale**,
   not the link scale. The [*Generalized linear
   models*](#generalized-linear-models-glm) section below works out a
   logistic-regression example.
@@ -2177,11 +2177,11 @@ broom::tidy(out)
 #> #   factor_term <chr>, factor_level <chr>, partial_type <chr>,
 #> #   exponentiated <lgl>
 broom::glance(out)
-#> # A tibble: 1 × 46
+#> # A tibble: 1 × 47
 #>   model_id outcome       nobs weighted_nobs r.squared adj.r.squared omega2 sigma
 #>   <chr>    <chr>        <int>         <dbl>     <dbl>         <dbl>  <dbl> <dbl>
 #> 1 M1       wellbeing_s…  1175            NA    0.0190        0.0165 0.0165  15.5
-#> # ℹ 38 more variables: rmse <dbl>, f2 <dbl>, AIC <dbl>, AICc <dbl>, BIC <dbl>,
+#> # ℹ 39 more variables: rmse <dbl>, f2 <dbl>, AIC <dbl>, AICc <dbl>, BIC <dbl>,
 #> #   deviance <dbl>, df.residual <dbl>, logLik <dbl>, concordance <dbl>,
 #> #   std.error.concordance <dbl>, nevent <dbl>, r.squared.robust <dbl>,
 #> #   adj.r.squared.robust <dbl>, pseudo.r.squared.mcfadden <dbl>,

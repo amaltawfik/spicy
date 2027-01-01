@@ -536,9 +536,9 @@ Students cluster in labs, cohorts, mentor groups. `vcov = "CR1"` covers
 **both components with one estimator**,
 [`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html)
 on the full score matrix, so the count and zero rows shift together. It
-is the one cluster estimator `vcovCL()` computes here, the CR0 sandwich
-scaled by G/(G − 1) for G clusters, so `"CR0"`, `"CR2"` and `"CR3"` are
-refused:
+is the sandwich of `"CR0"` scaled by G/(G − 1) for G clusters. `"CR2"`
+and `"CR3"` correct each residual by its leverage, which is not defined
+for a model with several linear predictors, and they are refused:
 
 ``` r
 
@@ -599,7 +599,7 @@ the count part is negative binomial, the glmmTMB fit (family `nbinom2`
 with `ziformula`, or `truncated_nbinom2` for a hurdle) has a sandwich
 that includes θ, with `vcov = "CR0"` or `"CR1"`. Its zero hurdle is
 binomial, as with `zero.dist = "binomial"`. A hurdle whose zero part
-alone is negative binomial keeps `"CR1"` with the default
+alone is negative binomial keeps `"CR0"` and `"CR1"` with the default
 `zero.dist = "binomial"`.
 
 ## Mixed counts: `glmmTMB`
@@ -805,18 +805,18 @@ table_regression(fit_zip, output = "data.frame")
 #> 13           nobs              n        <NA>      fit_stat  915.00000000
 #> 14            aic            AIC        <NA>      fit_stat 3225.51736808
 #>             SE    95% CI LL   95% CI UL            p
-#> 1  0.067760782  0.476666850  0.74228423 2.372719e-19
+#> 1  0.067763595  0.476661336  0.74228975 2.380798e-19
 #> 2           NA           NA          NA           NA
 #> 3           NA           NA          NA           NA
-#> 4  0.058778884 -0.333466061 -0.10305707 2.046025e-04
+#> 4  0.058778904 -0.333466101 -0.10305703 2.046035e-04
 #> 5           NA           NA          NA           NA
 #> 6           NA           NA          NA           NA
-#> 7  0.065871411  0.005725192  0.26393638 4.067000e-02
-#> 8  0.043368679 -0.247767696 -0.07776560 1.746667e-04
-#> 9  0.002210413  0.013853380  0.02251804 1.914939e-16
+#> 7  0.065871484  0.005725048  0.26393652 4.067022e-02
+#> 8  0.043368656 -0.247767649 -0.07776564 1.746652e-04
+#> 9  0.002210863  0.013852497  0.02251892 1.941916e-16
 #> 10          NA           NA          NA           NA
-#> 11 0.205476431 -1.088416650 -0.28296384 8.466512e-04
-#> 12 0.040228751 -0.208919436 -0.05122563 1.223593e-03
+#> 11 0.205484804 -1.088433060 -0.28294743 8.470655e-04
+#> 12 0.040232505 -0.208926794 -0.05121827 1.224886e-03
 #> 13          NA           NA          NA           NA
 #> 14          NA           NA          NA           NA
 ```
@@ -839,11 +839,11 @@ td[, c("term", "estimate_type", "estimate", "p.value")]
 #> # A tibble: 7 × 4
 #>   term                        estimate_type estimate  p.value
 #>   <chr>                       <chr>            <dbl>    <dbl>
-#> 1 (Intercept)                 B               0.609  2.37e-19
+#> 1 (Intercept)                 B               0.609  2.38e-19
 #> 2 femWomen                    B              -0.218  2.05e- 4
 #> 3 marMarried                  B               0.135  4.07e- 2
 #> 4 kid5                        B              -0.163  1.75e- 4
-#> 5 ment                        B               0.0182 1.91e-16
+#> 5 ment                        B               0.0182 1.94e-16
 #> 6 Zero-inflation::(Intercept) B              -0.686  8.47e- 4
 #> 7 Zero-inflation::ment        B              -0.130  1.22e- 3
 ```
