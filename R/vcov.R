@@ -2518,7 +2518,10 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   if (!is.null(nm) && all(nm %in% rownames(d))) {
     d <- d[nm, nm, drop = FALSE]
   }
-  d %*% crossprod(u) %*% d
+  # The cross-product of `u` D, positive by construction: in the product
+  # D M D the rounding takes the small axes of an ill-conditioned fit, a year
+  # and its square.
+  crossprod(u %*% d)
 }
 
 # The distribution of the latent variable, its density and the derivative of

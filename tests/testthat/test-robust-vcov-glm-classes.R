@@ -1231,3 +1231,62 @@ test_that("a formula cluster follows the fit's subset and its NA rows", {
   s <- se(tm)
   expect_equal(s, oracle(g)[names(s)], tolerance = 1e-6)
 })
+
+test_that("the cluster-robust variance of an ill-conditioned polr holds", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  set.seed(4)
+  n <- 400L
+  d <- data.frame(x = rnorm(n), id = rep(1:40, 10))
+  d$year <- 1999 + (7 * seq_len(n)) %% 17
+  d$since <- d$year - 2007
+  d$ord <- cut(
+    0.4 * d$x + rnorm(n),
+    c(-Inf, -0.5, 1, Inf),
+    labels = c("lo", "mid", "hi"),
+    ordered_result = TRUE
+  )
+  ame_se <- function(fit) {
+    rows <- withCallingHandlers(
+      as.data.frame(table_regression(
+        fit,
+        vcov = "CR1",
+        cluster = d$id,
+        show_columns = c("b", "ame", "ame_se"),
+        output = "long"
+      )),
+      spicy_nonconvergence = function(w) invokeRestart("muffleWarning")
+    )
+    rows$std.error[rows$estimate_type == "ame"]
+  }
+  centered <- ame_se(
+    MASS::polr(ord ~ x + since + I(since^2), d, Hess = TRUE)
+  )
+  expect_length(centered, 6L)
+  # Not centered, the information has a condition number of 1e11. The search
+  # stops elsewhere from each start.
+  raw <- MASS::polr(ord ~ x + year + I(year^2), d, Hess = TRUE)
+  from <- c(stats::coef(raw), raw$zeta)
+  se <- vapply(
+    c(0, 1e-12, 1e-10, 1e-8, 1e-6),
+    function(move) {
+      fit <- MASS::polr(
+        ord ~ x + year + I(year^2),
+        d,
+        start = from * (1 + move * c(1, -1, 1, -1, 1)),
+        Hess = TRUE
+      )
+      V <- .dmd_cluster_vcov(fit, .score_rows(fit), d$id, rep(TRUE, n), "CR1")
+      axes <- eigen(stats::cov2cor(V), symmetric = TRUE, only.values = TRUE)
+      expect_gt(min(axes$values), -1e-13)
+      ame_se(fit)
+    },
+    numeric(6)
+  )
+  expect_false(anyNA(se))
+  expect_lt(max(abs(se / se[, 1L] - 1)), 0.03)
+  # The AME of x do not depend on the origin of the year. The searches stop
+  # short of the maximum, which the centered fit reaches.
+  expect_lt(max(abs(se[1:3, ] / centered[1:3] - 1)), 0.13)
+})
