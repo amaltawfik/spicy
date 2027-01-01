@@ -344,7 +344,13 @@ test_that("the AME of a held coefficient has no standard error of its own", {
   got <- gm_ame(fit)
   want <- abs(mean(gm_d$x1)) * sqrt(diag(.fit_vcov(fit)))[["x1:x2"]]
   expect_equal(got$se[[2L]], want, tolerance = 1e-3)
-  # Without an estimated coefficient, no AME has one, whatever the link.
+})
+
+test_that("without an estimated coefficient, no AME has a standard error", {
+  gm_skip()
+  # The fit without random effects, that of the LR test of the others and the
+  # last one have no parameter at all.
+  skip_if_zero_parameter_crash()
   b <- c(0.3, 0.4, 0.3)
   whole <- function(f) {
     glmmTMB::glmmTMB(
