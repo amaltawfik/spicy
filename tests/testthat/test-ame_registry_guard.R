@@ -891,7 +891,8 @@ for (id in names(.CLASS_FIXTURES)) {
 
 # .ame_step_for() reads predictions of its own (.ame_moved_predictions()).
 # In every class, their mean slope over the step of marginaleffects is the
-# AME avg_slopes() gives: same scale, same weights, same categories. An
+# AME avg_slopes() gives: same scale, same weights, same categories. That of
+# a Bayesian fit is the mean of the draws, and the AME their median. An
 # mlogit() has no avg_slopes(): spicy moves its probabilities itself
 # (R/regression_ame_mlogit.R), and test-ame_mlogit.R has their reference.
 for (id in setdiff(names(.CLASS_FIXTURES), "mlogit")) {
@@ -910,7 +911,10 @@ for (id in setdiff(names(.CLASS_FIXTURES), "mlogit")) {
       stack <- .ame_stack
       now <- NULL
       probed <- list()
-      compared <- 0L
+      # Compared after the table is made, where no handler of the package
+      # takes a failed expectation for an error of the computation.
+      steps <- list()
+      pairs <- list()
       local_mocked_bindings(
         # Every number is checked.
         .ame_irregular = function(fit, vars) vars,
@@ -919,7 +923,9 @@ for (id in setdiff(names(.CLASS_FIXTURES), "mlogit")) {
           moved(model, data, v, dots)
         },
         .ame_step_for = function(at, x, w = NULL, gap = NULL, step = NULL) {
-          expect_false(is.null(step), label = paste(id, now, "step"))
+          # `at` names the predictor in `now`.
+          force(at)
+          steps[[now]] <<- is.null(step)
           w <- w %||% rep(1, length(x))
           rows <- which(is.finite(x) & w > 0)
           s <- (at(step / 2, rows) - at(-step / 2, rows)) / step
@@ -929,25 +935,34 @@ for (id in setdiff(names(.CLASS_FIXTURES), "mlogit")) {
         .ame_stack = function(tab, parts) {
           for (v in names(probed)) {
             row <- tab[tab$term == v, ]
-            own <- probed[[v]]
-            if (length(own) > 1L) {
-              expect_setequal(names(own), as.character(row$group))
-              own <- own[as.character(row$group)]
+            ame <- row$estimate
+            if (inherits(fit, c("stanreg", "brmsfit"))) {
+              draws <- marginaleffects::posterior_draws(tab)
+              ame <- mean(draws$draw[draws$term == v])
             }
-            expect_equal(
-              unname(own),
-              row$estimate,
-              tolerance = 1e-6,
-              label = paste(id, v)
+            pairs[[length(pairs) + 1L]] <<- list(
+              label = paste(id, v),
+              own = probed[[v]],
+              ame = ame,
+              group = as.character(row$group)
             )
-            compared <<- compared + 1L
           }
           probed <<- list()
           stack(tab, parts)
         }
       )
       ag_run(fit)
-      expect_gt(compared, 0L, label = id)
+      expect_gt(length(pairs), 0L, label = id)
+      for (v in names(steps)) {
+        expect_false(steps[[v]], label = paste(id, v, "step"))
+      }
+      for (p in pairs) {
+        if (length(p$own) > 1L) {
+          expect_setequal(names(p$own), p$group)
+          p$own <- p$own[p$group]
+        }
+        expect_equal(unname(p$own), p$ame, tolerance = 1e-6, label = p$label)
+      }
     })
   })
 }
