@@ -377,6 +377,10 @@ test_that("the first step is the probit twin, the second gives its own rows", {
   probit <- stats::glm(sa_s, stats::binomial("probit"), d, epsilon = 1e-14)
   V <- unname(stats::vcov(fit))[1:5, 1:5]
   dimnames(V) <- dimnames(stats::vcov(probit))
+  # The one-sided Jacobian misses the standard error of `age` by about 1e-3.
+  withr::local_options(
+    marginaleffects_numDeriv = list(method = "Richardson")
+  )
   twin <- as.data.frame(marginaleffects::avg_slopes(probit, vcov = V))
   lo <- sa_long(fit)
   for (v in c("age", "faminc", "educ", "kids")) {
