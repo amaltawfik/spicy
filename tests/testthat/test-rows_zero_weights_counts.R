@@ -542,6 +542,8 @@
       )
     }
   ),
+  # An outcome with overdispersion: without it theta has no maximum, and the
+  # fit stops where the rounding of the platform says.
   list(
     name = "hurdle negative binomial",
     case = "equal",
@@ -549,7 +551,7 @@
     tol = 1e-5,
     fit = function(d) {
       pscl::hurdle(
-        ftv ~ age + lwt10 | age,
+        I(ftv * (1 + ftv)) ~ age + lwt10 | age,
         dist = "negbin",
         data = d,
         weights = w
