@@ -646,13 +646,23 @@ test_that("a number read by factor(k) and by another term has the levels", {
     m <- colMeans(matrix(stats::predict(fit, all, ...), nrow(d)))
     m[2:3] - m[1L]
   }
+  # R 4.7 deprecates `structure(.Names = )`, which coef() of pscl 1.5.9 still
+  # calls: that warning is not the table's.
+  not_ours <- function(w) {
+    if (grepl(".Names", conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  }
   expect_levels <- function(fit, hand, ...) {
     expect_no_warning(
-      rows <- table_regression(
-        fit,
-        show_columns = with_ame,
-        ...,
-        output = "long"
+      rows <- withCallingHandlers(
+        table_regression(
+          fit,
+          show_columns = with_ame,
+          ...,
+          output = "long"
+        ),
+        deprecatedWarning = not_ours
       )
     )
     rows <- rows[rows$estimate_type == "ame", ]
