@@ -334,15 +334,17 @@ test_that("the AME of a held coefficient has no standard error of its own", {
     expect_equal(got$est[[2L]], 0.3, label = type)
     expect_identical(is.na(got$se), c(FALSE, TRUE), label = type)
   }
-  # An interaction left free enters it.
+  # An interaction left free enters it, by the mean of x1. That mean is moved
+  # away from 0, where the error of the numerical derivative is large beside it.
+  d <- transform(gm_d, x1 = x1 + 1)
   fit <- glmmTMB::glmmTMB(
     po ~ x1 * x2,
-    gm_d,
+    d,
     map = list(beta = factor(c(1, 2, NA, 3))),
     start = list(beta = c(0, 0, 0.3, 0))
   )
   got <- gm_ame(fit)
-  want <- abs(mean(gm_d$x1)) * sqrt(diag(.fit_vcov(fit)))[["x1:x2"]]
+  want <- mean(d$x1) * sqrt(diag(.fit_vcov(fit)))[["x1:x2"]]
   expect_equal(got$se[[2L]], want, tolerance = 1e-3)
 })
 
