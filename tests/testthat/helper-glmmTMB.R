@@ -4,16 +4,19 @@
 # the library of glmmTMB, which keeps the version it was compiled with.
 skip_if_zero_parameter_crash <- function() {
   testthat::skip_if_not_installed("glmmTMB")
-  built <- get0(
-    ".TMB.build.version",
-    asNamespace("glmmTMB"),
-    inherits = FALSE
+  # As a version: a string would put 1.10.1 before 1.9.27.
+  built <- tryCatch(
+    as.package_version(
+      get(".TMB.build.version", asNamespace("glmmTMB"), inherits = FALSE)
+    ),
+    error = function(e) NULL
   )
+  known <- length(built) == 1L
   testthat::skip_if(
-    is.null(built) || built < "1.9.27",
+    !known || built < "1.9.27",
     paste0(
       "glmmTMB was compiled with TMB ",
-      if (is.null(built)) "of an unknown version" else format(built),
+      if (known) format(built) else "of an unknown version",
       ": a fit without a free parameter crashes R before TMB 1.9.27"
     )
   )
