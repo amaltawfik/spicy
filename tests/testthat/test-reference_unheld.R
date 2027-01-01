@@ -521,8 +521,8 @@ test_that("a multinom without a held reference shows no inference for it", {
 
 # nnet drops no level: the coefficient of one that no row of positive weight
 # holds stays at 0, with a variance of 0.
-unheld_multinom <- function(formula, data, ...) {
-  args <- list(formula, data, trace = FALSE, reltol = 1e-12, maxit = 500)
+unheld_multinom <- function(formula, data, ..., reltol = 1e-12) {
+  args <- list(formula, data, trace = FALSE, reltol = reltol, maxit = 500)
   do.call(nnet::multinom, c(args, list(...)))
 }
 
@@ -533,6 +533,31 @@ unheld_long <- function(fit, columns = c("b", "se", "ame", "ame_se")) {
   rownames(rows) <- NULL
   rows[c("term", "estimate_type", "estimate", "std.error")]
 }
+
+test_that("a level no row of a multinom holds has a variance of exactly 0", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("nnet")
+  d <- unheld_data("c")
+  d$grade <- factor(d$grade, ordered = FALSE)
+  held <- d[d$w > 0, ]
+  # Wherever the fit stops: the rounding of its variance follows.
+  for (reltol in c(1e-8, 1e-10, 1e-14)) {
+    how <- format(reltol)
+    fit <- unheld_multinom(grade ~ g + ell, held, reltol = reltol)
+    V <- .multinom_vcov(fit)
+    lost <- grepl("gc$", rownames(V))
+    expect_identical(sum(lost), 2L)
+    expect_true(all(c(V[lost, ], V[, lost]) == 0), label = how)
+    expect_true(all(diag(V)[!lost] > 0), label = how)
+    expect_no_warning(rows <- unheld_long(fit))
+    rows <- rows[!grepl("gc$", rows$term), ]
+    rownames(rows) <- NULL
+    kept <- unheld_multinom(grade ~ g + ell, droplevels(held), reltol = reltol)
+    expect_equal(rows, unheld_long(kept), tolerance = 1e-3, info = how)
+  }
+})
 
 test_that("a multinom has no estimate for a level no row holds", {
   skip_on_cran()

@@ -262,6 +262,12 @@
   B <- s * e$vectors[, on, drop = FALSE]
   B <- qr.coef(qr(B, LAPACK = TRUE), diag(nrow(H)))
   V <- crossprod(B, B / e$values[on])
+  # A column of zeros in the design gives sums of exact zeros in H, on every
+  # platform, and a row and a column of zeros in its pseudo-inverse, where the
+  # rounding leaves 1e-30. A tolerance would take in a predictor of order 1e9.
+  none <- rowSums(H != 0) == 0
+  V[none, ] <- 0
+  V[, none] <- 0
   dimnames(V) <- dimnames(H)
   V
 }
