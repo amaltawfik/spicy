@@ -439,12 +439,13 @@ test_that("a term without a parameter gives no AME", {
   a <- nls_ame_long(fit)
   expect_identical(a$term, "x")
   expect_equal(a$estimate, stats::coef(fit)[["b"]], tolerance = 1e-6)
-  # The offset of a log-link glm(), inside the exponential.
+  # The offset of a log-link glm(), inside the exponential. The default
+  # tolerance: beside these residuals, 1e-8 is within the rounding of the sum
+  # of squares, and the fit stops or fails by platform.
   fit <- nls(
     mu ~ exp(a + b * z + offset(log(time))),
     d,
-    start = c(a = 0, b = 0),
-    control = nls_tight
+    start = c(a = 0, b = 0)
   )
   a <- nls_ame_long(fit)
   expect_identical(a$term, "z")
