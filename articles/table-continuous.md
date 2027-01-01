@@ -1023,7 +1023,7 @@ table_continuous(
 
 [TABLE]
 
-Descriptive statistics by education {#tinytable_kky9n289g92o76y42bhz
+Descriptive statistics by education {#tinytable_49tgm63d08tmutee26tq
 .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
