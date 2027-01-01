@@ -6249,6 +6249,9 @@ extract_ame_glm <- function(
     }
   }
   ame_rows <- .ame_contrast_references(ame_rows, fit)
+  # The AME of a level is on the row of its coefficient, which brms names its
+  # own way.
+  ame_rows$term <- .as_coef_names(ame_rows$term, fit)
   # Column-union rbind: per-category AME rows carry an `outcome_level` column
   # the proportional-odds B rows (polr / clm) lack, and the base coefs may carry
   # columns the AME rows lack. Pad both sides to the union so the structured

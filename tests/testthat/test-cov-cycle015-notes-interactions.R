@@ -321,6 +321,40 @@ test_that("a level shares its row between brms and another class", {
   expect_identical(both[["dose2+"]], "two or more")
 })
 
+test_that("a coefficient and the AME of its level share a row in brms names", {
+  skip_on_cran()
+  dose <- c("low dose", "no dose", "2+")
+  d <- data.frame(
+    y = c(1, 4, 2, 8, 5, 7, 1, 8, 2),
+    dose = factor(rep(dose, 3), levels = dose)
+  )
+  # The name of a coefficient under this coding is not that of its level.
+  stats::contrasts(d$dose) <- stats::contr.treatment(3, base = 2)
+  frame <- as_regression_frame(
+    lm(y ~ dose, data = d),
+    show_columns = c("b", "ame")
+  )
+  # A stand-in for the frame of a brms fit: the names brms gives.
+  frame$coefs$term <- .brms_coef_names(frame$coefs$term)
+  attr(frame, "fit") <- structure(
+    list(
+      formula = structure(list(formula = y ~ dose), class = "brmsformula"),
+      data = d
+    ),
+    class = "brmsfit"
+  )
+  local_mocked_bindings(
+    .spicy_fixed_coef_names = function(fit) c("(Intercept)", "dose1", "dose3")
+  )
+  out <- align_frames(list(frame), "M1", interactions = TRUE)
+  rows <- out$coefs_aligned
+  rows <- rows[rows$factor_term %in% "dose", ]
+  own <- c("doselowdose", "dosenodose", "dose2P")
+  for (type in c("B", "ame")) {
+    expect_setequal(rows$term[rows$estimate_type == type], own)
+  }
+})
+
 test_that("an interaction shares its rows between brms and another class", {
   skip_on_cran()
   dose <- c("no dose", "low dose", "2+")

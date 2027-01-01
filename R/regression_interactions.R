@@ -304,6 +304,11 @@
   x
 }
 
+# The names `x` of model.matrix() as the coefficients of `fit` bear them.
+.as_coef_names <- function(x, fit) {
+  if (inherits(fit, "brmsfit")) .brms_coef_names(x) else x
+}
+
 # The levels of the factors of an rms fit, read off the fit: rms keeps
 # them in its design (`fit$Design$parms`, one entry per variable it
 # assumes "category"), in the order of its coding, first level the

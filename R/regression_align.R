@@ -843,7 +843,8 @@ align_frames <- function(
 }
 
 # The term of each row of `cl`, a coefficient that is that of a level under
-# the name R's default coding gives it, whatever the contrasts of its model.
+# the name R's default coding gives it, whatever the contrasts of its model,
+# as the class writes it.
 .reg_level_terms <- function(cl, frames, model_ids) {
   out <- cl$term
   coded <- !is.na(cl$factor_term) & !cl$is_reference %in% TRUE
@@ -853,17 +854,18 @@ align_frames <- function(
   name <- substring(cl$term, nchar(pre) + 1L)
   level <- substring(cl$factor_level, nchar(pre) + 1L)
   for (i in seq_along(frames)) {
+    fit <- attr(frames[[i]], "fit")
     codings <- tryCatch(
-      .spicy_codings(attr(frames[[i]], "fit")),
+      .spicy_codings(fit),
       error = function(e) list()
     )
     for (v in names(codings)) {
       cd <- codings[[v]]
       on <- which(coded & cl$model_id == model_ids[[i]] & cl$factor_term == v)
-      j <- match(name[on], paste0(v, cd$suffix))
+      j <- match(name[on], .as_coef_names(paste0(v, cd$suffix), fit))
       by_level <- !is.na(cd$reference) || !is.na(cd$left_out)
       on <- on[level[on] == cd$level[j] & by_level & !is.na(j)]
-      out[on] <- paste0(pre[on], v, level[on])
+      out[on] <- paste0(pre[on], .as_coef_names(paste0(v, level[on]), fit))
     }
   }
   # The row of a component names its factor in its level, "g: A" of the term
