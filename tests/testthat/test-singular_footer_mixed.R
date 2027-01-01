@@ -316,13 +316,15 @@ test_that("a healthy fit with a large random block is not called singular", {
   expect_false(as_regression_frame(fit)$info$extras$has_singular)
   # The same verdict as lme4, on a term of five effects.
   d$h <- factor(rep(1:5, 112))
+  d$y5 <- d$y + matrix(rnorm(200), 40)[cbind(as.integer(d$g), d$h)]
   lm4 <- lme4::lmer(
-    y ~ x + (0 + h | g),
+    y5 ~ x + (0 + h | g),
     d,
     control = lme4::lmerControl(calc.derivs = FALSE)
   )
   v <- as.matrix(lme4::VarCorr(lm4)$g) / stats::sigma(lm4)^2
-  expect_identical(.re_block_singular(v), lme4::isSingular(lm4))
+  expect_false(lme4::isSingular(lm4))
+  expect_false(.re_block_singular(v))
 })
 
 
