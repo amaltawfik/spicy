@@ -1722,6 +1722,11 @@ output may still change.
   `lmer()` model with an offset count the offset. They left it out and
   were wrong.
 
+* The cluster-robust standard errors of a `polr()`, `clm()`, or
+  `multinom()` model hold beside a predictor that is not centered, such
+  as a calendar year and its square. A `polr()` model was an error, and
+  the standard errors of the other two were wrong.
+
 * `vcov = "CR0"` counts the weights of an `ols()`, `lrm()`, or `cph()`
   model, and gives a `Glm()` model with an estimated dispersion the
   standard errors of the same `glm()`. Both were wrong.
