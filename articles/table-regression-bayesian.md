@@ -60,15 +60,15 @@ table_regression(fit)
 #> 
 #>  Variable                 │    B      SE      95% CrI     
 #> ──────────────────────────┼───────────────────────────────
-#>  (Intercept)              │   -1.11  0.29  [-1.66, -0.55] 
+#>  (Intercept)              │   -1.12  0.27  [-1.66, -0.56] 
 #>  sex:                     │                               
 #>    Female (ref.)          │     –     –          –        
-#>    Male                   │   -0.04  0.15  [-0.34,  0.25] 
-#>  age                      │    0.01  0.01  [-0.00,  0.02] 
+#>    Male                   │   -0.04  0.14  [-0.32,  0.25] 
+#>  age                      │    0.01  0.00  [-0.00,  0.02] 
 #>  education:               │                               
 #>    Lower secondary (ref.) │     –     –          –        
-#>    Upper secondary        │   -0.49  0.16  [-0.81, -0.16] 
-#>    Tertiary               │   -0.91  0.20  [-1.31, -0.56] 
+#>    Upper secondary        │   -0.49  0.19  [-0.86, -0.13] 
+#>    Tertiary               │   -0.92  0.21  [-1.32, -0.53] 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                        │ 1175                          
 #>  R² (Bayes)               │    0.02                       
@@ -125,15 +125,15 @@ table_regression(fit, show_columns = c("b", "ci", "pd"))
 #> 
 #>  Variable                 │    B        95% CrI       pd   
 #> ──────────────────────────┼────────────────────────────────
-#>  (Intercept)              │   -1.11  [-1.66, -0.55]  1.000 
+#>  (Intercept)              │   -1.12  [-1.66, -0.56]  1.000 
 #>  sex:                     │                                
 #>    Female (ref.)          │     –          –          –    
-#>    Male                   │   -0.04  [-0.34,  0.25]   .617 
-#>  age                      │    0.01  [-0.00,  0.02]   .886 
+#>    Male                   │   -0.04  [-0.32,  0.25]   .617 
+#>  age                      │    0.01  [-0.00,  0.02]   .898 
 #>  education:               │                                
 #>    Lower secondary (ref.) │     –          –          –    
-#>    Upper secondary        │   -0.49  [-0.81, -0.16]   .999 
-#>    Tertiary               │   -0.91  [-1.31, -0.56]  1.000 
+#>    Upper secondary        │   -0.49  [-0.86, -0.13]   .998 
+#>    Tertiary               │   -0.92  [-1.32, -0.53]  1.000 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                        │ 1175                           
 #>  R² (Bayes)               │    0.02                        
@@ -199,15 +199,15 @@ table_regression(fit, show_columns = c("b", "ci", "rhat", "mcse"))
 #> 
 #>  Variable                 │    B        95% CrI      R-hat   MCSE   
 #> ──────────────────────────┼─────────────────────────────────────────
-#>  (Intercept)              │   -1.11  [-1.66, -0.55]  1.007  0.014   
+#>  (Intercept)              │   -1.12  [-1.66, -0.56]  0.999  0.0073  
 #>  sex:                     │                                         
 #>    Female (ref.)          │     –          –          –      –      
-#>    Male                   │   -0.04  [-0.34,  0.25]  1.000  0.0050  
-#>  age                      │    0.01  [-0.00,  0.02]  1.002  0.00015 
+#>    Male                   │   -0.04  [-0.32,  0.25]  1.001  0.0047  
+#>  age                      │    0.01  [-0.00,  0.02]  1.000  0.00019 
 #>  education:               │                                         
 #>    Lower secondary (ref.) │     –          –          –      –      
-#>    Upper secondary        │   -0.49  [-0.81, -0.16]  1.002  0.0071  
-#>    Tertiary               │   -0.91  [-1.31, -0.56]  1.002  0.0097  
+#>    Upper secondary        │   -0.49  [-0.86, -0.13]  1.004  0.0098  
+#>    Tertiary               │   -0.92  [-1.32, -0.53]  1.000  0.0084  
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                        │ 1175                                    
 #>  R² (Bayes)               │    0.02                                 
@@ -247,11 +247,11 @@ posterior::summarise_draws(
 #> # A tibble: 5 × 4
 #>   variable                  rhat ess_bulk ess_tail
 #>   <chr>                    <dbl>    <dbl>    <dbl>
-#> 1 (Intercept)               1.01    1301.     689.
-#> 2 sexMale                   1.00    1292.     743.
-#> 3 age                       1.00    1270.     788.
-#> 4 educationUpper secondary  1.00    1064.     816.
-#> 5 educationTertiary         1.00    1133.     797.
+#> 1 (Intercept)              0.999    1216.     771.
+#> 2 sexMale                  1.00     1311.     777.
+#> 3 age                      1.000    1047.     745.
+#> 4 educationUpper secondary 1.00     1011.     689.
+#> 5 educationTertiary        1.000     946.     759.
 ```
 
 Read the output rather than glossing it. R-hat sits at 1.00 for every
@@ -332,12 +332,12 @@ table_regression(fit, exponentiate = TRUE)
 #>  (Intercept)              │    0.33  0.09  [0.19, 0.57] 
 #>  sex:                     │                             
 #>    Female (ref.)          │     –     –         –       
-#>    Male                   │    0.96  0.15  [0.71, 1.28] 
-#>  age                      │    1.01  0.01  [1.00, 1.02] 
+#>    Male                   │    0.96  0.14  [0.72, 1.28] 
+#>  age                      │    1.01  0.00  [1.00, 1.02] 
 #>  education:               │                             
 #>    Lower secondary (ref.) │     –     –         –       
-#>    Upper secondary        │    0.61  0.10  [0.44, 0.85] 
-#>    Tertiary               │    0.40  0.08  [0.27, 0.57] 
+#>    Upper secondary        │    0.62  0.11  [0.43, 0.87] 
+#>    Tertiary               │    0.40  0.08  [0.27, 0.59] 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                        │ 1175                        
 #>  R² (Bayes)               │    0.02                     
@@ -368,15 +368,15 @@ table_regression(fit, show_columns = c("b", "ame", "ame_ci"))
 #> 
 #>  Variable                 │    B      AME      95% CrI     
 #> ──────────────────────────┼────────────────────────────────
-#>  (Intercept)              │   -1.11                        
+#>  (Intercept)              │   -1.12                        
 #>  sex:                     │                                
 #>    Female (ref.)          │     –      –          –        
-#>    Male                   │   -0.04  -0.01  [-0.06,  0.04] 
+#>    Male                   │   -0.04  -0.01  [-0.05,  0.04] 
 #>  age                      │    0.01   0.00  [-0.00,  0.00] 
 #>  education:               │                                
 #>    Lower secondary (ref.) │     –      –          –        
-#>    Upper secondary        │   -0.49  -0.09  [-0.16, -0.03] 
-#>    Tertiary               │   -0.91  -0.15  [-0.22, -0.09] 
+#>    Upper secondary        │   -0.49  -0.09  [-0.16, -0.02] 
+#>    Tertiary               │   -0.92  -0.15  [-0.22, -0.09] 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                        │ 1175                           
 #>  R² (Bayes)               │    0.02                        
@@ -412,15 +412,15 @@ table_regression(list("ML (glm)" = gf, "Bayes (stan_glm)" = fit),
 #>                             ───────────────────────  ─────────────────────── 
 #>  Variable                 │    B         95% CI         B         95% CI     
 #> ──────────────────────────┼──────────────────────────────────────────────────
-#>  (Intercept)              │   -1.11  [-1.67, -0.55]    -1.11  [-1.66, -0.55] 
+#>  (Intercept)              │   -1.11  [-1.67, -0.55]    -1.12  [-1.66, -0.56] 
 #>  sex:                     │                                                  
 #>    Female (ref.)          │     –          –             –          –        
-#>    Male                   │   -0.04  [-0.32,  0.25]    -0.04  [-0.34,  0.25] 
+#>    Male                   │   -0.04  [-0.32,  0.25]    -0.04  [-0.32,  0.25] 
 #>  age                      │    0.01  [-0.00,  0.02]     0.01  [-0.00,  0.02] 
 #>  education:               │                                                  
 #>    Lower secondary (ref.) │     –          –             –          –        
-#>    Upper secondary        │   -0.48  [-0.82, -0.14]    -0.49  [-0.81, -0.16] 
-#>    Tertiary               │   -0.91  [-1.29, -0.52]    -0.91  [-1.31, -0.56] 
+#>    Upper secondary        │   -0.48  [-0.82, -0.14]    -0.49  [-0.86, -0.13] 
+#>    Tertiary               │   -0.91  [-1.29, -0.52]    -0.92  [-1.32, -0.53] 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                        │ 1175                     1175                    
 #>  R² (Tjur)                │    0.02                      –                   
@@ -459,15 +459,15 @@ table_regression(fit, show_fit_stats = c("nobs", "r2_bayes",
 #> 
 #>  Variable                 │    B      SE      95% CrI     
 #> ──────────────────────────┼───────────────────────────────
-#>  (Intercept)              │   -1.11  0.29  [-1.66, -0.55] 
+#>  (Intercept)              │   -1.12  0.27  [-1.66, -0.56] 
 #>  sex:                     │                               
 #>    Female (ref.)          │     –     –          –        
-#>    Male                   │   -0.04  0.15  [-0.34,  0.25] 
-#>  age                      │    0.01  0.01  [-0.00,  0.02] 
+#>    Male                   │   -0.04  0.14  [-0.32,  0.25] 
+#>  age                      │    0.01  0.00  [-0.00,  0.02] 
 #>  education:               │                               
 #>    Lower secondary (ref.) │     –     –          –        
-#>    Upper secondary        │   -0.49  0.16  [-0.81, -0.16] 
-#>    Tertiary               │   -0.91  0.20  [-1.31, -0.56] 
+#>    Upper secondary        │   -0.49  0.19  [-0.86, -0.13] 
+#>    Tertiary               │   -0.92  0.21  [-1.32, -0.53] 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                        │ 1175                          
 #>  R² (Bayes)               │    0.02                       
@@ -522,7 +522,7 @@ table_regression(fit, standardized = "posthoc",
 #> 
 #>  Variable                 │    B       β   
 #> ──────────────────────────┼────────────────
-#>  (Intercept)              │   -1.11    –   
+#>  (Intercept)              │   -1.12    –   
 #>  sex:                     │                
 #>    Female (ref.)          │     –      –   
 #>    Male                   │   -0.04  -0.04 
@@ -530,7 +530,7 @@ table_regression(fit, standardized = "posthoc",
 #>  education:               │                
 #>    Lower secondary (ref.) │     –      –   
 #>    Upper secondary        │   -0.49  -0.49 
-#>    Tertiary               │   -0.91  -0.91 
+#>    Tertiary               │   -0.92  -0.92 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                        │ 1175           
 #>  R² (Bayes)               │    0.02        
@@ -625,27 +625,33 @@ quantile never encounters:
 mfit <- stan_lmer(Reaction ~ Days + (Days | Subject),
                   data = lme4::sleepstudy,
                   iter = 1000, chains = 2, seed = 7, refresh = 0)
+#> Warning: Bulk Effective Samples Size (ESS) is too low, indicating posterior means and medians may be unreliable.
+#> Running the chains for more iterations may help. See
+#> https://mc-stan.org/misc/warnings.html#bulk-ess
+#> Warning: Tail Effective Samples Size (ESS) is too low, indicating posterior variances and tail quantiles may be unreliable.
+#> Running the chains for more iterations may help. See
+#> https://mc-stan.org/misc/warnings.html#tail-ess
 table_regression(mfit)
 #> Warning: Bayesian fit (outcome: Reaction) shows sampler problems -- Sampler
-#> diagnostics: max R-hat = 1.011 (target < 1.01); min ESS = 282 (target > 400).
-#> Do not report as-is; run longer or reparameterize (Vehtari et al. 2021).
+#> diagnostics: min ESS = 323 (target > 400). Do not report as-is; run longer or
+#> reparameterize (Vehtari et al. 2021).
 #> Bayesian linear regression: Reaction
 #> 
 #>  Variable                         │   B      SE       95% CrI      
 #> ──────────────────────────────────┼────────────────────────────────
-#>  (Intercept)                      │ 251.04  6.59  [237.83, 265.21] 
-#>  Days                             │  10.45  1.80  [  6.79,  13.78] 
+#>  (Intercept)                      │ 251.11  6.38  [238.49, 263.43] 
+#>  Days                             │  10.57  1.72  [  6.97,  14.06] 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  Random effects:                  │                                
-#>    σ Subject (Intercept)          │  23.38  5.55  [ 13.01,  35.44] 
-#>    σ Subject Days                 │   6.68  1.42  [  4.48,  10.56] 
-#>    ρ Subject (Days × (Intercept)) │   0.11  0.31  [ -0.45,   0.64] 
-#>    σ (Residual)                   │  25.85  1.56  [ 22.85,  29.13] 
+#>    σ Subject (Intercept)          │  22.78  5.42  [ 12.58,  36.12] 
+#>    σ Subject Days                 │   6.53  1.48  [  4.31,  10.71] 
+#>    ρ Subject (Days × (Intercept)) │   0.10  0.31  [ -0.43,   0.71] 
+#>    σ (Residual)                   │  25.92  1.50  [ 23.10,  29.48] 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                                │ 180                            
 #>  R² (Bayes)                       │   0.79                         
 #> 
-#> Note. Bayesian linear regression. Sampler diagnostics: max R-hat = 1.011 (target < 1.01); min ESS = 282 (target > 400). Do not report as-is; run longer or reparameterize (Vehtari et al. 2021). Std. errors: posterior MAD SD (scaled median absolute deviation). Random effects (MCMC). CrI = credible interval.
+#> Note. Bayesian linear regression. Sampler diagnostics: min ESS = 323 (target > 400). Do not report as-is; run longer or reparameterize (Vehtari et al. 2021). Std. errors: posterior MAD SD (scaled median absolute deviation). Random effects (MCMC). CrI = credible interval.
 ```
 
 Note the guard from the [convergence
@@ -711,11 +717,11 @@ td[, c("term", "estimate", "std.error", "conf.low", "conf.high",
 #> # A tibble: 5 × 6
 #>   term                     estimate std.error conf.low conf.high p.value
 #>   <chr>                       <dbl>     <dbl>    <dbl>     <dbl>   <dbl>
-#> 1 (Intercept)              -1.11      0.287   -1.66      -0.554       NA
-#> 2 sexMale                  -0.0380    0.153   -0.337      0.249       NA
-#> 3 age                       0.00614   0.00504 -0.00326    0.0152      NA
-#> 4 educationUpper secondary -0.487     0.165   -0.811     -0.164       NA
-#> 5 educationTertiary        -0.909     0.197   -1.31      -0.559       NA
+#> 1 (Intercept)              -1.12      0.271   -1.66      -0.562       NA
+#> 2 sexMale                  -0.0424    0.143   -0.322      0.249       NA
+#> 3 age                       0.00627   0.00463 -0.00347    0.0153      NA
+#> 4 educationUpper secondary -0.486     0.190   -0.856     -0.134       NA
+#> 5 educationTertiary        -0.921     0.208   -1.32      -0.527       NA
 ```
 
 ``` r
