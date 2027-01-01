@@ -48,13 +48,17 @@ jobs:
         if: runner.os == 'macOS'
         run: brew install --cask xquartz
 
+      # rstanarm 2.32.2 does not compile on R-devel with RcppEigen 0.5.0.1
+      # (2027-01-01): that job installs and checks without it.
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           cache-version: 3
-          extra-packages: any::rcmdcheck
+          extra-packages: any::rcmdcheck${{ matrix.config.r == 'devel' && ', rstanarm=?ignore' || '' }}
           needs: check
 
       - uses: r-lib/actions/check-r-package@v2
+        env:
+          _R_CHECK_FORCE_SUGGESTS_: ${{ matrix.config.r != 'devel' }}
         with:
           upload-snapshots: true
           build_args: 'c("--no-manual","--compact-vignettes=gs+qpdf")'
