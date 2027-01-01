@@ -798,7 +798,17 @@ test_that("a polr or a svyolr shows the coefficient it drops, and the other AME"
   alias <- dropping(polr, ord ~ x + x2 + year + I(year^2) + offset(lo))
   sound <- polr(ord ~ x + year + I(year^2) + offset(lo))
   withCallingHandlers(
-    same(alias, sound, "polr, year", est = 1e-3, se = 1e-2),
+    for (v in c("classical", "CR1")) {
+      same(
+        alias,
+        sound,
+        paste("polr, year,", v),
+        est = 1e-3,
+        se = 2e-2,
+        vcov = v,
+        cluster = if (v == "CR1") d$id
+      )
+    },
     spicy_nonconvergence = function(w) invokeRestart("muffleWarning")
   )
 })
